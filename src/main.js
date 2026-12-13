@@ -27,7 +27,7 @@ const app = window.__app = {
   // run fn every frame while el is near the screen
   near(el, fn) { const o = { on: false, fn }; new IntersectionObserver(e => { o.on = e[e.length - 1].isIntersecting; }, { rootMargin: '25% 0px' }).observe(el); this.frame.push(o); return o; },
   relayout() { this.dirty = 3; },
-  goto(id) { const el = $(id); lenis ? lenis.scrollTo(el, { offset: -60 }) : el.scrollIntoView(); }
+  goto(id, now) { const el = $(id + ' h2') || $(id), o = { offset: -(innerWidth <= 900 ? 112 : 136) }; if (now) Object.assign(o, { immediate: true, force: true }); lenis ? lenis.scrollTo(el, o) : el.scrollIntoView(); }
 };
 
 // ---------- strands ----------
@@ -55,7 +55,7 @@ rider.mood = -1; rider.open = 0;
   const up = () => { if (!R.held) return; R.held = false; app.dragging = false; if (mv < 8) { R.vy = -900; R.spinv = 900; speak(); } R.air = 1; };
   rb.addEventListener('pointerup', up); rb.addEventListener('pointercancel', up);
 }
-const LINES = { top: 'um… hi', colours: 'which one?', open: 'should I?', voice: 'my turn?', talks: 'wow', people: 'hi everyone!', colleges: 'road trip!', companies: 'I can help!', end: 'HELLO INDIA!' };
+const LINES = { faq: 'ask me!', top: 'um… hi', colours: 'which one?', open: 'should I?', voice: 'my turn?', talks: 'wow', people: 'hi everyone!', colleges: 'road trip!', companies: 'I can help!', end: 'HELLO INDIA!' };
 const say = document.createElement('div'); say.setAttribute('aria-hidden', 'true'); say.className = 'rsay'; main.append(say); let sayT = 0, where = 'top';
 function speak(txt = LINES[where], s = 1.9) { if (reduced) return; say.textContent = txt; sayT = s; rider.open = .8; sound.talk(1.5 - R.size / 220); }
 app.speak = speak;
@@ -106,7 +106,7 @@ const H = mods[0];
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; move(links.find(l => l.hash === '#' + id) || (id === 'talks' && links[2])); if (id !== where && app.ready) { where = id; speak(); } } }), { rootMargin: '-50% 0px -49% 0px' });
   document.querySelectorAll('section,footer').forEach(s => io.observe(s));
   new IntersectionObserver(es => es.forEach(e => root.classList.toggle('dark', e.isIntersecting)), { rootMargin: '-40px 0px -95% 0px' }).observe($('#voice'));
-  document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.hash && a.getAttribute('href')[0] === '#') { if (!lenis) return; e.preventDefault(); lenis.scrollTo(a.hash === '#top' ? 0 : a.hash, { offset: a.hash === '#top' ? 0 : -40, duration: 1.6 }); } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
+  document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.hash && a.getAttribute('href')[0] === '#') { if (!lenis) return; e.preventDefault(); { const h = document.querySelector(a.hash + ' h2'); lenis.scrollTo(a.hash === '#top' || !h ? a.hash === '#top' ? 0 : a.hash : h, { offset: a.hash === '#top' ? 0 : -(innerWidth <= 900 ? 112 : 136), duration: 1.6 }); } } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
 }
 // the hint that follows the pointer
 {
@@ -116,6 +116,7 @@ const H = mods[0];
   app.frame.push({ on: true, fn: dt => { const w = rib.grab || app.dragging || performance.now() - (app.pointer.mt || 0) > 1600 ? '' : app.hintEl || (rib.over ? 'pull me' : ''); if (w !== cur) { cur = w; if (w) h.textContent = w; h.classList.toggle('on', !!w); } if (w) { const fl = app.pointer.x > app.vw - 130 ? -h.offsetWidth - 14 : 18; hx += (app.pointer.x + fl - hx) * Math.min(1, dt * 20); hy += (app.pointer.y - 44 - hy) * Math.min(1, dt * 20); h.style.transform = `translate3d(${hx.toFixed(1)}px,${hy.toFixed(1)}px,0)`; } else { hx = app.pointer.x; hy = app.pointer.y - 44; } } });
 }
 
+document.querySelectorAll('.ask').forEach((b, i, L) => { b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true'; L.forEach(x => x.setAttribute('aria-expanded', x === b && on)); sound.unlock(); sound.pluck(i % 4, .4); app.speak(on ? ['easy!', 'phew!', 'that’s me', 'online!', 'yes!'][i] : 'next?'); }; });
 // ---------- loop ----------
 // how far down the page the ribbon may be drawn for this scroll position
 const depthOf = Y => { const m = Math.max(1, app.mainH - app.vh), p = Math.min(1, Math.max(0, Y / m)); const k = app.vh * (.8 + .24 * p ** 6) + app.vh * .2 * Math.max(0, 1 - Y / (app.vh * .7)); return (Y + k) * (H.gate ?? 1); };

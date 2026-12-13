@@ -51,7 +51,7 @@ export function hero(app) {
   // microphone
   const mb = $('#mic'), note = $('#micnote'), lab = mb.querySelector('.tx'); let ear = null, hold = false, down = false;
   const stop = () => { ear?.stop(); ear = null; mb.classList.remove('live'); lab.textContent = 'Say something'; note.textContent = 'Your voice becomes colour in the cable. Nothing is recorded.'; }; app.stopMic = stop;
-  mb.addEventListener('click', async () => { sound.unlock(); if (hold) return; if (ear) return stop(); try { ear = await listen(); mb.classList.add('live'); lab.textContent = 'Listening. Tap to stop'; note.textContent = 'Say your name. Now louder!'; } catch { hold = true; lab.textContent = 'Hold to shout'; note.textContent = 'No mic here, so hold the button instead.'; } });
+  mb.addEventListener('click', async () => { sound.unlock(); if (hold) return; if (ear) return stop(); try { ear = await listen(); mb.classList.add('live'); lab.textContent = 'Stop listening'; note.textContent = 'Say your name. Now louder!'; } catch { hold = true; lab.textContent = 'Hold to shout'; note.textContent = 'No mic here, so hold the button instead.'; } });
   mb.addEventListener('pointerdown', () => { if (hold) down = true; }); addEventListener('pointerup', () => { down = false; }); addEventListener('pointercancel', () => { down = false; });
 
   let fly = false, flown = 0, at = () => { }, t = 0, wt = 0, rt = 0, lean = 0;
