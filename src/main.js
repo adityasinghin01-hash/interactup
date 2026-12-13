@@ -69,7 +69,7 @@ function stepRider(dt) {
   let tx = b.x - a.x, ty = b.y - a.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
   const prog = Math.min(1, app.scroll / Math.max(1, app.mainH - app.vh)), base = app.small() ? 72 : 118, big = base * (.72 + prog * .86);
   R.size += (big - R.size) * Math.min(1, dt * 3.2); rider.mood = -1 + Math.min(1, prog * 1.25) * 2;
-  const half = st.hidden ? 8 : st.w / 2, flat = Math.abs(tx), steep = 1 - flat; { const lane = Math.max(27, (app.T ? parseFloat(getPad()) / 2 : 48) + 9); R.fit += ((steep > .7 && !R.held ? Math.min(1, lane * 2 / R.size) : 1) - R.fit) * Math.min(1, dt * 7); } const r = R.size * R.fit / 2;
+  const half = st.hidden ? 8 : st.w / 2, flat = Math.abs(tx), steep = 1 - flat; { const lane = Math.max(17, parseFloat(getPad()) / 2 - 9); const mid = st === S.mid; riderEl.style.opacity = mid && $('.doors.sel') ? 0 : 1; R.fit += ((mid && !app.small() ? 84 / R.size : steep > .7 && !R.held ? Math.min(1, lane * 2 / R.size) : 1) - R.fit) * Math.min(1, dt * 7); } const r = R.size * R.fit / 2;
   const u = st.hidden || st.rev < 2 ? 0 : st.u[0][Math.round(st.rev)] || 0;
   const gx = Math.max(r - 3, Math.min(app.vw - r + 3, q.x - tx * r * .1 + q.nx * u)), gy = q.y - (half + r * .93) * flat + (r * 1.02 + st.w * .9) * steep * Math.sign(ty || 1) + q.ny * u;
   const speed = (st.target - st.rev) * 7 * 5.5; // px/s along the ribbon

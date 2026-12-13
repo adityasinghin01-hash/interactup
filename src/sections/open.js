@@ -26,7 +26,7 @@ export function openNow(app) {
     const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => s.replace(/[,;\\]/g, m => '\\' + m), now = z(Date.now());
     const ev = (app.items || []).map(i => ['BEGIN:VEVENT', `UID:${i.id}@interactup.in`, `DTSTAMP:${now}`, `DTSTART:${z(Date.parse(i.closes) - 36e5)}`, `DTEND:${z(i.closes)}`, `SUMMARY:${t('Last day: ' + (SHORT[i.id] || i.title))}`, `DESCRIPTION:${t('Enter on Unstop: ' + i.url)}`, `URL:${i.url}`, 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Closes tomorrow', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//InteractUp//Open now//EN', ...ev, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); a.download = 'interactup-dates.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); sound.unlock(); sound.pop(1); $('#ics .tx').textContent = 'Saved. Open the file'; app.speak('don’t forget!'); };
-  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || Math.max(26, Math.min(96, app.vw * .067)), step = () => app.small() ? 272 : 300;
+  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || parseFloat(getComputedStyle(line.parentElement).paddingLeft), step = () => app.small() ? 272 : 300;
   app.first = [...(app.first || []), fetch('/open.json').then(r => r.json()).then(d => { if (!T.length) fill(d); })];
   fetch('/api/open').then(r => r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null).then(d => d?.items && fill(d)).catch(() => { });
   line.addEventListener('mousedown', e => e.preventDefault());
