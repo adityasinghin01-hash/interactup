@@ -80,7 +80,7 @@ export class Crowd {
       // hops: from walking, from cheering, from being poked
       const sp = Math.hypot(o.vx, o.vy); if (o.hop) { o.hop.t -= dt; if (o.hop.t <= 0) { if (o.h <= o.th + 2) { o.vh = o.hop.v; o.vq = -6; } o.hop = null; } }
       if (!this.still && sp > 55 && o.h <= o.th + .5 && o.vh <= 0) { o.vh = Math.min(250, 90 + sp * .34); o.vq = -3.5; }
-      o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o.h < fl) { if (o.vh < -60) { o.vq += Math.min(9, -o.vh * .022); } o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
+      o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o === you && o.h < fl - 2) { o.h += (fl - o.h) * Math.min(1, dt * 9); o.vh = 0; } else if (o.h < fl) { if (o.vh < -60) { o.vq += Math.min(9, -o.vh * .022); } o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
       o.vq += (-o.sq * 260 - o.vq * 13) * dt; o.sq += o.vq * dt;
       // where to look
       const L = o.look || this.gaze, gx = L ? (L.x ?? L().x) : you.x, gy = L ? (L.y ?? L().y) : you.y; let dx = gx - o.x + o.lx * 60, dz = (gy - o.y) / SE + o.lz * 60; const dl = Math.hypot(dx, dz) || 1, near = Math.min(1, dl / 70);

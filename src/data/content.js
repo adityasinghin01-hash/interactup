@@ -16,3 +16,10 @@ export const GROUPS = { Stage: '#FFC533', Careers: '#FF7A3D', Startups: '#F27DB4
 const BY_ID = { 1839496: 'Careers', 1825465: 'Startups', 1825463: 'Wellbeing', 1818674: 'Careers', 1773293: 'Startups', 1828645: 'Careers', 1835274: 'Stage', 1839490: 'Stage' };
 export const groupOf = i => BY_ID[i.id] || (/debate|speak|jam|press|meme|turncoat|stage|quiz/i.test(i.title) ? 'Stage' : /founder|startup|start-up|idea|capital|business/i.test(i.title) ? 'Startups' : /summit|international|wellness|circle/i.test(i.title) ? 'Wellbeing' : 'Careers');
 export const SHORT = { 1839496: 'Valuation Vanguard', 1825465: 'Be a co-founder: social experiences', 1825463: 'International Youth Summit', 1818674: 'National Core Committee', 1773293: 'Your idea. Our capital.', 1828645: 'Nexus Hackathon', 1835274: 'MBA Meme War', 1839490: 'The Great Debate: delimitation' };
+
+export const FAQ = [
+  ['Does it cost anything?', 'Most of it is free: practice, circles and the community. LinkedIn Branding is ₹2,500, and college trips to Delhi start at ₹3,000 per student per day.'],
+  ['What if I’ve never been on a stage?', 'Then it’s for you. Fluency Sessions take four people at a time, and the theatre group welcomes complete beginners.'],
+  ['Do I have to be in Delhi?', 'No. Most of it happens online, and there have been meetups in Bangalore too.'],
+  ['Can I join after college?', 'Yes. InteractUp Professionals has city meetups and a referral group for people who already work.'],
+  ['How can our college join in?', 'Set your numbers on this page, or write a brief if you’re a company. It opens WhatsApp with everything written for you.']];
