@@ -2,7 +2,7 @@
 import { POSTERS } from '../data/content.js'; import { drag } from '../throw.js';
 export function talks(app) {
   const { $, sound } = app, pile = $('#pile'), who = $('#who'); const R = [-5, 4, -9, 8, -3, 11];
-  const P = POSTERS.map(([f, n, r], i) => { const d = document.createElement('div'); d.className = 'po'; d.innerHTML = `<img ${i < 4 ? '' : 'loading="lazy"'} decoding="async" src="/posters/${f}.webp" alt="Poster: ${n}. ${r}" draggable="false">`; pile.append(d); return { d, n, r, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, tx: 0, ty: 0, ta: 0, s: 1 }; });
+  const P = POSTERS.map(([f, n, r], i) => { const d = document.createElement('div'); d.className = 'po'; d.innerHTML = `<img loading="lazy" decoding="async" src="/posters/${f}.webp" alt="Poster: ${n}. ${r}" draggable="false">`; pile.append(d); return { d, n, r, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, tx: 0, ty: 0, ta: 0, s: 1 }; });
   let order = P.map((_, i) => i), held = null, gone = null, gx = 0;
   const top = () => P[order[0]], label = () => { const t = top(); who.firstElementChild.textContent = t.n; who.lastElementChild.textContent = t.r; };
   const rank = () => order.forEach((k, i) => { const o = P[k]; o.d.style.zIndex = 100 - i; o.d.classList.toggle('tp', i === 0); o.tx = i ? [0, 34, -42, 58, -20, 22][i % 6] * Math.min(1, i / 2 + .4) : 0; o.ty = i ? [0, 10, 16, -12, 22, -6][i % 6] : 0; o.ta = i ? R[k % 6] * (i > 5 ? .6 : 1.1) : R[k % 6] * .25; o.d.style.visibility = i < 7 || o === gone ? 'visible' : 'hidden'; });

@@ -223,7 +223,7 @@ export class Ribbon {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(this.dpr, 0, 0, this.dpr, 0, -y0 * this.dpr);
     for (const st of this.strands) {
       if (st.hidden || st.rev < 1) continue;
-      for (const [a, b, b0, b1] of st.boxes) { if (b1 < y0 || b0 > y1 || a >= st.rev) continue; this.chunk(g, st, Math.max(0, a - 1), Math.min(b, st.rev), st.rev <= b && st.rev < st.n - 1.5); }
+      for (const [a, b, b0, b1] of st.boxes) { if (b1 < y0 || b0 > y1 || a >= st.rev) continue; this.chunk(g, st, Math.max(0, a - 2), Math.min(b, st.rev), st.rev <= b && st.rev < st.n - 1.5); }
     }
   }
   chunk(g, st, a, b, tip) {
@@ -233,11 +233,11 @@ export class Ribbon {
     if (f > .01 && e + 1 < st.n) { const q = st.point(b), k = u[e] + (u[e + 1] - u[e]) * f; X.push(q.x + q.nx * k); Y.push(q.y + q.ny * k); NX.push(q.nx); NY.push(q.ny); A.push(A.at(-1)); C.push(C.at(-1)); }
     const L = X.length, o = Math.min(4, 1.6 + W * .04), half = j => W / 2 * (1 + A[j] * (wire ? .5 : .34) * st.lim[Math.min(st.n - 1, a + j)]);
     const poly = (h, s = 0, z = L - 1) => { g.beginPath(); for (let j = s; j <= z; j++) { const q = h(j); g.lineTo(X[j] - NX[j] * q, Y[j] - NY[j] * q); } for (let j = z; j >= s; j--) { const q = h(j); g.lineTo(X[j] + NX[j] * q, Y[j] + NY[j] * q); } g.fill(); };
-    g.fillStyle = INK; poly(j => half(j) + o); g.fillStyle = st.colors[0]; poly(half);
+    g.fillStyle = INK; poly(j => half(j) + o, a ? 1 : 0); g.fillStyle = st.colors[0]; poly(half); // the sheath starts one sample earlier, so no seam shows
     // the words inside
     for (let j = 0; j < L; j++) { if (A[j] < .055) continue; let z = j; while (z + 1 < L && A[z + 1] >= .055 && C[z + 1] === C[j]) z++; if (z > j) { g.fillStyle = wire ? '#fff' : COLORS[C[j]]; poly(q => half(q) * Math.min(.82, (A[q] - .05) * (wire ? .95 : 1.6)), j, z); } j = z; }
     if (tip || (st.plug === 'end' && b >= st.n - 1.5)) this.plug(g, st, X[L - 1], Y[L - 1], NX[L - 1], NY[L - 1], !tip);
-    if (st.collar && a < 2) this.collar(g, st, X[0], Y[0], NX[0], NY[0]);
+    if (st.collar && a < 1) this.collar(g, st, X[0], Y[0], NX[0], NY[0]);
     if (st.collarEnd && b >= st.n - 1.5) this.collar(g, st, X[L - 1], Y[L - 1], NX[L - 1], NY[L - 1]);
   }
   // a jack plug on the travelling end

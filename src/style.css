@@ -1,5 +1,6 @@
-@import '@fontsource-variable/anek-latin/standard.css';
 @import 'lenis/dist/lenis.css';
+@font-face{font-family:'Anek Latin Variable';src:url(/fonts/anek.woff2) format('woff2');font-weight:450 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
+@font-face{font-family:'Anek Latin Variable';src:url(/fonts/anek-rupee.woff2) format('woff2');font-weight:450 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+20B9}
 @property --hr{syntax:'<percentage>';inherits:true;initial-value:0%}
 :root{--ink:#1F1C1D;--cream:#F5EFE3;--white:#fff;--indigo:#7C7AF2;--pink:#F27DB4;--orange:#FF7A3D;--yellow:#FFC533;--pad:clamp(28px,6.7vw,96px);--f:'Anek Latin Variable',system-ui,sans-serif;--pop:cubic-bezier(.3,1.6,.5,1);--b:3px solid var(--ink)}
 *{box-sizing:border-box;margin:0}

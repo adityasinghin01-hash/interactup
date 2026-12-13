@@ -88,14 +88,14 @@ export function hero(app) {
   // ---------- loading ----------
   api.load = async () => {
     set(); const ld = $('#load'), svg = ld.querySelector('svg'), root = document.documentElement;
-    const need = [document.fonts.load('800 60px "Anek Latin Variable"'), document.fonts.load('500 17px "Anek Latin Variable"'), ...app.first || []];
+    const need = [document.fonts.load('800 60px "Anek Latin Variable"'), ...app.first || []];
     const bx = () => { const r = bulb.getBoundingClientRect(); getBulb.x = r.left + r.width / 2; };
     if (reduced) { await Promise.race([Promise.all(need), wait(3000)]); api.gate = 1; V.dots = 0; V.m = 1; V.step(.5); ld.remove(); set(); bx(); root.classList.add('awake'); return; }
     const again = sessionStorage.getItem('iu-seen'), t0 = performance.now(); sessionStorage.setItem('iu-seen', 1); api.show = 0; fly = true;
     // lay the living scene exactly under the drawn logo; same paper, so nobody sees the swap
     at = e => { flown = e; const r = svg.getBoundingClientRect(), k0 = r.width / 1484, s = k0 / k, pr = sec.getBoundingClientRect(), tx = r.left + (X0 - 260) * k0 - sx - pr.left, ty = r.top + (Y0 - 340) * k0 - sy - pr.top; scene.style.transform = `translate3d(${tx * (1 - e)}px,${ty * (1 - e)}px,0) scale(${s + (1 - s) * e})`; };
     at(0); V.m = 1; V.step(.01); svg.querySelector('.lg-d').style.display = 'none'; svg.querySelector('.lg-p').style.display = 'none'; ld.style.background = 'none';
-    let done = 0, shown = 0; need.forEach(p => Promise.resolve(p).catch(() => { }).then(() => { done++; })); const min = again ? 300 : 1100;
+    let done = 0, shown = 0; need.forEach(p => Promise.resolve(p).catch(() => { }).then(() => { done++; })); const min = again ? 300 : 900;
     await new Promise(res => { const f = () => { const q = performance.now() - t0, cap = Math.min(done / need.length, q / min); shown += (cap - shown) * .12; V.fill = shown; if (q > 3000 || (shown > .985 && q > min)) return res(); requestAnimationFrame(f); }; f(); });
     V.fill = 1; set(); at(0); bx(); await wait(70);
     svg.querySelectorAll('.lg-g,.lg-k,.lg-b').forEach((g, i) => { g.style.transition = 'transform .5s cubic-bezier(.5,0,.8,.4),opacity .3s'; g.style.opacity = 0; if (i === 1) g.style.transform = 'translateY(240px)'; });
