@@ -112,7 +112,7 @@ const H = mods[0];
 
 // ---------- loop ----------
 // how far down the page the ribbon may be drawn for this scroll position
-const depthOf = Y => { const m = Math.max(1, app.mainH - app.vh), p = Math.min(1, Math.max(0, Y / m)); const k = app.vh * (.7 + .34 * p ** 6) + app.vh * .3 * Math.max(0, 1 - Y / (app.vh * .7)); return (Y + k) * (H.gate ?? 1); };
+const depthOf = Y => { const m = Math.max(1, app.mainH - app.vh), p = Math.min(1, Math.max(0, Y / m)); const k = app.vh * (.8 + .24 * p ** 6) + app.vh * .2 * Math.max(0, 1 - Y / (app.vh * .7)); return (Y + k) * (H.gate ?? 1); };
 let prev = 0;
 function loop(t) {
   const dt = Math.min(.05, (t - prev) / 1000 || .016); prev = t;

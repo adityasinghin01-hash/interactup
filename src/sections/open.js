@@ -36,7 +36,7 @@ export function openNow(app) {
     const p = app.pointer, lr = line.getBoundingClientRect();
     for (const o of T) {
       const cx = pad() + o.i * step() + 135 + x; let u = 0, hidden = false;
-      if (idx && cx > -150 && cx < app.vw + 150) { if (o.q === undefined || Math.abs((o.qx ?? 1e9) - cx) > 3.5) { o.q = ribAtX(st, Math.max(20, Math.min(app.vw - 20, cx)), idx[0], idx[1]); o.qx = cx; } if (o.q > 0 && st.u) { u = (st.u[1][o.q] + st.u[2][o.q]) / 2 * st.ny[o.q]; hidden = st.rev < o.q - 6; } }
+      if (idx && cx > -150 && cx < app.vw + 150) { if (o.q === undefined || Math.abs((o.qx ?? 1e9) - cx) > 3.5) { o.q = ribAtX(st, Math.max(20, Math.min(app.vw - 20, cx)), idx[0], idx[1]); o.qx = cx; } if (o.q > 0 && st.u) { u = (st.u[1][o.q] + st.u[2][o.q]) / 2 * st.ny[o.q]; hidden = st.rev < o.q - 6 && lr.top > app.vh * .72; } }
       const uv = (u - (o.lu || 0)) / Math.max(dt, .008); o.lu = u; const near = p.seen && Math.abs(p.x - cx) < 135 && p.y > lr.top && p.y < lr.bottom && !held ? (p.x - (o.px ?? p.x)) : 0; o.px = p.x;
       o.va += (-o.a * 46 - o.va * 1.7 - acc * .02 + uv * .05 * (o.i % 2 ? 1 : -1) + near * 34 + Math.sin(t * 1.1 + o.i) * 5 + (app.vel || 0) * .012 * (o.i % 2 ? 1 : -1)) * dt; o.va = Math.max(-260, Math.min(260, o.va)); o.a += o.va * dt; if (Math.abs(o.a) > 32) { o.a = Math.sign(o.a) * 32; o.va *= -.3; }
       // pegged on once the ribbon gets there
