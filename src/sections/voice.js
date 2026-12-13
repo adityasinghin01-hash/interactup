@@ -32,7 +32,7 @@ export function voiceS(app) {
     res.textContent = `${t < SEC - 1 ? Math.round(t) + ' seconds. ' : 'A full minute! '}${pauses ? `You paused ${pauses === 1 ? 'once' : pauses + ' times'}. ` : 'No pauses at all. '}Longest run: ${Math.round(best * per)} seconds.`; save.hidden = false; app.speak(pauses < 3 ? 'WOW!' : 'again!'); sound.pluck(0, .9); setTimeout(() => sound.pluck(3, .6), 130); };
   go.onclick = async () => {
     sound.unlock(); if (run) return finish(); if (hold) return; au.pause(); app.stopMic?.();
-    try { ear = await listen(); } catch { hold = true; go.textContent = 'Hold while you talk'; res.textContent = 'No mic here, so hold the button while you speak. Let go to pause.'; return; } start();
+    try { ear = await listen(); } catch { hold = true; go.textContent = 'Hold it'; res.textContent = 'No mic here, so hold the button while you speak. Let go to pause.'; return; } start();
   };
   const start = () => { data = []; save.hidden = true; run = { t: 0, quiet: 0, acc: 0, pk: 0 }; go.textContent = 'Stop'; tp.disabled = true; res.textContent = 'Go! Don’t stop talking.'; app.speak('go go go!'); };
   go.addEventListener('pointerdown', () => { if (!hold) return; down = true; if (!run) { start(); go.textContent = 'Keep holding'; } }); addEventListener('pointerup', () => { down = false; }); addEventListener('pointercancel', () => { down = false; });

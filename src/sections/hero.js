@@ -25,8 +25,8 @@ export function hero(app) {
   const add = (html, o) => { const d = document.createElement('div'); d.innerHTML = html; if (!o.calm) { d.className = 'toy'; d.setAttribute('data-grab', ''); if (o.hint) d.dataset.hint = o.hint; } props.append(d); const t = { d, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, hx: 0, hy: 0, par: 0, ...o }; toys.push(t); if (!o.calm) grab(t); return t; };
   let smR = 560, smY = 170, gk = 110, vhh = 820;
   const gear = (r, n, c) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, w = 6.2832 / n, p = (R, A) => `${(R * Math.cos(A)).toFixed(1)} ${(R * Math.sin(A)).toFixed(1)}`; d += (i ? 'L' : 'M') + p(r * .78, a - w * .27) + 'L' + p(r, a - w * .18) + 'L' + p(r, a + w * .18) + 'L' + p(r * .78, a + w * .27); } return `<svg viewBox="${-r - 6} ${-r - 6} ${2 * r + 12} ${2 * r + 12}"><path d="${d}Z" fill="${c}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle r="${r * .34}" fill="var(--gh,#262223)" stroke="${INK}" stroke-width="5"/></svg>`; };
-  const cloud = (a, b) => `<svg viewBox="-34 -62 330 124"><path d="M0 60h270q0-34-36-34q-6-40-50-36q-26-38-70-16q-34-6-40 28q-70-4-74 58z" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M-30 60h196q-2-24-28-22q-10-28-42-18q-22-20-48 2q-58-4-78 38z" fill="${b}" stroke="${INK}" stroke-width="5"/></svg>`;
-  const star = c => `<svg viewBox="-20 -20 40 40"><path d="M0-19Q2.300-2.300 19 0Q2.300 2.300 0 19Q-2.300 2.300-19 0Q-2.300-2.300 0-19Z" fill="${c}"/></svg>`;
+
+
   function grab(t) {
     let lx, ly, m;
     t.d.addEventListener('pointerdown', e => { t.d.setPointerCapture(e.pointerId); t.h = true; app.dragging = true; lx = e.clientX; ly = e.clientY; m = 0; sound.unlock(); e.preventDefault(); });
@@ -34,11 +34,8 @@ export function hero(app) {
     const up = () => { if (!t.h) return; t.h = false; app.dragging = false; if (m < 6) { if (t.tap) t.tap(t); else if (t.spin) t.va += 720; else { t.vy = -700; sound.pop(.8); } } };
     t.d.addEventListener('pointerup', up); t.d.addEventListener('pointercancel', up);
   }
-  const g1 = add(gear(70, 10, '#5A59C9'), { spin: 1, hint: 'spin', at: w => w > 900 ? [(smR + gk * .9) / w, smY / vhh, gk] : [.11, .455, 60] }), g2 = add(gear(44, 7, '#E56AA6'), { spin: 1, hint: 'spin', at: w => w > 900 ? [(smR + gk * 1.425) / w, (smY - gk * .43) / vhh, gk * .66] : [.11 + 32 / w, .455 - .036, 40], mate: g1 });
+  const g1 = add(gear(70, 10, '#5A59C9'), { spin: 1, hint: 'spin', at: w => w > 900 ? [(smR + gk * .9) / w, smY / vhh, gk] : [.88, .425, 52] }), g2 = add(gear(44, 7, '#E56AA6'), { spin: 1, hint: 'spin', at: w => w > 900 ? [(smR + gk * 1.425) / w, (smY - gk * .43) / vhh, gk * .66] : [.88 - 33 / w, .425 - .034, 34], mate: g1 });
   g1.mate = g2;
-  add(cloud('#E56AA6', '#F3A7C8'), { hint: 'push', at: w => w > 900 ? [.06, .9, 230] : [1.4, .41, 120], par: .25, drift: 9 });
-  add(cloud('#F7C04A', '#F58A3C'), { hint: 'push', at: w => w > 900 ? [.485, .61, 190] : [1.4, .61, 120], par: -.2, drift: 12 });
-  for (const [x, y, s, c, px, py] of [[.44, .13, 30, '#F7ECD8', .5, .12], [.62, .5, 22, '#F0722F', .12, .53], [.93, .13, 36, '#F7C04A', .6, .3], [.41, .7, 24, '#E56AA6', .72, .56], [.95, .38, 20, '#F7ECD8', .93, .34], [.033, .55, 26, '#F7C04A', .06, .5], [.36, .24, 18, '#5A59C9', .8, .8]]) add(star(c), { calm: 1, star: Math.random() * 6, at: w => w > 900 ? [x, y, s] : [px, py, s * .7], par: -.1 });
   // the bulb from the logo: pull it and the lights come on
   const bulb = add(`<svg viewBox="-50 -20 100 320"><path class="cord" d="M0-400V180" stroke="var(--cord,#F7ECD8)" stroke-width="5"/><path d="M-15 176h30v22h-30z" fill="#F0722F" stroke="${INK}" stroke-width="5"/><path class="gl" d="M-17 198c-34 20-32 82 17 82s51-62 17-82z" fill="var(--glow,#F7ECD8)" stroke="${INK}" stroke-width="5"/><path d="M-9 250l0-18 9 8 9-8 0 18" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, { hint: 'lights', hang: 1, at: w => w > 900 ? [.957, 0, 84] : [.885, 0, 62], tap: () => light() });
   bulb.d.setAttribute('role', 'button'); bulb.d.tabIndex = 0; bulb.d.setAttribute('aria-label', 'Lights'); bulb.d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); light(); } };
@@ -61,7 +58,7 @@ export function hero(app) {
   const stop = () => { ear?.stop(); ear = null; mic.classList.remove('live'); lab.textContent = 'Say something'; note.textContent = 'Talk and watch the ribbon. Nothing is recorded.'; };
   mic.addEventListener('click', async () => {
     sound.unlock(); if (hold) return; if (ear) return stop();
-    try { ear = await listen(); mic.classList.add('live'); lab.textContent = 'Listening. Tap to stop'; note.textContent = 'Say your name. Louder!'; babble(.4); }
+    try { ear = await listen(); mic.classList.add('live'); lab.textContent = 'Stop listening'; note.textContent = 'Say your name. Louder!'; babble(.4); }
     catch { hold = true; lab.textContent = 'Hold to shout'; note.textContent = 'No mic here, so hold the button instead.'; }
   });
   let down = false; mic.addEventListener('pointerdown', () => { if (hold) down = true; }); addEventListener('pointerup', () => { down = false; }); addEventListener('pointercancel', () => { down = false; });
@@ -78,8 +75,8 @@ export function hero(app) {
       if (app.scroll < app.vh * 1.4) V.watch(p.x, p.y); V.tiltTo = Math.max(-22, Math.min(22, -4 + P.x * .12 + (p.x / app.vw - .5) * 5));
       if (!P.h) { P.vx += (-P.x * 130 - P.vx * 9) * dt; P.vy += (-P.y * 130 - P.vy * 9) * dt; P.x += P.vx * dt; P.y += P.vy * dt; }
       const q = P.h ? 1 - Math.min(.55, Math.hypot(P.x, P.y) / 900) : 1; spk.style.transform = `translate3d(${(P.x * q).toFixed(1)}px,${(P.y * q).toFixed(1)}px,0)`;
-      // the ribbon is in its mouth, so it comes along
-      const k = spk.offsetWidth / 360, m = V.mouth || { x: 0, y: 30 }; app.strands.a.sh = { x: P.x * q + (m.x - 0) * k, y: P.y * q + (V.ly * 12 * .7) * k, n: 44 }; }
+      // the ribbon is plugged into the microphone, so it goes wherever the hand goes
+      const k = spk.offsetWidth / 360; app.strands.a.sh = { x: P.x * q + V.micA * 10 * k, y: P.y * q + (Math.sin(V.t * 2.4) * 5 - V.micA * 28) * k, n: 34 }; }
     V.step(dt);
     // letters
     const R = app.small() ? 70 : 130;

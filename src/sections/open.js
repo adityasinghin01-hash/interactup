@@ -18,7 +18,7 @@ export function openNow(app) {
     T.forEach(t => { t.el.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); return; } if (e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); sound.unlock(); sound.blip(900, 200, .16, .2, 'sawtooth'); t.va += 160; t.el.classList.add('torn'); window.open(t.el.href, '_blank', 'noopener'); setTimeout(() => t.el.classList.remove('torn'), 1400); }); t.el.addEventListener('focus', () => { const px = pad() + t.i * step(); if (px + x < 0 || px + x > app.vw - 280) x = -px + 60; }); });
     w = pad() * 2 + T.length * step() - 26; key = '';
   }
-  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || Math.max(20, Math.min(96, app.vw * .067)), step = () => app.small() ? 272 : 300;
+  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || parseFloat(getComputedStyle(line.parentElement).paddingLeft), step = () => app.small() ? 272 : 300;
   app.first = [...(app.first || []), fetch('/open.json').then(r => r.json()).then(d => { if (!T.length) fill(d); })];
   fetch('/api/open').then(r => r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null).then(d => d?.items && fill(d)).catch(() => { });
   line.addEventListener('mousedown', e => e.preventDefault());

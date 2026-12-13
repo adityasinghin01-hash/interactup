@@ -225,6 +225,7 @@ export class Ribbon {
     for (let i = a; i <= e; i++) { X.push(st.x[i]); Yy.push(st.y[i]); NX.push(st.nx[i]); NY.push(st.ny[i]); S.push(this.scale(st, i)); }
     if (f > .01 && e + 1 < st.n) { const q = st.point(b); X.push(q.x); Yy.push(q.y); NX.push(q.nx); NY.push(q.ny); S.push(S[S.length - 1]); }
     if (st.sh && a < st.sh.n) for (let i = a; i < Math.min(e + 1, st.sh.n); i++) { const f = 1 - i / st.sh.n, q = f * f * (3 - 2 * f); X[i - a] += st.sh.x * q; Yy[i - a] += st.sh.y * q; } // its root stays in the speaker's mouth
+    if (st.sh && a < st.sh.n) for (let i = a; i < Math.min(e + 1, st.sh.n); i++) { const f = 1 - i / st.sh.n, q = f * f * (3 - 2 * f); X[i - a] += st.sh.x * q; Yy[i - a] += st.sh.y * q; } // its root stays on the microphone
     const L = X.length, o = Math.min(4.5, 2 + W * .07), U = (k, j) => st.u[k][Math.min(st.n - 1, a + j)];
     const poly = (lo, hi) => { g.beginPath(); for (let j = 0; j < L; j++) { const q = lo(j); g.lineTo(X[j] + NX[j] * q, Yy[j] + NY[j] * q); } for (let j = L - 1; j >= 0; j--) { const q = hi(j); g.lineTo(X[j] + NX[j] * q, Yy[j] + NY[j] * q); } g.fill(); };
     const c = (k, j) => (k - (nb - 1) / 2) * W * S[j] + U(k, j);

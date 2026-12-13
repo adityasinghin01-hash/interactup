@@ -76,7 +76,7 @@ export class Voice {
         const dir = this.run < -.5 ? -1 : 1; a('s' + i, { d: `M${f1(fx - 12 * dir)} ${f1(fy + 12)}q${-2 * dir} -20 ${14 * dir} -20q${10 * dir} 2 ${16 * dir} 8q${12 * dir} 2 ${12 * dir} 12Z` });
       }
     }
-    if (k.armL) { const q = Math.sin(t * 2.4) * 5 - this.micA * 26, ax = -186 + this.micA * 58, ay = -22 + q; a('armL', { d: `M-136 24Q${f1(ax + 6)} ${f1(ay + 92)} ${f1(ax + 4)} ${f1(ay + 46)}` }); a('mic', { transform: `translate(${f1(ax)} ${f1(ay - 16)}) rotate(${f1(-14 + this.micA * 44 + Math.sin(t * 2.4) * 4)})` }); }
+    if (k.armL) { const q = Math.sin(t * 2.4) * 5 - this.micA * 30, ax = -186 + this.micA * 16, ay = -22 + q; a('armL', { d: `M-136 24Q${f1(ax + 6)} ${f1(ay + 92)} ${f1(ax + 4)} ${f1(ay + 46)}` }); a('mic', { transform: `translate(${f1(ax)} ${f1(ay - 16)}) rotate(${f1(-14 + this.micA * 24 + Math.sin(t * 2.4) * 4)})` }); }
     if (wv(k.armR)) { const c = this.cheer, q = Math.sin(t * lerp(2, 13, c)) * lerp(4, 20, c); a('armR', { d: `M130 18Q${f1(172)} ${f1(lerp(64, 10, c))} ${f1(lerp(168, 186, c) + q * c)} ${f1(lerp(84, -62, c) + q * .4)}` }); }
   }
   // look at a point given in client pixels

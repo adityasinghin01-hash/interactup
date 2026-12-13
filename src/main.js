@@ -27,7 +27,7 @@ const app = window.__app = {
   // run fn every frame while el is near the screen
   near(el, fn) { const o = { on: false, fn }; new IntersectionObserver(e => { o.on = e[e.length - 1].isIntersecting; }, { rootMargin: '25% 0px' }).observe(el); this.frame.push(o); return o; },
   relayout() { this.dirty = 3; },
-  goto(id) { const el = $(id); lenis ? lenis.scrollTo(el, { offset: -60 }) : el.scrollIntoView(); }
+  goto(id, now) { const el = $(id + ' h2') || $(id), o = { offset: -(innerWidth <= 900 ? 112 : 136) }; if (now) Object.assign(o, { immediate: true, force: true }); lenis ? lenis.scrollTo(el, o) : el.scrollIntoView(); }
 };
 
 // ---------- strands ----------
@@ -57,7 +57,7 @@ rider.mood = -1; rider.open = 0;
   const up = () => { if (!R.held) return; R.held = false; if (mv < 8) { R.vy = -900; R.spinv = 900; speak(); } R.air = 1; };
   riderEl.addEventListener('pointerup', up); riderEl.addEventListener('pointercancel', up);
 }
-const LINES = { top: 'um… hi', colours: 'which one?', open: 'should I?', voice: 'my turn?', talks: 'wow', people: 'hi everyone!', colleges: 'road trip!', companies: 'I can help!', end: 'HELLO INDIA!' };
+const LINES = { faq: 'ask me!', top: 'um… hi', colours: 'which one?', open: 'should I?', voice: 'my turn?', talks: 'wow', people: 'hi everyone!', colleges: 'road trip!', companies: 'I can help!', end: 'HELLO INDIA!' };
 const say = document.createElement('div'); say.className = 'rsay'; main.append(say); let sayT = 0, where = 'top';
 function speak(txt = LINES[where], s = 1.9) { if (reduced) return; say.textContent = txt; sayT = s; rider.open = .8; sound.talk(1.5 - R.size / 220); }
 app.speak = speak;
@@ -70,9 +70,9 @@ function stepRider(dt) {
   let tx = b.x - a.x, ty = b.y - a.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
   const prog = Math.min(1, app.scroll / Math.max(1, app.mainH - app.vh)), base = app.small() ? 62 : 92;
   R.size = base * (.62 + prog * .95); rider.mood = -1 + Math.min(1, prog * 1.25) * 2;
-  const half = st.hidden ? 8 : st.w * 2, flat = Math.abs(tx), steep = 1 - flat, r = R.size / 2;
+  const half = st.hidden ? 8 : st.w * 2, flat = Math.abs(tx), steep = 1 - flat; R.fit = (R.fit ?? 1) + ((st === S.mid && !app.small() ? Math.min(1, 78 / R.size) : steep > .7 && !R.held ? Math.min(1, (parseFloat(app.pad ||= getComputedStyle($('#colleges .in')).paddingLeft) - (app.small() ? 3 : 14)) / R.size) : 1) - (R.fit ?? 1)) * Math.min(1, dt * 7); const r = R.size * R.fit / 2;
   const u = st.hidden || st.rev < 2 ? 0 : st.u[1][Math.round(st.rev)] || 0;
-  const gx = Math.max(r + 10, Math.min(app.vw - r - 10, q.x + tx * r * .35 + q.nx * u)), gy = q.y - (half + r * .93) * flat + (r * 1.02) * steep * Math.sign(ty || 1) + q.ny * u;
+  const gx = Math.max(r + 5, Math.min(app.vw - r - 5, q.x + tx * r * .35 + q.nx * u)), gy = q.y - (half + r * .93) * flat + (r * 1.02) * steep * Math.sign(ty || 1) + q.ny * u;
   const speed = (st.target - st.rev) * 7 * 5.5; // px/s along the ribbon
   if (!R.held) {
     const k = R.air > 0 ? 70 : 260, c = R.air > 0 ? 7 : 26; R.air = Math.max(0, R.air - dt * 1.1);
@@ -83,7 +83,7 @@ function stepRider(dt) {
   R.spinv += (-R.spin * 40 - R.spinv * 6) * dt; R.spin += R.spinv * dt;
   rider.tiltTo = Math.max(-24, Math.min(24, R.vx * .022)); rider.cheer += (((R.held || prog > .97 || sayT > 0) ? 1 : 0) - rider.cheer) * Math.min(1, dt * 8);
   sayT -= dt; if (sayT <= 0) rider.open = R.held ? .9 : Math.abs(run) > 9 ? .55 : prog > .6 ? .35 : 0; else rider.open = .35 + Math.abs(Math.sin(rider.t * 16)) * .6;
-  const sc = R.size / 120; riderEl.style.transform = `translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${R.spin.toFixed(1)}deg)`;
+  const sc = R.size * R.fit / 120; riderEl.style.transform = `translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${R.spin.toFixed(1)}deg)`;
   say.style.transform = `translate3d(${Math.min(app.vw - 130, R.x + r * .7).toFixed(1)}px,${(R.y - r * 1.25).toFixed(1)}px,0) translateY(-100%) scale(${sayT > 0 ? 1 : 0})`;
   const rc = { left: R.x - r, top: R.y - app.scroll - r, width: R.size, height: R.size }; if (Math.abs(run) > 5) { rider.lookX = Math.sign(run) * .9; rider.lookY = .1; } else rider.watch(app.pointer.x, app.pointer.y, rc);
   rider.step(dt);
@@ -100,7 +100,7 @@ const H = mods[0];
   const links = [...document.querySelectorAll('#nav nav a')];
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; links.forEach(l => l.classList.toggle('now', l.hash === '#' + id)); if (id !== where && app.ready) { where = id; speak(); } } }), { rootMargin: '-50% 0px -49% 0px' });
   document.querySelectorAll('section,footer').forEach(s => io.observe(s));
-  document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.hash && a.getAttribute('href')[0] === '#') { if (!lenis) return; e.preventDefault(); lenis.scrollTo(a.hash === '#top' ? 0 : a.hash, { offset: a.hash === '#top' ? 0 : -40, duration: 1.6 }); } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
+  document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.hash && a.getAttribute('href')[0] === '#') { if (!lenis) return; e.preventDefault(); { const h = document.querySelector(a.hash + ' h2'); lenis.scrollTo(a.hash === '#top' || !h ? a.hash === '#top' ? 0 : a.hash : h, { offset: a.hash === '#top' ? 0 : -(innerWidth <= 900 ? 112 : 136), duration: 1.6 }); } } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
 }
 // the hint that follows the pointer
 {
@@ -110,6 +110,7 @@ const H = mods[0];
   app.frame.push({ on: true, fn: dt => { const w = rib.grab || app.dragging || performance.now() - (app.pointer.mt || 0) > 1600 ? '' : app.hintEl || (rib.over ? 'pull me' : ''); if (w !== cur) { cur = w; if (w) h.textContent = w; h.classList.toggle('on', !!w); } if (w) { const fl = app.pointer.x > app.vw - 130 ? -h.offsetWidth - 14 : 18; hx += (app.pointer.x + fl - hx) * Math.min(1, dt * 20); hy += (app.pointer.y - 44 - hy) * Math.min(1, dt * 20); h.style.transform = `translate3d(${hx.toFixed(1)}px,${hy.toFixed(1)}px,0)`; } else { hx = app.pointer.x; hy = app.pointer.y - 44; } } });
 }
 
+document.querySelectorAll('.ask').forEach((b, i, L) => { b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true'; L.forEach(x => x.setAttribute('aria-expanded', x === b && on)); sound.unlock(); sound.pluck(i % 4, .4); app.speak(on ? ['easy!', 'phew!', 'that’s me', 'online!', 'yes!'][i] : 'next?'); }; });
 // ---------- loop ----------
 // how far down the page the ribbon may be drawn for this scroll position
 const depthOf = Y => { const m = Math.max(1, app.mainH - app.vh), p = Math.min(1, Math.max(0, Y / m)); const k = app.vh * (.8 + .24 * p ** 6) + app.vh * .2 * Math.max(0, 1 - Y / (app.vh * .7)); return (Y + k) * (H.gate ?? 1); };

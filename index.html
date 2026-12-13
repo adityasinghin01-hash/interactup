@@ -33,7 +33,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
     <button id="mn" class="ic" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><i></i><i></i></button>
   </div>
 </header>
-<div id="sheet" hidden><a href="#colours">Find your circle</a><a href="#open">Compete</a><a href="#voice">Practise</a><a href="#people">People</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></div>
+<div id="sheet" hidden><a href="#colours">Find people</a><a href="#open">Compete</a><a href="#voice">Practise</a><a href="#people">People</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></div>
 
 <div id="page">
 <div id="ribbon"></div>
@@ -47,7 +47,8 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
   <div class="in">
     <h1 aria-label="Small voice in. Big voice out."><span class="sm" aria-hidden="true">Small voice in.</span><span class="lg" aria-hidden="true"><em>Big voice</em> out.</span></h1>
     <p class="lead">Students across India come here to practise speaking, build real projects and find their people. Free to join.</p>
-    <div class="cta"><button id="mic" class="btn hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg><span>Say something</span></button><a class="btn" href="#colours">Find your circle</a></div>
+    <p class="seen">Leaders from Bain, Paytm and Volvo India have spoken here.</p>
+    <div class="cta"><button id="mic" class="btn hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg><span>Say something</span></button><a class="btn" href="#colours">Find people</a></div>
     <p class="tiny" id="micnote">Talk and watch the ribbon. Nothing is recorded.</p>
   </div>
 </section>
@@ -99,7 +100,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
   <div class="in">
     <div class="hd"><h2>Open right now.</h2><p>Straight from InteractUp's Unstop page. Closed ones drop off by themselves. <span id="asof"></span></p></div>
     <div class="line" id="line" data-grab data-hint="drag"><div class="track" id="track"></div></div>
-    <a class="btn dk" href="https://unstop.com/c/interactup-1788161" target="_blank" rel="noopener">All on Unstop</a>
+    <a class="btn dk" href="https://unstop.com/c/interactup-1788161" target="_blank" rel="noopener">See all</a>
   </div>
 </section>
 
@@ -119,7 +120,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
       <h3>Now you</h3>
       <button class="topic" id="topic" data-hint="new topic"><span></span></button>
       <div class="stage"><canvas id="take" aria-label="Your minute, drawn as a ribbon"></canvas><output id="clock">60</output></div>
-      <div class="tb"><button class="btn hot" id="go">Start my minute</button><button class="btn ln" id="save" hidden>Save picture</button></div>
+      <div class="tb"><button class="btn hot" id="go">Start now</button><button class="btn ln" id="save" hidden>Save picture</button></div>
       <p class="tiny" id="res">The ribbon breaks wherever you pause. Your voice stays on this device.</p>
     </div>
   </div>
@@ -137,7 +138,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
   <div class="bg yellow"></div>
   <div class="in"><div class="hd"><h2>The people running it.</h2><p>National Core Committee, 2026 to 2027. Say hi.</p></div>
     <div class="crowd" id="crowd"></div>
-    <a class="btn dk" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674" target="_blank" rel="noopener">Join the committee</a>
+    <a class="btn dk" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674" target="_blank" rel="noopener">Join them</a>
   </div>
 </section>
 
@@ -149,7 +150,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
     <div class="quote">
       <label class="rng"><span><b id="nst">40</b> students</span><input type="range" id="st" min="20" max="200" step="5" value="40"></label>
       <div class="tot"><span id="nd">3 days</span><strong id="sum">₹3,60,000</strong><i>Starting price, ₹3,000 per student per day</i></div>
-      <div class="qb"><a class="btn dk" id="qsend" target="_blank" rel="noopener" href="https://wa.me/918383848516">Send on WhatsApp</a><a class="txt" id="chap" target="_blank" rel="noopener" href="https://wa.me/918383848516?text=Hi%20InteractUp%20team%2C%20we%20are%20from%20a%20college%20and%20want%20to%20open%20an%20InteractUp%20chapter%20on%20our%20campus.">Open a campus chapter</a></div>
+      <div class="qb"><a class="btn dk" id="qsend" target="_blank" rel="noopener" href="https://wa.me/918383848516">Get quote</a><a class="txt" id="chap" target="_blank" rel="noopener" href="https://wa.me/918383848516?text=Hi%20InteractUp%20team%2C%20we%20are%20from%20a%20college%20and%20want%20to%20open%20an%20InteractUp%20chapter%20on%20our%20campus.">Open chapter</a></div>
     </div>
   </div>
 </section>
@@ -160,10 +161,15 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
     <div class="hd"><h2>Need students on the ground?</h2><p>Stick what you need on the board. The brief writes itself.</p></div>
     <div class="desk">
       <div class="stickers" id="stickers"></div>
-      <div class="board" id="board"><span class="clipy"></span><h3>Project brief</h3><p id="brief">We want…</p><div class="slots" id="slots"></div><a class="btn hot" id="bsend" target="_blank" rel="noopener" href="https://wa.me/918383848516">Send on WhatsApp</a></div>
+      <div class="board" id="board"><span class="clipy"></span><h3>Project brief</h3><p id="brief">We want…</p><div class="slots" id="slots"></div><a class="btn hot" id="bsend" target="_blank" rel="noopener" href="https://wa.me/918383848516">Send brief</a></div>
     </div>
-    <div class="pfw"><dl class="proof"><div><dt id="pr">17,753</dt><dd>registrations</dd></div><div><dt id="pl">72</dt><dd>listings</dd></div><div><dt id="pv">31.7 lakh</dt><dd>views</dd></div></dl><p>On <a href="https://unstop.com/c/interactup-1788161" target="_blank" rel="noopener">Unstop</a>, <span id="pd">13 December 2026</span></p></div>
+    <p class="pfw">So far <span id="pr">17,753</span> people have signed up across <span id="pl">72</span> InteractUp listings, and they’ve been viewed <span id="pv">31.7 lakh</span> times. That’s from <a href="https://unstop.com/c/interactup-1788161">their Unstop page</a>, <span id="pd">13 December 2026</span>.</p>
   </div>
+</section>
+<section id="faq" class="faq">
+  <div class="bg orange"></div>
+  <div class="in"><div class="hd"><h2>Go on, ask.</h2><p>Five things people want to know first. Tap one.</p></div>
+    <div class="asks"><button class="ask" aria-expanded="false"><b>How does it work?</b><span><i>Join the WhatsApp group, pick a circle of four to twelve people, and take a turn at a weekend debate or JAM round. Win and your level goes up. Lose and it stays.</i></span></button><button class="ask" aria-expanded="false"><b>Does it cost anything?</b><span><i>Most of it is free: practice, circles and the community. LinkedIn Branding is ₹2,500, and college trips to Delhi start at ₹3,000 per student per day.</i></span></button><button class="ask" aria-expanded="false"><b>What if I’ve never been on a stage?</b><span><i>Then it’s for you. Fluency Sessions take four people at a time, and the theatre group welcomes complete beginners.</i></span></button><button class="ask" aria-expanded="false"><b>Do I have to be in Delhi?</b><span><i>No. Most of it happens online, and there have been meetups in Bangalore too.</i></span></button><button class="ask" aria-expanded="false"><b>Can I join after college?</b><span><i>Yes. InteractUp Professionals has city meetups and a referral group for people who already work.</i></span></button></div></div>
 </section>
 </main>
 
@@ -174,13 +180,12 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
     <form id="say" autocomplete="off"><label for="word">Say something to the room</label><div><input id="word" maxlength="26" placeholder="Hello, I'm new here"><button class="btn hot">Say it</button></div></form>
   </div>
   <div class="pit" id="pit" data-grab data-hint="throw"></div>
-  <div class="links">
-    <div class="lb"><span class="tile"><!--LOGO:fl--></span><p>Accelerating Potential</p><a href="https://wa.me/918383848516" target="_blank" rel="noopener">+91 83838 48516</a></div>
-    <div><h3>Join</h3><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp community</a><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Fluency Sessions</a><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Connect Circle</a><a href="https://forms.gle/PW6s6u4vn4RMKpxs8">Theatre Group</a><a href="https://forms.gle/HPDf9FKAobU9k91t7">Mind Nutrients</a></div>
-    <div><h3>Grow</h3><a href="https://forms.gle/VrsZXdP883nYTSEh6">City meetups</a><a href="https://forms.gle/LbWEk6DzjZNLBHP2A">Referrals</a><a href="https://forms.gle/u7ybJGzvtaaZyimN9">LinkedIn Branding</a><a href="https://forms.gle/HYiU5XBBmQqhFTzx6">Blueprint Syndicate</a><a href="https://wa.me/918383848516?text=Hi!%20I'm%20interested%20in%20joining%20the%20InteractUp%20Start-Up%20Group.">Start-Up Group</a></div>
-    <div><h3>Work with us</h3><a href="#colleges">Colleges</a><a href="#companies">Companies</a><a href="#people">Volunteer</a><a href="#open">Competitions</a></div>
-    <div><h3>Follow</h3><a href="https://www.linkedin.com/company/interactup/">LinkedIn</a><a href="https://www.instagram.com/interactup/">Instagram</a><a href="https://unstop.com/c/interactup-1788161">Unstop</a><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp</a></div>
-  </div>
+  <div class="foot"><span class="tile"><!--LOGO:fl--></span>
+    <p><b>Join</b><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp community</a><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Fluency Sessions</a><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Connect Circle</a><a href="https://forms.gle/PW6s6u4vn4RMKpxs8">Theatre Group</a><a href="https://forms.gle/HPDf9FKAobU9k91t7">Mind Nutrients</a></p>
+    <p><b>Grow</b><a href="https://forms.gle/VrsZXdP883nYTSEh6">City meetups</a><a href="https://forms.gle/LbWEk6DzjZNLBHP2A">Referrals</a><a href="https://forms.gle/u7ybJGzvtaaZyimN9">LinkedIn Branding</a><a href="https://forms.gle/HYiU5XBBmQqhFTzx6">Blueprint Syndicate</a><a href="https://wa.me/918383848516?text=Hi!%20I'm%20interested%20in%20joining%20the%20InteractUp%20Start-Up%20Group.">Start-Up Group</a></p>
+    <p><b>Work with us</b><a href="#colleges">Colleges</a><a href="#companies">Companies</a><a href="#people">Volunteer</a><a href="#faq">Questions</a><a href="https://wa.me/918383848516">+91 83838 48516</a></p>
+    <p><b>Follow</b><a href="https://www.linkedin.com/company/interactup/">LinkedIn</a><a href="https://www.instagram.com/interactup/">Instagram</a><a href="https://unstop.com/c/interactup-1788161">Unstop</a><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp</a></p>
+    <small>Accelerating Potential</small></div>
 </footer>
 </div>
 <div id="hint" aria-hidden="true"></div>
