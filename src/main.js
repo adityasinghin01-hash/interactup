@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { Crowd } from './crowd.js'; import { mob, rows, ring, pyramid, shape } from './forms.js';
+import { mob, rows, ring, pyramid, shape } from './forms.js';
 import { sound } from './sound.js'; import { listen, meter } from './listen.js';
 import { parts } from './parts.js';
 
@@ -7,7 +7,8 @@ window.__iu = 1;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches, small = () => innerWidth <= 900, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lenis = reduced ? null : new Lenis({ lerp: .1, wheelMultiplier: .9 });
-const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: '#FFC41F' }), you = crowd.you;
+await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
+const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' }), you = crowd.you;
 const app = window.__app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, scroll: 0, vel: 0, amp: 0, active: null, arenas: {}, ready: false, forms: { mob, rows, ring, pyramid, shape } };
 
 // ---------- geometry ----------
@@ -76,7 +77,7 @@ const tick = parts(app);
 const spot = $('.spot'); let prev = 0;
 crowd.night = o => { const g = glowAt(o.y) * (app.active?.id === 'dusk' && o !== you ? app.bulb ?? 1 : 1); if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 90) / 420, 0, 1); return o === you ? Math.max(.95, g) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .2 : .95); };
 function loop(t) {
-  const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
+  if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
   if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt); stepEyes();
   if (SK.length && app.ready) { const [A, B, f] = skyAt(y + VH * .55); crowd.tint(f < .5 ? A : B, A === INK || B === INK ? .02 : A === BLUE && B === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - you.r).toFixed(0) + 'px'); }

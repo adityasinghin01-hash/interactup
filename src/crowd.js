@@ -1,6 +1,6 @@
 // The crowd. A few hundred of InteractUp's speech bubbles living on the page itself:
 // page pixels are the ground, every card and line of text is a wall they walk around, and they all look at you.
-import { WebGLRenderer, Scene, OrthographicCamera, InstancedMesh, SphereGeometry, MeshPhysicalMaterial, MeshStandardMaterial, ShadowMaterial, PlaneGeometry, Mesh, DirectionalLight, HemisphereLight, PMREMGenerator, Color, PCFShadowMap, NoToneMapping, DynamicDrawUsage } from 'three';
+import { WebGLRenderer, Scene, OrthographicCamera, InstancedMesh, SphereGeometry, MeshPhysicalMaterial, MeshStandardMaterial, MeshPhongMaterial, ShadowMaterial, PlaneGeometry, Mesh, DirectionalLight, HemisphereLight, PMREMGenerator, Color, PCFShadowMap, NoToneMapping, DynamicDrawUsage } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const GAP = 18; // clear space, in pixels, between anybody and any component
@@ -20,12 +20,12 @@ export class Crowd {
   constructor(canvas, { max = 220, low = false, still = false, accent = '#FF4B1F' } = {}) {
     this.N = max; this.low = low; this.still = still; this.canvas = canvas; const N = max;
     const R = this.r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.toneMapping = NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = PCFShadowMap;
-    const S = this.s = new Scene(), pm = new PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .34; pm.dispose();
+    const S = this.s = new Scene(); if (!low) { const pm = new PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .34; pm.dispose(); }
     this.cam = new OrthographicCamera(-1, 1, 1, -1, 10, 6000);
-    this.key = new DirectionalLight('#fff', 1.75); this.key.castShadow = true; this.key.shadow.mapSize.setScalar(low ? 1024 : 2048); this.key.shadow.bias = -.0006; this.key.shadow.normalBias = 1.2; this.key.shadow.radius = 5; S.add(this.key, this.key.target); this.sky = new HemisphereLight('#ffffff', '#2A5CFF', 1.15); this.tc = new Color('#2A5CFF'); S.add(this.sky);
+    this.key = new DirectionalLight('#fff', low ? 1.9 : 1.75); this.key.castShadow = true; this.key.shadow.mapSize.setScalar(low ? 1024 : 2048); this.key.shadow.bias = -.0006; this.key.shadow.normalBias = 1.2; this.key.shadow.radius = 5; S.add(this.key, this.key.target); this.sky = new HemisphereLight('#ffffff', '#2A5CFF', low ? 1.5 : 1.15); this.tc = new Color('#2A5CFF'); S.add(this.sky);
     this.floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ color: '#1a1420', opacity: .2 })); this.floor.receiveShadow = true; S.add(this.floor);
-    const bm = low ? new MeshStandardMaterial({ roughness: .38 }) : new MeshPhysicalMaterial({ roughness: .42, clearcoat: .55, clearcoatRoughness: .25 });
-    this.body = new InstancedMesh(bubbleGeometry(low ? 20 : 30, low ? 14 : 22), bm, N); this.dot = new InstancedMesh(new SphereGeometry(1, low ? 8 : 14, low ? 6 : 10), new MeshStandardMaterial({ color: '#16131a', roughness: .22 }), N * 3);
+    const bm = low ? new MeshPhongMaterial({ shininess: 46, specular: '#3a3a44' }) : new MeshPhysicalMaterial({ roughness: .42, clearcoat: .55, clearcoatRoughness: .25 });
+    this.body = new InstancedMesh(bubbleGeometry(low ? 20 : 30, low ? 14 : 22), bm, N); this.dot = new InstancedMesh(new SphereGeometry(1, low ? 8 : 14, low ? 6 : 10), low ? new MeshPhongMaterial({ color: '#16131a', shininess: 90, specular: '#777' }) : new MeshStandardMaterial({ color: '#16131a', roughness: .22 }), N * 3);
     for (const m of [this.body, this.dot]) { m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; S.add(m); } this.body.castShadow = true; this.body.receiveShadow = true;
     this.accent = new Color(accent); this.white = new Color('#ffffff');
     this.m = Array.from({ length: N }, (_, i) => ({ i, x: -400, y: 0, h: 0, vx: 0, vy: 0, vh: 0, r: 30, k: rnd(.86, 1.16), tx: 0, ty: 0, th: 0, on: false, s: 0, vs: 0, ts: 0, fx: 0, fy: .6, fz: .8, ph: rnd(0, 6), bl: rnd(1, 5), b: 0, mo: 0, sq: 0, vq: 0, d: 0, c: this.white.clone(), tc: this.white, look: null, wait: 0, lx: rnd(-.16, .16), lz: rnd(-.12, .12) }));
@@ -34,9 +34,14 @@ export class Crowd {
     this.margin = 90; this.w = 0;
   }
   size(w, vh) {
-    this.w = w; this.H = Math.round(vh + this.margin * 2); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.low ? 1.75 : 2)); this.r.setSize(w, this.H, false); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
+    this.w = w; this.H = Math.round(vh + this.margin * 2); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.tier || 0) >= 3 ? .9 : this.tier ? 1.25 : this.low ? 1.6 : 2)); this.r.setSize(w, this.H, false); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
     const c = this.cam; c.left = -w / 2; c.right = w / 2; c.top = this.H / 2; c.bottom = -this.H / 2; c.position.set(0, SE * 2500, CE * 2500); c.lookAt(0, 0, 0); c.updateProjectionMatrix();
     const g = this.H / SE + 500; this.floor.scale.set(w + 600, 1, g); this.key.position.set(-420, 1100, 420); const k = this.key.shadow.camera, e = Math.hypot(w, g) / 2 + 40; k.left = -Math.max(w / 2 + 160, 400); k.right = -k.left; k.top = g / 2 + 60; k.bottom = -k.top; k.near = 10; k.far = 3200; k.updateProjectionMatrix();
+  }
+  // called with the real time between frames; three slow seconds in a row and it gives something up
+  pace(ms) {
+    if (ms > 250) return; this.ema = (this.ema ?? 16) * .97 + ms * .03; this.slow = this.ema > 27 ? (this.slow || 0) + ms : 0; if (this.slow < 1400 || (this.tier || 0) >= 3) return; this.slow = 0; this.ema = 16; this.tier = (this.tier || 0) + 1;
+    if (this.tier === 1) this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); if (this.tier === 2) { this.r.shadowMap.autoUpdate = false; this.key.castShadow = false; this.floor.visible = false; } if (this.tier === 3) this.r.setPixelRatio(.9); this.r.setSize(this.w, this.H, false);
   }
   tint(c, o = .2) { this.tc.set(c); this.to = o; } // light bounces up off whatever colour they stand on
   // send the first n members to a list of places. Anyone far away ducks and pops up over there.
