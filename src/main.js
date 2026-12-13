@@ -32,47 +32,46 @@ const app = window.__app = {
 
 // ---------- strands ----------
 const S = app.strands;
-for (const [n, o] of Object.entries({ a: { taper: 300 }, b0: { colors: [COLORS[0]] }, b1: { colors: [COLORS[1]] }, b2: { colors: [COLORS[2]] }, b3: { colors: [COLORS[3]] }, c0: { colors: [COLORS[0]] }, c1: { colors: [COLORS[1]] }, c2: { colors: [COLORS[2]] }, c3: { colors: [COLORS[3]] }, mid: { hidden: true }, d: {} })) S[n] = new Strand(o);
-rib.strands = [S.a, S.b0, S.b1, S.b2, S.b3, S.c0, S.c1, S.c2, S.c3, S.mid, S.d];
+for (const [n, o] of Object.entries({ a: { collarEnd: true }, b0: { colors: [COLORS[0]], plug: 'end' }, b1: { colors: [COLORS[1]], plug: 'end' }, b2: { colors: [COLORS[2]], plug: 'end' }, b3: { colors: [COLORS[3]], plug: 'end' }, c0: { colors: [COLORS[0]] }, c1: { colors: [COLORS[1]] }, c2: { colors: [COLORS[2]] }, c3: { colors: [COLORS[3]] }, mid: { hidden: true }, d: { collar: true, plug: 'end' } })) S[n] = new Strand(o);
+rib.strands = [S.b0, S.b1, S.b2, S.b3, S.c0, S.c1, S.c2, S.c3, S.a, S.mid, S.d];
 
-for (const k of [0, 1, 2, 3]) { S['b' + k].soft = { at: 0, lo: k === 0, hi: k === 3 }; S['c' + k].soft = { at: 1, lo: k === 0, hi: k === 3 }; } S.d.capEnd = true;
-S.a.next = S.b1; for (const k of ['c0', 'c1', 'c2', 'c3']) S[k].next = S.d;
 function measure() {
   const w = root.clientWidth, h = innerHeight, changed = w !== app.vw || !app.H || Math.abs(h - app.vh) > 120;
   app.vw = w; app.vh = h;
   if (changed) { app.H = h; rib.resize(w, Math.max(h, 500)); }
-  app.mainH = main.offsetHeight; layout(app);
+  app.mainH = main.offsetHeight; app.setHero?.(); layout(app);
 }
 app.measure = measure;
 
 // ---------- the little voice that rides the ribbon ----------
-const riderEl = $('#rider'), rider = app.rider = new Voice(riderEl, { color: '#FFF8EA', legs: true, wave: true, sw: 15 });
-const R = app.R = { x: 0, y: 0, vx: 0, vy: 0, size: 46, held: false, air: 0, show: 0, spin: 0, spinv: 0, dir: 1, facing: 0 };
+const riderEl = $('#rider'), rider = app.rider = new Voice(riderEl, { color: '#fff', shade: '#EDE7DB', legs: true, wave: true, sw: 16, flip: true });
+const R = app.R = { x: 0, y: 0, vx: 0, vy: 0, size: 0, fit: 1, held: false, air: 0, show: 0, spin: 0, spinv: 0, dir: 1, facing: 0 };
 rider.mood = -1; rider.open = 0;
 {
   let id, lx, ly, mv;
-  riderEl.addEventListener('mousedown', e => e.preventDefault());
-  riderEl.addEventListener('pointerdown', e => { id = e.pointerId; riderEl.setPointerCapture(id); R.held = true; lx = e.clientX; ly = e.clientY; mv = 0; sound.unlock(); sound.pop(1.2); rider.bump(1.2); });
-  riderEl.addEventListener('pointermove', e => { if (!R.held) return; const dx = e.clientX - lx, dy = e.clientY - ly; mv += Math.abs(dx) + Math.abs(dy); R.x += dx; R.y += dy; R.vx = R.vx * .6 + dx * 60 * .4; R.vy = R.vy * .6 + dy * 60 * .4; lx = e.clientX; ly = e.clientY; });
-  const up = () => { if (!R.held) return; R.held = false; if (mv < 8) { R.vy = -900; R.spinv = 900; speak(); } R.air = 1; };
-  riderEl.addEventListener('pointerup', up); riderEl.addEventListener('pointercancel', up);
+  const rb = rider.k.body; rb.setAttribute('data-grab', ''); riderEl.addEventListener('mousedown', e => e.preventDefault());
+  rb.addEventListener('pointerdown', e => { id = e.pointerId; rb.setPointerCapture(id); app.dragging = true; R.held = true; lx = e.clientX; ly = e.clientY; mv = 0; sound.unlock(); sound.pop(1.2); rider.bump(1.2); });
+  rb.addEventListener('pointermove', e => { if (!R.held) return; const dx = e.clientX - lx, dy = e.clientY - ly; mv += Math.abs(dx) + Math.abs(dy); R.x += dx; R.y += dy; R.vx = R.vx * .6 + dx * 60 * .4; R.vy = R.vy * .6 + dy * 60 * .4; lx = e.clientX; ly = e.clientY; });
+  const up = () => { if (!R.held) return; R.held = false; app.dragging = false; if (mv < 8) { R.vy = -900; R.spinv = 900; speak(); } R.air = 1; };
+  rb.addEventListener('pointerup', up); rb.addEventListener('pointercancel', up);
 }
 const LINES = { top: 'um… hi', colours: 'which one?', open: 'should I?', voice: 'my turn?', talks: 'wow', people: 'hi everyone!', colleges: 'road trip!', companies: 'I can help!', end: 'HELLO INDIA!' };
-const say = document.createElement('div'); say.className = 'rsay'; main.append(say); let sayT = 0, where = 'top';
+const say = document.createElement('div'); say.setAttribute('aria-hidden', 'true'); say.className = 'rsay'; main.append(say); let sayT = 0, where = 'top';
 function speak(txt = LINES[where], s = 1.9) { if (reduced) return; say.textContent = txt; sayT = s; rider.open = .8; sound.talk(1.5 - R.size / 220); }
 app.speak = speak;
 
+const getPad = () => app._pad ||= getComputedStyle($('#colleges .in')).paddingLeft; addEventListener('resize', () => { app._pad = null; });
 function stepRider(dt) {
   // find the tip
   let st = S.a; if (S.a.rev > S.a.n - 3 && S.mid.target > 1) st = S.mid; if (st === S.mid && S.mid.rev > S.mid.n - 3 && S.d.target > 1) st = S.d;
   if (st.n < 2) return;
   const q = st.point(st.rev), b = st.point(Math.min(st.n - 1, st.rev + 1.5)), a = st.point(Math.max(0, st.rev - 1.5));
   let tx = b.x - a.x, ty = b.y - a.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
-  const prog = Math.min(1, app.scroll / Math.max(1, app.mainH - app.vh)), base = app.small() ? 62 : 92;
-  R.size = base * (.62 + prog * .95); rider.mood = -1 + Math.min(1, prog * 1.25) * 2;
-  const half = st.hidden ? 8 : st.w * 2, flat = Math.abs(tx), steep = 1 - flat, r = R.size / 2;
-  const u = st.hidden || st.rev < 2 ? 0 : st.u[1][Math.round(st.rev)] || 0;
-  const gx = Math.max(r + 10, Math.min(app.vw - r - 10, q.x + tx * r * .35 + q.nx * u)), gy = q.y - (half + r * .93) * flat + (r * 1.02) * steep * Math.sign(ty || 1) + q.ny * u;
+  const prog = Math.min(1, app.scroll / Math.max(1, app.mainH - app.vh)), base = app.small() ? 72 : 118, big = base * (.72 + prog * .86);
+  R.size += (big - R.size) * Math.min(1, dt * 3.2); rider.mood = -1 + Math.min(1, prog * 1.25) * 2;
+  const half = st.hidden ? 8 : st.w / 2, flat = Math.abs(tx), steep = 1 - flat; { const lane = Math.max(27, (app.T ? parseFloat(getPad()) / 2 : 48) + 9); R.fit += ((steep > .7 && !R.held ? Math.min(1, lane * 2 / R.size) : 1) - R.fit) * Math.min(1, dt * 7); } const r = R.size * R.fit / 2;
+  const u = st.hidden || st.rev < 2 ? 0 : st.u[0][Math.round(st.rev)] || 0;
+  const gx = Math.max(r - 3, Math.min(app.vw - r + 3, q.x - tx * r * .1 + q.nx * u)), gy = q.y - (half + r * .93) * flat + (r * 1.02 + st.w * .9) * steep * Math.sign(ty || 1) + q.ny * u;
   const speed = (st.target - st.rev) * 7 * 5.5; // px/s along the ribbon
   if (!R.held) {
     const k = R.air > 0 ? 70 : 260, c = R.air > 0 ? 7 : 26; R.air = Math.max(0, R.air - dt * 1.1);
@@ -83,9 +82,9 @@ function stepRider(dt) {
   R.spinv += (-R.spin * 40 - R.spinv * 6) * dt; R.spin += R.spinv * dt;
   rider.tiltTo = Math.max(-24, Math.min(24, R.vx * .022)); rider.cheer += (((R.held || prog > .97 || sayT > 0) ? 1 : 0) - rider.cheer) * Math.min(1, dt * 8);
   sayT -= dt; if (sayT <= 0) rider.open = R.held ? .9 : Math.abs(run) > 9 ? .55 : prog > .6 ? .35 : 0; else rider.open = .35 + Math.abs(Math.sin(rider.t * 16)) * .6;
-  const sc = R.size / 120; riderEl.style.transform = `translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${R.spin.toFixed(1)}deg)`;
-  say.style.transform = `translate3d(${Math.min(app.vw - 130, R.x + r * .7).toFixed(1)}px,${(R.y - r * 1.25).toFixed(1)}px,0) translateY(-100%) scale(${sayT > 0 ? 1 : 0})`;
-  const rc = { left: R.x - r, top: R.y - app.scroll - r, width: R.size, height: R.size }; if (Math.abs(run) > 5) { rider.lookX = Math.sign(run) * .9; rider.lookY = .1; } else rider.watch(app.pointer.x, app.pointer.y, rc);
+  const sc = R.size * R.fit / 120; riderEl.style.transform = `translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${R.spin.toFixed(1)}deg)`;
+  say.style.transform = `translate3d(${Math.min(app.vw - say.offsetWidth - 12, R.x + r * .7).toFixed(1)}px,${(R.y - r * 1.25).toFixed(1)}px,0) translateY(-100%) scale(${sayT > 0 ? 1 : 0})`;
+  const rc = { left: R.x - r, top: R.y - app.scroll - r, width: r * 2, height: r * 2 }; if (Math.abs(run) > 5) { rider.lookX = Math.sign(run) * .9; rider.lookY = .1; } else rider.watch(app.pointer.x, app.pointer.y, rc);
   rider.step(dt);
 }
 
@@ -97,9 +96,16 @@ const H = mods[0];
 {
   const snd = $('#snd'), set = () => snd.setAttribute('aria-pressed', sound.on); set(); snd.onclick = () => { sound.unlock(); sound.toggle(); set(); };
   const mn = $('#mn'), sh = $('#sheet'), tog = v => { sh.hidden = !v; mn.setAttribute('aria-expanded', v); }; mn.onclick = () => tog(sh.hidden); sh.onclick = () => tog(false); addEventListener('keydown', e => e.key === 'Escape' && tog(false));
-  const links = [...document.querySelectorAll('#nav nav a')];
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; links.forEach(l => l.classList.toggle('now', l.hash === '#' + id)); if (id !== where && app.ready) { where = id; speak(); } } }), { rootMargin: '-50% 0px -49% 0px' });
+  const links = [...document.querySelectorAll('#nav nav a')], tail = $('.tail'); let cur = null;
+  const move = a => { cur = a || null; links.forEach(l => l.toggleAttribute('aria-current', l === a)); tail.style.opacity = a ? 1 : 0; if (a) tail.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - 8}px)`; }; addEventListener('resize', () => move(cur));
+  links.forEach(l => { l.addEventListener('pointerenter', () => { if (tail.style.opacity === '0') { tail.style.transition = 'opacity .2s'; } tail.style.opacity = 1; tail.style.transform = `translateX(${l.offsetLeft + l.offsetWidth / 2 - 8}px)`; setTimeout(() => { tail.style.transition = ''; }, 30); }); }); $('#nav nav').addEventListener('pointerleave', () => move(cur));
+  // the logo's three dots sit in every button; each touch floods the next colour
+  let hc = 0; const HC = ['var(--yellow)', 'var(--pink)', 'var(--indigo)', 'var(--orange)'];
+  document.querySelectorAll('.btn').forEach(b => { b.insertAdjacentHTML('afterbegin', '<span class="d3" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>'); b.style.setProperty('--hc', HC[hc++ % 4]); });
+  const FL = '.btn,.door .face,.pp,.tk,.sk'; document.addEventListener('pointerover', e => { const b = e.target.closest?.(FL); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px'); b.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px'); if (b.classList.contains('btn')) sound.ready && sound.blip(520, 680, .04, .04); });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const id = e.target.id; move(links.find(l => l.hash === '#' + id) || (id === 'talks' && links[2])); if (id !== where && app.ready) { where = id; speak(); } } }), { rootMargin: '-50% 0px -49% 0px' });
   document.querySelectorAll('section,footer').forEach(s => io.observe(s));
+  new IntersectionObserver(es => es.forEach(e => root.classList.toggle('dark', e.isIntersecting)), { rootMargin: '-40px 0px -95% 0px' }).observe($('#voice'));
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.hash && a.getAttribute('href')[0] === '#') { if (!lenis) return; e.preventDefault(); lenis.scrollTo(a.hash === '#top' ? 0 : a.hash, { offset: a.hash === '#top' ? 0 : -40, duration: 1.6 }); } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
 }
 // the hint that follows the pointer
@@ -129,8 +135,8 @@ new ResizeObserver(() => app.relayout()).observe(main); addEventListener('resize
 (async () => {
   lenis?.stop(); if (!location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
   measure(); requestAnimationFrame(t => { prev = t; loop(t); });
-  await H.load(); measure();
-  root.className = root.className.replace('loading', '').trim(); lenis?.start(); app.ready = true; if (!reduced) { riderEl.style.transition = 'opacity .3s'; riderEl.style.opacity = 1; } else { rider.step(0); riderEl.remove(); }
+  await H.load(); measure(); { const q = H.second(); R.x = q.x; R.y = q.y; R.size = q.s; R.vy = -700; }
+  root.className = root.className.replace('loading', '').trim(); lenis?.start(); app.ready = true; if (!reduced) { riderEl.style.transition = 'opacity .12s'; riderEl.style.opacity = 1; } else { rider.step(0); riderEl.remove(); }
   if (location.hash) setTimeout(() => app.goto(location.hash), 60);
   setTimeout(() => speak('um… hi'), 900);
 })();

@@ -1,32 +1,33 @@
 // The speech bubble out of InteractUp's own logo, alive.
 // Its three dots become two eyes and a mouth. Everything is set by a few numbers each frame.
-import { INK } from './ribbon.js';
+import { INK, COLORS } from './ribbon.js';
 const NS = 'http://www.w3.org/2000/svg';
 const lerp = (a, b, t) => a + (b - a) * t, f1 = n => n.toFixed(1);
 let uid = 0;
 
 export class Voice {
-  constructor(host, { color = '#F7ECD8', shade = '#E6D3AE', legs = false, mic = false, wave = false, line = INK, sw = 12, tongue = true } = {}) {
+  constructor(host, { color = '#F7ECD8', shade = '#E6D3AE', legs = false, mic = false, wave = false, line = INK, sw = 12, tongue = true, flip = false } = {}) {
     const id = 'v' + uid++; this.tongueOn = tongue;
     const s = this.svg = document.createElementNS(NS, 'svg');
     s.setAttribute('viewBox', '-180 -175 360 360'); s.setAttribute('class', 'voice'); s.setAttribute('aria-hidden', 'true');
     s.innerHTML = `<defs><clipPath id="${id}"><use href="#vb"/></clipPath></defs>
-<g data-k="legs" fill="none" stroke="${line}" stroke-width="13" stroke-linecap="round" ${legs ? '' : 'display="none"'}><path data-k="l0"/><path data-k="l1"/><path data-k="s0" fill="#F0722F" stroke-width="7"/><path data-k="s1" fill="#F0722F" stroke-width="7"/></g>
+<g data-k="legs" fill="none" stroke="${line}" stroke-width="13" stroke-linecap="round" ${legs ? '' : 'display="none"'}><path data-k="l0"/><path data-k="l1"/><path data-k="s0" fill="#fff" stroke-width="7"/><path data-k="s1" fill="#fff" stroke-width="7"/></g>
 <g data-k="back"><path data-k="armR" fill="none" stroke="${line}" stroke-width="13" stroke-linecap="round" ${wave ? '' : 'display="none"'}/></g>
 <g data-k="body">
- <use href="#vb" fill="${color}" stroke="${INK}" stroke-width="${sw * 2}" stroke-linejoin="round"/>
- <use href="#vb" fill="${color}"/>
- <g clip-path="url(#${id})"><path d="M-150 10C-150 100-70 116 4 112S140 70 150 -10L160 150H-160Z" fill="${shade}"/><g data-k="fill" style="display:none">${[0, 1, 2, 3].map(i => `<path data-k="f${i}"/>`).join('')}</g></g>
+ <g ${flip ? 'transform="scale(-1 1)"' : ''}><use href="#vb" fill="${color}" stroke="${INK}" stroke-width="${sw * 2}" stroke-linejoin="round"/>
+ <use href="#vb" fill="${color}"/></g>
+ <g ${flip ? 'transform="scale(-1 1)"' : ''} clip-path="url(#${id})"><path d="M-150 10C-150 100-70 116 4 112S140 70 150 -10L160 150H-160Z" fill="${shade}"/><g data-k="fill" style="display:none">${[0, 1, 2, 3].map(i => `<path data-k="f${i}"/>`).join('')}</g></g>
  <g data-k="face"><g fill="${INK}"><ellipse data-k="e0"/><ellipse data-k="e1"/></g><circle data-k="h0" r="5" fill="#fff"/><circle data-k="h1" r="5" fill="#fff"/>
   <path data-k="b0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path data-k="b1" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
-  <circle data-k="c0" cx="-84" cy="26" r="15" fill="#E56AA6"/><circle data-k="c1" cx="84" cy="26" r="15" fill="#E56AA6"/>
-  <path data-k="mouth" fill="${INK}" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path data-k="tongue" fill="#F0722F"/></g>
+  <circle data-k="c0" cx="-84" cy="26" r="15" fill="#F27DB4"/><circle data-k="c1" cx="84" cy="26" r="15" fill="#F27DB4"/>
+  <path data-k="mouth" fill="${INK}" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path data-k="tongue" fill="#FF7A3D"/></g>
 </g>
 <g data-k="front">${mic ? `<path data-k="armL" fill="none" stroke="${line}" stroke-width="13" stroke-linecap="round"/><g data-k="mic"><rect x="-11" y="4" width="22" height="66" rx="9" fill="#5A59C9" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-14" r="27" fill="#F7C04A" stroke="${INK}" stroke-width="6"/><path d="M-22-24h44M-25-10h50M-8-39v50M9-39v50" stroke="${INK}" stroke-width="3" fill="none"/></g>` : ''}</g>`;
     this.k = {}; s.querySelectorAll('[data-k]').forEach(e => this.k[e.dataset.k] = e);
     host.append(s); this.host = host;
     Object.assign(this, { dots: 0, open: .2, mood: 1, lookX: 0, lookY: 0, lx: 0, ly: 0, blink: 0, nextBlink: 1 + Math.random() * 3, sq: 0, sqv: 0, tilt: 0, tiltv: 0, tiltTo: 0, run: 0, phase: Math.random() * 6, hang: 0, fill: 0, fillS: 1, t: Math.random() * 9, micA: 0, cheer: 0, o: .2 });
   }
+  mouthX() { return this.lx * 15; }
   bump(v = 1) { this.sqv += 5 * v; }
   step(dt) {
     const k = this.k, a = (n, o) => { for (const q in o) k[n].setAttribute(q, o[q]); };
@@ -59,7 +60,7 @@ export class Voice {
     }
     // colour filling up while the page loads, then swallowed into the mouth
     if (this.fill > .001) {
-      k.fill.style.display = ''; const top = 135 - this.fill * 275, C = ['#5A59C9', '#E56AA6', '#F0722F', '#F7C04A'], h = 70;
+      k.fill.style.display = ''; const top = 135 - this.fill * 275, C = COLORS, h = 70;
       for (let i = 0; i < 4; i++) { const y = top + i * h, w = 8 * (1 - this.fill * .3), q = Math.sin(t * 3.2 + i) * w; a('f' + i, { fill: C[i], d: `M-160 ${f1(y + q)}C-90 ${f1(y - 14 - q)} -40 ${f1(y + 16 + q)} 10 ${f1(y - q)}S110 ${f1(y + 14 + q)} 160 ${f1(y - q)}V170H-160Z` }); }
       a('fill', { transform: `translate(0 ${f1(my)}) scale(${this.fillS.toFixed(3)}) translate(0 ${f1(-my)})`, opacity: this.fillS < .05 ? 0 : 1 });
     } else k.fill.style.display = 'none';

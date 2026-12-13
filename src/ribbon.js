@@ -1,11 +1,13 @@
-// The ribbon: one voice, four colours, running down the whole page.
-// Geometry  = straight runs joined by true arcs, so the bands can never kink.
-// Behaviour = every band is a damped string. You can brush it, grab it, pluck it and talk into it.
+// The cable: what you say into the mic travels down it as colour, all the way to the loudspeaker.
+// Geometry  = straight runs joined by true arcs, so it can never kink.
+// Behaviour = a damped string. You can brush it, grab it, pluck it and talk into it.
 import { sound } from './sound.js';
 
 const STEP = 7;
-export const INK = '#262223';
-export const COLORS = ['#5A59C9', '#E56AA6', '#F0722F', '#F7C04A'];
+export const INK = '#1F1C1D';
+export const COLORS = ['#7C7AF2', '#F27DB4', '#FF7A3D', '#FFC533']; // ink text passes on all four
+export const SHEATH = '#FFFFFF';
+const HN = 2048;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // points: [{x, y, r}] → evenly spaced samples
@@ -42,7 +44,7 @@ function sampleRoute(pts) {
 
 export class Strand {
   constructor(o) {
-    Object.assign(this, { colors: COLORS, w: 38, taper: 0, hidden: false, g0: 0, soft: null, capEnd: false }, o);
+    Object.assign(this, { colors: [SHEATH], w: 64, hidden: false, g0: 0, plug: null }, o);
     this.n = 0; this.rev = 0; this.target = 0;
   }
   set(pts, w) {
@@ -90,7 +92,8 @@ export class Strand {
 export class Ribbon {
   constructor(host, { reduced }) {
     this.host = host; this.reduced = reduced; this.strands = []; this.t = 0;
-    this.hist = new Float32Array(1024); this.head = 0; this.amp = 0; this.ampIn = 0; this.src = 0; this.histAcc = 0;
+    // two voices can be on the line at once: 0 = the mic in the hero, 1 = whoever is talking further down
+    this.em = [0, 1].map(() => ({ src: 0, h: new Float32Array(HN), c: new Uint8Array(HN), amp: 0, in: 0, col: 0, up: false })); this.head = 0; this.histAcc = 0; this.word = { t: .4, d: 0, a: 0 };
     this.tiles = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); host.append(c); return { c, g: c.getContext('2d'), i: -1 }; });
     this.p = { x: -1e4, y: -1e4, px: -1e4, py: -1e4, down: false }; this.grab = null; this.over = false; this.touched = false;
     this.bind();
@@ -115,7 +118,7 @@ export class Ribbon {
     });
     const up = () => {
       const g = this.grab; if (!g) return; this.grab = null; document.documentElement.classList.remove('pulling');
-      const pull = Math.abs(g.k); sound.pluck(g.b, clamp(pull / 90, .25, 1)); if (pull > 60) sound.pluck((g.b + 2) % 4, .4);
+      const pull = Math.abs(g.k); sound.pluck(g.col, clamp(pull / 90, .25, 1)); if (pull > 60) sound.pluck((g.col + 2) % 4, .4); this.say(clamp(pull / 110, .25, 1), 1, g.st.g0 + g.i * STEP);
       this.onPluck?.(g, pull);
     };
     addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
@@ -133,7 +136,7 @@ export class Ribbon {
       }
     }
     if (best && Math.abs(best.d) > best.st.w * best.st.colors.length / 2 + pad) return null;
-    if (best) { const nb = best.st.colors.length; best.b = clamp(Math.floor(best.d / best.st.w + nb / 2), 0, nb - 1); best.col = COLORS.indexOf(best.st.colors[best.b]); }
+    if (best) { const nb = best.st.colors.length; best.b = clamp(Math.floor(best.d / best.st.w + nb / 2), 0, nb - 1); best.col = (best.i / 12 | 0) % 4; }
     return best;
   }
   pluck(st, i, b, v, sig = 13) {
@@ -141,15 +144,23 @@ export class Ribbon {
       const wb = Math.exp(-((k - b) ** 2) / 1.6);
       for (let j = Math.max(1, i - sig * 3 | 0); j < Math.min(st.n - 1, i + sig * 3); j++) st.v[k][j] += v * wb * Math.exp(-((j - i) ** 2) / (2 * sig * sig));
     }
-    if (this.touched) sound.pluck(COLORS.indexOf(st.colors[b]), clamp(Math.abs(v) / 14, .12, .8));
+    if (this.touched) sound.pluck((i / 12 | 0) % 4, clamp(Math.abs(v) / 14, .12, .8));
   }
-  say(a) { this.ampIn = Math.max(this.ampIn, a); } // call every frame while somebody is talking
+  say(a, ch = 0, src = 0) { const e = this.em[ch]; e.in = Math.max(e.in, a); if (ch) { if (Math.abs(src - e.src) > 400) e.h.fill(0); e.src = src; } } // call every frame while somebody is talking
+  get amp() { return Math.max(this.em[0].amp, this.em[1].amp); }
 
   step(dt, Y, vh, depthOf) {
     this.t += dt;
-    // voice history: what was said a moment ago is now further down the ribbon
-    this.amp += (this.ampIn - this.amp) * (this.ampIn > this.amp ? .2 : .085); this.ampIn = 0;
-    this.histAcc += dt * 60; while (this.histAcc >= 1) { this.histAcc--; this.head = (this.head + 1) & 1023; this.hist[this.head] = this.amp; }
+    // nobody talking? a word or two still goes by, so the line is never dead
+    const w = this.word; w.t -= dt; if (w.t < 0) { w.d = .16 + Math.random() * .42; w.a = .34 + Math.random() * .34; w.t = w.d + .28 + Math.random() * .8; w.k = w.d; }
+    if (w.d > 0) { w.d -= dt; if (!this.reduced) this.em[0].in = Math.max(this.em[0].in, w.a * Math.sin(Math.PI * Math.max(0, w.d) / w.k)); }
+    this.histAcc += dt * 60; let n = 0; while (this.histAcc >= 1) { this.histAcc--; n++; }
+    for (const e of this.em) {
+      e.amp += (e.in - e.amp) * (e.in > e.amp ? .24 : .13); e.in = 0;
+      if (e.amp > .055 && !e.up) { e.up = true; e.col = (e.col + 1) % 4; } else if (e.amp < .05) e.up = false; // every word gets the next colour
+      for (let i = 1; i <= n; i++) { const q = (this.head + i) % HN; e.h[q] = e.amp; e.c[q] = e.col; }
+    }
+    this.head = (this.head + n) % HN;
 
     const p = this.p, moved = p.px > -9e3;
     const vx = moved ? p.x - p.px : 0, vy = moved ? p.y - p.py : 0; p.px = p.x; p.py = p.y;
@@ -195,13 +206,11 @@ export class Ribbon {
       }
     }
   }
-  scale(st, i) {
-    const g = st.g0 + i * STEP, d = Math.abs(g - this.src), k = d / 17; // 17 px per frame = speed of sound here
-    let s = 1; if (k < 1000) { const q = k - this.histAcc + 1, j = Math.floor(q), f = q - j, h0 = this.hist[(this.head - j + 1025) & 1023], h1 = this.hist[(this.head - j + 1024) & 1023]; s += (h0 + (h1 - h0) * f) * .95 * Math.exp(-d / 5200); }
-    const w = Math.sin((g - this.t * 230) / 250); if (w > 0) { const q = w * w * w; s += .1 * q * q; }
-    if (st.lim && s > 1) s = 1 + (s - 1) * st.lim[i];
-    if (st.taper && i * STEP < st.taper) { const q = i * STEP / st.taper; s *= .2 + .8 * q * (2 - q); }
-    return s;
+  // loudness and colour of what is passing sample i right now
+  heard(st, i) {
+    const g = st.g0 + i * STEP; let best = 0, col = 0;
+    for (const e of this.em) { const d = Math.abs(g - e.src), q = d / 17 + 1 - this.histAcc, j = Math.floor(q), f = q - j; if (j >= HN - 2 || (e === this.em[1] && d > 5200)) continue; const a = (this.head - j + 1 + HN) % HN, b = (a - 1 + HN) % HN, v = (e.h[a] + (e.h[b] - e.h[a]) * f) * (e === this.em[1] ? 1 - d / 5200 : 1); if (v > best) { best = v; col = e.c[b]; } }
+    this._c = col; return best;
   }
   draw(Y, vh) {
     const first = Math.floor(Math.max(0, Y) / this.H), last = Math.floor((Y + vh - 1) / this.H);
@@ -214,28 +223,28 @@ export class Ribbon {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(this.dpr, 0, 0, this.dpr, 0, -y0 * this.dpr);
     for (const st of this.strands) {
       if (st.hidden || st.rev < 1) continue;
-      for (const [a, b, b0, b1] of st.boxes) { if (b1 < y0 || b0 > y1 || a >= st.rev) continue; this.chunk(g, st, Math.max(0, a - 1), Math.min(b, st.rev), (st.rev <= b && (st.capEnd || st.rev < st.n - 1.5)) || (b >= st.n - 1 && st.rev >= st.n - 1.5 && st.next && st.next.rev < 3)); }
+      for (const [a, b, b0, b1] of st.boxes) { if (b1 < y0 || b0 > y1 || a >= st.rev) continue; this.chunk(g, st, Math.max(0, a - 1), Math.min(b, st.rev), st.rev <= b && st.rev < st.n - 1.5); }
     }
   }
-  // where one band leaves the bundle its outline grows in, so there is no step at the split
-  ol(st, i, hi) { const q = st.soft; if (!q) return 1; if (hi ? q.hi : q.lo) return 1; const d = q.at ? st.n - 1 - i : i; return d > 12 ? 1 : d < 2 ? 0 : (d - 2) / 10; }
   chunk(g, st, a, b, tip) {
-    const nb = st.colors.length, W = st.w, e = Math.floor(b), m = e - a + 1, f = b - e; if (m < 2) return;
-    const X = [], Yy = [], NX = [], NY = [], S = [];
-    for (let i = a; i <= e; i++) { X.push(st.x[i]); Yy.push(st.y[i]); NX.push(st.nx[i]); NY.push(st.ny[i]); S.push(this.scale(st, i)); }
-    if (f > .01 && e + 1 < st.n) { const q = st.point(b); X.push(q.x); Yy.push(q.y); NX.push(q.nx); NY.push(q.ny); S.push(S[S.length - 1]); }
-    if (st.sh && a < st.sh.n) for (let i = a; i < Math.min(e + 1, st.sh.n); i++) { const f = 1 - i / st.sh.n, q = f * f * (3 - 2 * f); X[i - a] += st.sh.x * q; Yy[i - a] += st.sh.y * q; } // its root stays in the speaker's mouth
-    const L = X.length, o = Math.min(4.5, 2 + W * .07), U = (k, j) => st.u[k][Math.min(st.n - 1, a + j)];
-    const poly = (lo, hi) => { g.beginPath(); for (let j = 0; j < L; j++) { const q = lo(j); g.lineTo(X[j] + NX[j] * q, Yy[j] + NY[j] * q); } for (let j = L - 1; j >= 0; j--) { const q = hi(j); g.lineTo(X[j] + NX[j] * q, Yy[j] + NY[j] * q); } g.fill(); };
-    const c = (k, j) => (k - (nb - 1) / 2) * W * S[j] + U(k, j);
-    g.fillStyle = INK;
-    poly(j => c(0, j) - W * S[j] / 2 - o * this.ol(st, a + j, 0), j => c(nb - 1, j) + W * S[j] / 2 + o * this.ol(st, a + j, 1));
-    const j = L - 1, cap = k => { const q = c(k, j); return [X[j] + NX[j] * q, Yy[j] + NY[j] * q, W * S[j] / 2]; };
-    if (tip) for (let k = 0; k < nb; k++) { const [x, y, r] = cap(k); g.beginPath(); g.arc(x, y, r + o, 0, 7); g.fill(); }
-    const ins = Math.min(1.4, W * .06);
-    for (let k = 0; k < nb; k++) {
-      g.fillStyle = st.colors[k]; poly(j => c(k, j) - W * S[j] / 2 + ins, j => c(k, j) + W * S[j] / 2 - ins);
-      if (tip) { const [x, y, r] = cap(k); g.beginPath(); g.arc(x, y, r - ins, 0, 7); g.fill(); }
-    }
+    const W = st.w, e = Math.floor(b), f = b - e; if (e - a < 1) return; const u = st.u[0], wire = st.colors[0] !== SHEATH;
+    const X = [], Y = [], NX = [], NY = [], A = [], C = [];
+    for (let i = a; i <= e; i++) { X.push(st.x[i] + st.nx[i] * u[i]); Y.push(st.y[i] + st.ny[i] * u[i]); NX.push(st.nx[i]); NY.push(st.ny[i]); A.push(this.heard(st, i)); C.push(this._c); }
+    if (f > .01 && e + 1 < st.n) { const q = st.point(b), k = u[e] + (u[e + 1] - u[e]) * f; X.push(q.x + q.nx * k); Y.push(q.y + q.ny * k); NX.push(q.nx); NY.push(q.ny); A.push(A.at(-1)); C.push(C.at(-1)); }
+    const L = X.length, o = Math.min(4, 1.6 + W * .04), half = j => W / 2 * (1 + A[j] * (wire ? .5 : .34) * st.lim[Math.min(st.n - 1, a + j)]);
+    const poly = (h, s = 0, z = L - 1) => { g.beginPath(); for (let j = s; j <= z; j++) { const q = h(j); g.lineTo(X[j] - NX[j] * q, Y[j] - NY[j] * q); } for (let j = z; j >= s; j--) { const q = h(j); g.lineTo(X[j] + NX[j] * q, Y[j] + NY[j] * q); } g.fill(); };
+    g.fillStyle = INK; poly(j => half(j) + o); g.fillStyle = st.colors[0]; poly(half);
+    // the words inside
+    for (let j = 0; j < L; j++) { if (A[j] < .055) continue; let z = j; while (z + 1 < L && A[z + 1] >= .055 && C[z + 1] === C[j]) z++; if (z > j) { g.fillStyle = wire ? '#fff' : COLORS[C[j]]; poly(q => half(q) * Math.min(.82, (A[q] - .05) * (wire ? .95 : 1.6)), j, z); } j = z; }
+    if (tip || (st.plug === 'end' && b >= st.n - 1.5)) this.plug(g, st, X[L - 1], Y[L - 1], NX[L - 1], NY[L - 1], !tip);
+    if (st.collar && a < 2) this.collar(g, st, X[0], Y[0], NX[0], NY[0]);
+    if (st.collarEnd && b >= st.n - 1.5) this.collar(g, st, X[L - 1], Y[L - 1], NX[L - 1], NY[L - 1]);
   }
+  // a jack plug on the travelling end
+  plug(g, st, x, y, nx, ny) {
+    const w = st.w, o = Math.min(4, 1.6 + w * .04); g.save(); g.transform(ny, -nx, nx, ny, x, y); // x axis = direction of travel
+    const bar = (a, b, h, c, r) => { g.fillStyle = INK; g.beginPath(); g.roundRect(a - o, -h / 2 - o, b - a + o * 2, h + o * 2, r + o); g.fill(); g.fillStyle = c; g.beginPath(); g.roundRect(a, -h / 2, b - a, h, r); g.fill(); };
+    const W = w * 1.18; bar(w * .42, w * 1.12, w * .46, '#fff', w * .1); g.fillStyle = INK; g.fillRect(w * .74, -w * .23, Math.max(2, w * .07), w * .46); bar(-w * .5, w * .5, W, INK, w * .2); g.fillStyle = '#fff'; for (const k of [-.2, .04, .28]) g.fillRect(w * k, -W * .3, Math.max(1.5, w * .05), W * .6); g.restore();
+  }
+  collar(g, st, x, y, nx, ny) { const w = st.w; g.save(); g.transform(ny, -nx, nx, ny, x, y); g.fillStyle = INK; g.beginPath(); g.roundRect(-w * .26, -w * .62, w * .52, w * 1.24, w * .16); g.fill(); g.restore(); }
 }

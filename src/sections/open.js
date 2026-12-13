@@ -1,6 +1,6 @@
 // Live competitions, pegged to the ribbon like washing. Drag the line; pluck the ribbon and they all swing.
-import { ribAtX } from '../layout.js'; import { SHORT } from '../data/content.js';
-const C = ['#F7C04A', '#F0722F', '#5A59C9', '#F7ECD8'], esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { ribAtX } from '../layout.js'; import { SHORT, GROUPS, groupOf } from '../data/content.js';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inr = n => new Intl.NumberFormat('en-IN').format(n), lakh = n => n >= 1e5 ? (Math.floor(n / 1e4) / 10) + ' lakh' : inr(n);
 const dt_ = (s, y) => new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}), timeZone: 'Asia/Kolkata' });
 export function openNow(app) {
@@ -10,15 +10,23 @@ export function openNow(app) {
     const now = Date.now(), items = d.items.filter(i => Date.parse(i.closes) > now);
     $('#asof').textContent = 'Checked ' + (now - Date.parse(d.at) < 36e5 ? 'just now' : dt_(d.at)) + '.';
     $('#pr').textContent = inr(d.regs); $('#pl').textContent = d.total; $('#pv').textContent = lakh(d.views); $('#pd').textContent = dt_(d.at, 1);
-    track.innerHTML = items.map((i, n) => {
-      const ms = Date.parse(i.closes) - now, days = Math.ceil(ms / 864e5), b = n % 4;
-      return `<a class="tk" data-b="${b === 2 ? 0 : 9}" draggable="false" href="${esc(i.url)}" style="--c:${C[b]}" aria-label="${esc(i.title)}. Closes ${dt_(i.closes)}."><span class="pg"></span><div class="bd"><h3>${esc(SHORT[i.id] || cut(i.title))}</h3><p>${i.cash ? `<b>₹${inr(i.cash)}</b>on offer · ` : ''}${inr(i.regs)} registered</p></div><div class="st"><span>${days > 1 ? days + ' days left' : 'Last day'}<br>till ${dt_(i.closes)}</span><em>Enter</em></div></a>`;
+    track.innerHTML = items.map(i => {
+      const ms = Date.parse(i.closes) - now, days = Math.ceil(ms / 864e5), b = groupOf(i);
+      return `<a class="tk" draggable="false" href="${esc(i.url)}" style="--c:${GROUPS[b]}" aria-label="${esc(i.title)}. Closes ${dt_(i.closes)}."><span class="pg"></span><div class="bd"><span class="gr">${b}</span><h3>${esc(SHORT[i.id] || cut(i.title))}</h3><p>${i.cash ? `<b>₹${inr(i.cash)}</b>on offer · ` : ''}${inr(i.regs)} registered</p></div><div class="st"><span>${days > 1 ? days + ' days left' : 'Last day'}<br>till ${dt_(i.closes)}</span><em>Enter</em></div></a>`;
     }).join('') || '<p style="padding:40px">Nothing is open this minute. New ones appear here by themselves.</p>';
+    // what is open also shows up behind its own door
+    document.querySelectorAll('.door li.now').forEach(l => l.remove()); const D = { Stage: 3, Careers: 2, Startups: 1, Wellbeing: 0 };
+    for (const [g, b] of Object.entries(D)) for (const i of items.filter(i => groupOf(i) === g && i.id !== 1828645).sort((a, b) => a.cash - b.cash).slice(g === 'Startups' ? -2 : -1)) document.querySelector(`.door[data-b="${b}"] ul`).insertAdjacentHTML('afterbegin', `<li class="now"><b>${esc(SHORT[i.id] || cut(i.title))}</b><i>Open till ${dt_(i.closes)}</i><p>${i.cash ? '₹' + inr(i.cash) + ' on offer. ' : ''}${inr(i.regs)} registered so far.</p><a href="${esc(i.url)}">Enter on Unstop</a></li>`);
+    app.items = items; app.relayout();
     T = [...track.querySelectorAll('.tk')].map((el, i) => ({ el, a: 0, va: 0, y: 0, vy: 0, i }));
     T.forEach(t => { t.el.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); return; } if (e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); sound.unlock(); sound.blip(900, 200, .16, .2, 'sawtooth'); t.va += 160; t.el.classList.add('torn'); window.open(t.el.href, '_blank', 'noopener'); setTimeout(() => t.el.classList.remove('torn'), 1400); }); t.el.addEventListener('focus', () => { const px = pad() + t.i * step(); if (px + x < 0 || px + x > app.vw - 280) x = -px + 60; }); });
     w = pad() * 2 + T.length * step() - 26; key = '';
   }
-  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || Math.max(20, Math.min(96, app.vw * .067)), step = () => app.small() ? 272 : 300;
+  $('#ics').onclick = () => {
+    const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), t = s => s.replace(/[,;\\]/g, m => '\\' + m), now = z(Date.now());
+    const ev = (app.items || []).map(i => ['BEGIN:VEVENT', `UID:${i.id}@interactup.in`, `DTSTAMP:${now}`, `DTSTART:${z(Date.parse(i.closes) - 36e5)}`, `DTEND:${z(i.closes)}`, `SUMMARY:${t('Last day: ' + (SHORT[i.id] || i.title))}`, `DESCRIPTION:${t('Enter on Unstop: ' + i.url)}`, `URL:${i.url}`, 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Closes tomorrow', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//InteractUp//Open now//EN', ...ev, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); a.download = 'interactup-dates.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); sound.unlock(); sound.pop(1); $('#ics .tx').textContent = 'Saved. Open the file'; app.speak('don’t forget!'); };
+  const pad = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || Math.max(26, Math.min(96, app.vw * .067)), step = () => app.small() ? 272 : 300;
   app.first = [...(app.first || []), fetch('/open.json').then(r => r.json()).then(d => { if (!T.length) fill(d); })];
   fetch('/api/open').then(r => r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null).then(d => d?.items && fill(d)).catch(() => { });
   line.addEventListener('mousedown', e => e.preventDefault());
@@ -32,11 +40,11 @@ export function openNow(app) {
     const min = Math.min(0, app.vw - w), st = S.d, t = performance.now() / 1000;
     if (!held) { x += v * dt; v *= Math.exp(-dt * 2.4); if (x > 0) v += (-x * 60 - v * 8) * dt * 1.6; if (x < min) v += ((min - x) * 60 - v * 8) * dt * 1.6; }
     track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; const acc = (v - lastV) / Math.max(dt, .008); lastV = v;
-    const k = st.n + '|' + (app.boxes ? Math.round(line.offsetTop) : 0); if (k !== key && app.boxes) { key = k; const b = app.boxes(line); idx = [b.y - 40, b.y + 30]; }
+    const k = st.n + '|' + (app.boxes ? Math.round(line.offsetTop) : 0); if (k !== key && app.boxes) { key = k; const b = app.boxes(line); idx = [b.y - 60, b.y + 10]; }
     const p = app.pointer, lr = line.getBoundingClientRect();
     for (const o of T) {
       const cx = pad() + o.i * step() + 135 + x; let u = 0, hidden = false;
-      if (idx && cx > -150 && cx < app.vw + 150) { if (o.q === undefined || Math.abs((o.qx ?? 1e9) - cx) > 3.5) { o.q = ribAtX(st, Math.max(20, Math.min(app.vw - 20, cx)), idx[0], idx[1]); o.qx = cx; } if (o.q > 0 && st.u) { u = (st.u[1][o.q] + st.u[2][o.q]) / 2 * st.ny[o.q]; hidden = st.rev < o.q - 6 && lr.top > app.vh * .72; } }
+      if (idx && cx > -150 && cx < app.vw + 150) { if (o.q === undefined || Math.abs((o.qx ?? 1e9) - cx) > 3.5) { o.q = ribAtX(st, Math.max(20, Math.min(app.vw - 20, cx)), idx[0], idx[1]); o.qx = cx; } if (o.q > 0 && st.u) { u = st.u[0][o.q] * st.ny[o.q]; hidden = st.rev < o.q - 6 && lr.top > app.vh * .72; } }
       const uv = (u - (o.lu || 0)) / Math.max(dt, .008); o.lu = u; const near = p.seen && Math.abs(p.x - cx) < 135 && p.y > lr.top && p.y < lr.bottom && !held ? (p.x - (o.px ?? p.x)) : 0; o.px = p.x;
       o.va += (-o.a * 46 - o.va * 1.7 - acc * .02 + uv * .05 * (o.i % 2 ? 1 : -1) + near * 34 + Math.sin(t * 1.1 + o.i) * 5 + (app.vel || 0) * .012 * (o.i % 2 ? 1 : -1)) * dt; o.va = Math.max(-260, Math.min(260, o.va)); o.a += o.va * dt; if (Math.abs(o.a) > 32) { o.a = Math.sign(o.a) * 32; o.va *= -.3; }
       // pegged on once the ribbon gets there
