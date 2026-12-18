@@ -93,3 +93,6 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
   if (!reduced) { sound.ready && sound.pop(1); $('#top').animate([{ opacity: 1, clipPath: 'circle(75vmax at 50% 50%)' }, { opacity: 1, clipPath: 'circle(0 at 50% 50%)' }], { duration: 850, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::before' }); app.ready = true; await a.animate([{ transform: 'none' }, { transform: `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px) scale(${q.width / r.width})` }], { duration: 620, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' }).finished; } app.ready = true; $('.brand').style.opacity = ''; ld.remove(); lenis?.start(); measure();
   if (location.hash && $(location.hash)) setTimeout(() => app.goto(location.hash, true), 60);
 })();
+
+// Review mode for marking faults on the live page: only with ?mark in the address.
+if (/[?&]mark\b/.test(location.search)) import('./mark.js');
