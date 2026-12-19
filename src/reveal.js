@@ -16,7 +16,7 @@ export function reveal(app) {
   };
   for (const h of $$('main h2, footer h2')) items.push({ el: h, kind: 'h', parts: split(h, 'rc', true) });
   for (const p of $$('main .hd p, footer #say label')) items.push({ el: p, kind: 'p', parts: split(p, 'rv', false) });
-  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > *, .foot > p, .foot .tile, .tlab';
+  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > fieldset, .foot > p, .foot .tile, .tlab';
   for (const el of $$(CARDS)) if (!el.closest('#top')) items.push({ el, kind: 'c', parts: [el] });
 
   const paint = (it, e) => {
@@ -24,7 +24,7 @@ export function reveal(app) {
     it.parts.forEach((q, i) => {
       if (it.kind === 'h') { const t = c01(e * 1.7 - i / n * .7), k = out3(t); q.style.opacity = t >= 1 ? '' : Math.min(1, t * 1.8).toFixed(3); q.style.translate = t >= 1 ? '' : `0 ${((1 - k) * .62).toFixed(3)}em`; q.style.scale = t >= 1 ? '' : `1 ${(1 + (1 - k) * 1.1).toFixed(3)}`; }
       else if (it.kind === 'p') { const t = c01(e * 1.6 - i / n * .6); q.style.opacity = t >= 1 ? '' : (.1 + .9 * t).toFixed(3); q.style.filter = t >= 1 || t <= 0 ? (t <= 0 ? 'blur(5px)' : '') : `blur(${((1 - t) * 5).toFixed(2)}px)`; }
-      else { const t = c01(e * 1.3 - (it.lag || 0)), k = out3(t); q.style.opacity = t >= 1 ? '' : t.toFixed(3); q.style.translate = t >= 1 ? '' : `0 ${((1 - k) * 46).toFixed(1)}px`; q.style.scale = t >= 1 ? '' : (.94 + .06 * k).toFixed(4); }
+      else { const t = c01(e * 1.3 - (it.lag || 0)), k = out3(t); q.style.opacity = t >= 1 ? '' : t.toFixed(3); q.style.translate = t >= 1 ? '' : `0 ${((1 - k) * 46).toFixed(1)}px`; }
     });
   };
   const measure = () => { const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.h = Math.min(it.el.offsetHeight, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = -1; } };
