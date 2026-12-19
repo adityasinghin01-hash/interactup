@@ -13,13 +13,19 @@ export function parts(app) {
 
   // 0 ---- loading: they turn up around the logo, one after another
   app.arena('load', $('#a-hero'), { load: true, make: () => { const r = S(27, 19), c = { x: app.w / 2, y: app.vh / 2 + r }, a = Math.min(app.w * .42, 250), P = F.mob({ x: 0, y: r * 2, w: app.w, h: app.vh }, S(120, 54), r, { s: 4, clear: (x, y) => ((x - c.x) / (a + r * 2)) ** 2 + ((y - c.y) / (a * .92 + r * 2)) ** 2 < 1 }); P.sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)); return { pts: P, r, look: { x: c.x, y: c.y + 40 }, home: { x: c.x, y: -300 } }; } });
-  // the crowd thins out as the blue ends: dense at the edge, a few stragglers further down
-  const trickle = (r, from) => { const hd = box($('#talks .hd')), y0 = from, y1 = hd.y + hd.h * .6, n = S(70, 22); seed = 77; return F.mob({ x: -r, y: y0 + r * .8, w: app.w + 2 * r, h: Math.max(10, y1 - y0) }, n, r * .92, { s: 21, clear: (x, y) => crowd.blocked(x, y, r) || rnd() > (1 - (y - y0) / Math.max(1, y1 - y0)) ** 1.7 }).map(p => ({ ...p, k: .92 })); };
-  // 1 ---- everyone is looking
-  app.arena('hero', $('#a-hero'), { stagger: .5, make: R => {
-    const r = S(Math.max(27, Math.min(40, app.w * .0245)), 24), home = small() ? { x: R.w * .5, y: R.y + R.h - 92 } : { x: R.w * .69, y: R.y + R.h * .56 }, t = box($('.ht')), b = box($('#micnote')), clear = (x, y) => crowd.blocked(x, y, r * 1.2) || y < R.y + r * 2.2 || (x < t.x + t.w + r && y < b.y + b.h + r * 2);
-    return { pts: [...F.mob({ x: -r, y: R.y, w: R.w + 2 * r, h: R.h + r }, S(230, 74), r, { clear }), ...trickle(r, R.y + R.h + r)], r, home, youR: r * 1.5 };
-  } });
+  // 1 ---- everyone is looking. The hero holds still while you scroll: the crowd crumbles to dust, the yellow one walks down, then it goes too.
+  let hM = null, hAnc = null;
+  app.arena('hero', $('#top'), { stagger: .5, make: () => {
+    const R = box($('#a-hero')), r = S(Math.max(27, Math.min(40, app.w * .0245)), 24), home = small() ? { x: R.w * .5, y: R.y + R.h - 92 } : { x: R.w * .69, y: R.y + R.h * .56 }, t = box($('.ht')), b = box($('#micnote')), kx = t.x + t.w + r * 1.6, ky = b.y + b.h + r * 2.6;
+    const clear = (x, y) => crowd.blocked(x, y, r * 1.2) || y < R.y + r * 2.6 + 18 || (x < kx && y < ky); // nobody stands on, above or left of the words
+    hM = { A: app.pinA || 0, home, kx, ky, R }; hAnc = null;
+    return { pts: F.mob({ x: -r, y: R.y, w: R.w + 2 * r, h: R.h + r }, S(230, 74), r, { clear }).map(p => ({ ...p, fix: true })), r, home, youR: r * 1.5 };
+  }, keepFn: () => hM && { x: hM.kx, y: hM.ky + (app.pinA || 0) - hM.A },
+  homeFn: () => { if (!hM) return null; const P = app.heroP || 0, dy = (app.pinA || 0) - hM.A, h = { x: hM.home.x, y: hM.home.y + dy }; if (P < .08) return h; const k = ss(.06, .46, P); return { x: h.x + (app.w * S(.62, .5) - h.x) * k, y: h.y + (hM.R.y + dy + hM.R.h * S(.86, .8) - h.y) * k, force: true }; } });
+  T.push(() => {
+    const pl = app.pinLen || 0, s = app.scroll, P = pl ? clamp(s / pl, 0, 1) : 0, A = clamp(s, 0, pl); app.heroP = P;
+    if (app.active?.id === 'hero') { if (hAnc !== null && A !== hAnc) { crowd.shift(A - hAnc); you.y += A - hAnc; } hAnc = A; } else hAnc = null;
+  });
   let ear = null, hold = false, down = false, bab = 0; const mic = $('#mic'), note = $('#micnote');
   const stop = () => { if (!mic) return; ear?.stop(); ear = null; mic.classList.remove('live'); label(mic, 'Say something'); note.textContent = 'Talk and watch them react. We don’t record anything.'; };
   if (mic) {
@@ -44,7 +50,7 @@ export function parts(app) {
     off = ((off % setW) + setW) % setW; tr.style.transform = `translate3d(${(-off).toFixed(1)}px,0,0)`;
     if (t - pk > 220) { pk = t; const mid = app.w / 2; let best = null, q = 1e9; for (const f of tr.children) { const r = f.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < q) { q = d; best = r; } } if (best) { lookP.x = best.left + best.width / 2; lookP.y = best.top + app.scroll + best.height * .4; } }
   });
-  app.arena('talks', $('#a-talks'), { reach: 1500, stagger: .35, make: R => { const r = S(Math.min(34, app.w * .023), 22), hero = app.arenas.hero.R; return { pts: [...trickle(r, hero.y + hero.h + r), ...F.mob({ x: -r, y: R.y + r * 2.4, w: R.w + 2 * r, h: R.h - r * 2.6 }, S(118, 40), r, { s: 12 })], r, look: lookP, home: { x: R.w * .5, y: R.y + R.h * .6 }, youR: r * 1.3 }; } });
+  app.arena('talks', $('#talks'), { hide: true, make: R => ({ pts: [], r: 20, home: { x: R.cx, y: R.cy } }) });
 
   // 3 ---- the lights go down: the crowd draws a bulb, the yellow one pulls the cord
   const du = $('#dusk'), stg = du.querySelector('.stage'), cord = du.querySelector('.cord'), glow = du.querySelector('.glow'); let bulb = null, wasOff = false, snap = 0, anc = null;
@@ -63,6 +69,7 @@ export function parts(app) {
   }, homeFn: () => { if (!bulb) return null; const p = app.duskP || 0, pull = ss(.22, .48, p) * S(70, 46) * (1 - snap); return p < .8 ? { x: bulb.cx, y: app.anchor + bulb.yy + pull, force: true } : null; } });
   T.push((dt, t) => {
     const s = app.scroll, top = du.offsetTop, H = du.offsetHeight, vh = app.vh, inR = s + vh > top && s < top + H; app.inDusk = inR;
+    app.duskIn = clamp((s - (top - vh * .7)) / (vh * .95), 0, 1); // the dust flies back in as the room arrives
     if (!inR) { if (app.dbg) { app.dbg = null; app.dark = 0; } anc = null; return; }
     const p = clamp((s - top) / Math.max(1, H - vh), 0, 1), A = top + clamp(s - top, 0, H - vh); app.duskP = p; app.anchor = A;
     if (anc !== null && A !== anc && app.active?.id === 'dusk') { crowd.shift(A - anc); you.y += A - anc; } anc = A;

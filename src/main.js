@@ -21,7 +21,8 @@ const box = el => { const r = el.getBoundingClientRect(), p = page.getBoundingCl
 let W = 0, VH = 0, dirty = 2; const DK = { y0: 1e9, y1: 1e9 };
 function measure() {
   const w = root.clientWidth, h = innerHeight; if (w !== W || Math.abs(h - VH) > 110) { W = w; VH = h; crowd.size(w, Math.max(h, 500)); sizeFloor(); } app.w = W; app.vh = VH;
-  crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }; }).filter(b => b.x1 > b.x0);
+  app.pinLen = Math.max(0, $('#top').offsetHeight - $('#top .pin').offsetHeight); crowd.pinA0 = clamp(app.scroll, 0, app.pinLen);
+  crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, pin: !!e.closest('.pin') }; }).filter(b => b.x1 > b.x0);
   fitBack();
   const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); placeLetters(); pillTo();
   if (app.active) app.refresh();
@@ -30,28 +31,22 @@ app.relayout = () => { dirty = 2; };
 // headings always land at the same height, clear of the header
 app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : h === '#dusk' ? box(el).y : box($(h + ' h2') || el).y - (small() ? 112 : 132); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.5 }) : scrollTo(0, t); };
 
-// ---------- one sky: solid colours, joined by soft edges that wobble when you scroll ----------
-const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223', GLOW = { [LIGHT]: 1, [BLUE]: 1, [INK]: .13 }; let SK = [];
-const MEM = [{ c: LIGHT }, { c: LIGHT, water: true }, { c: BLUE }].map((m, i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'mem'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('preserveAspectRatio', 'none'); s.innerHTML = (m.water ? `<path fill="${m.c}" opacity=".5"/>` : '') + `<path fill="${m.c}"/>`; page.insertBefore(s, $('#crowd')); return { ...m, el: s, P: [...s.querySelectorAll('path')], y: 0, A: 0, V: 0, ph: i * 2.1, on: false }; });
-function paintSky() {
-  const b = q => box($(q)), top = b('#top'), du = b('#dusk'), fi = b('#find'), en = b('#end'), end = page.offsetHeight, hb = top.y + top.h, mid = du.y + du.h * .5;
-  SK = [[0, BLUE], [hb - 1, BLUE], [hb, LIGHT], [mid, LIGHT], [mid + 1, INK], [fi.y, INK], [fi.y + 1, LIGHT], [en.y, LIGHT], [en.y + 1, BLUE], [end, BLUE]];
-  const g = SK.map(([y, c]) => `${c} ${y.toFixed(0)}px`).join(','); $('#sky').style.background = `linear-gradient(${g})`;
-  [hb, fi.y, en.y].forEach((y, i) => { MEM[i].y = y; MEM[i].el.style.top = (y - 149) + 'px'; });
+// ---------- one sky: the whole screen is one colour, and it changes as you scroll. No edges, no waves. ----------
+const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223'; let TB = [];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK) };
+function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
+  const b = q => box($(q)), du = b('#dusk'), fi = b('#find'), en = b('#end'), pl = app.pinLen || 0;
+  TB = [[pl + VH * .42, VH * .4, BLUE, LIGHT], [du.y + (du.h - VH) * .52, VH * .12, LIGHT, INK], [fi.y - VH * .52, VH * .42, INK, LIGHT], [en.y - VH * .56, VH * .42, LIGHT, BLUE]];
 }
-const skyAt = Y => { let i = 1; while (i < SK.length - 1 && SK[i][0] < Y) i++; const [a, A] = SK[i - 1], [b, B] = SK[i]; return [A, B, clamp((Y - a) / Math.max(1, b - a), 0, 1)]; };
-const glowAt = Y => { if (!SK.length) return 1; const [A, B, f] = skyAt(Y); return GLOW[A] + (GLOW[B] - GLOW[A]) * f; };
-app.skyAt = Y => { const [A, B, f] = skyAt(Y); return f < .5 ? A : B; };
-let pv = 0;
-function stepMem(dt, t) {
-  const kick = clamp((app.vel - pv) * .0045, -14, 14); pv = app.vel;
-  for (const m of MEM) {
-    const on = m.y > app.scroll - 60 && m.y - 160 < app.scroll + VH; if (!on && !m.on) continue; m.on = on;
-    m.V += (-150 * m.A - 6.5 * m.V) * dt + (reduced ? 0 : kick * (m.water ? 1.5 : 1)); m.A = clamp(m.A + m.V * dt, -42, 42);
-    m.P.forEach((p, k) => { const back = m.water && k === 0, n = Math.ceil(W / 46) + 1, base = back ? 64 : 82; let d = 'M0 150'; for (let i = 0; i <= n; i++) { const x = i / n * W, u = x / W, y = base + (reduced ? 0 : 5 * Math.sin(x * .0062 + t * .9 + m.ph + k) + 3 * Math.sin(x * .013 - t * 1.25 + k * 2)) + m.A * Math.sin(u * Math.PI * 2 + t * 2.2 + k) * (back ? 1.5 : 1) * Math.sin(u * Math.PI); d += 'L' + x.toFixed(0) + ' ' + y.toFixed(1); } p.setAttribute('d', d + `L${W} 150Z`); });
-    m.el.setAttribute('viewBox', `0 0 ${W} 150`);
-  }
+const TH = { c: BLUE, rgb: 'rgb(42 92 255)', ink: 0, dark: true, f: 0, A: BLUE, B: BLUE };
+function themeAt(s) {
+  let A = BLUE, B = BLUE, f = 0; for (const [c, w, a, z] of TB) { if (s < c - w / 2) break; A = a; B = z; f = clamp((s - (c - w / 2)) / w, 0, 1); f = f * f * (3 - 2 * f); }
+  const x = C3[A], y = C3[B], m = x.map((v, i) => Math.round(v + (y[i] - v) * f)); TH.rgb = `rgb(${m.join(' ')})`; TH.A = A; TH.B = B; TH.f = f; TH.c = f < .5 ? A : B;
+  TH.ink = (A === INK ? 1 - f : 0) + (B === INK ? f : 0); TH.dark = TH.c !== LIGHT; return TH;
 }
+app.skyAt = () => TH.c; app.theme = TH;
+const sky = $('#sky'); let skyK = '', fgK = '';
+function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.style.background = skyK; root.style.setProperty('--sk', skyK); } const fg = TH.dark ? '#fff' : INK; if (fg !== fgK) { fgK = fg; root.style.setProperty('--fg', fg); root.classList.toggle('onlight', !TH.dark); } }
 
 // ---------- the floor: the dotted trail you leave, and anything drawn on the ground ----------
 const fl = document.createElement('canvas'); fl.id = 'floor'; fl.setAttribute('aria-hidden', 'true'); page.insertBefore(fl, $('#crowd')); const fg = fl.getContext('2d'); let fdpr = 1, fdrew = false;
@@ -61,7 +56,7 @@ function stepFloor(now) {
   if (fdrew) { fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, fl.width, fl.height); fdrew = false; }
   fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); const sc = app.scroll;
   while (trail.length && now - trail[0].t > 1500) trail.shift();
-  for (const p of trail) { const y = p.y - sc; if (y < -10 || y > VH + 10) continue; const a = 1 - (now - p.t) / 1500; fg.globalAlpha = a * a * .9; fg.fillStyle = app.skyAt(p.y) === LIGHT ? BLUE : '#ffffff'; fg.beginPath(); fg.arc(p.x, y, 4, 0, 7); fg.fill(); fdrew = true; }
+  for (const p of trail) { const y = p.y - sc; if (y < -10 || y > VH + 10) continue; const a = 1 - (now - p.t) / 1500; fg.globalAlpha = a * a * .9; fg.fillStyle = TH.dark ? '#ffffff' : BLUE; fg.beginPath(); fg.arc(p.x, y, 4, 0, 7); fg.fill(); fdrew = true; }
   fg.globalAlpha = 1; for (const f of app.floor) if (f(fg, sc, now)) fdrew = true;
 }
 
@@ -83,13 +78,14 @@ addEventListener('pointerdown', e => {
 });
 const park = { a: null, on: false, x: 0, y: 0 };
 function stepYou(dt, now) {
-  const a = app.active; let tx, ty, show = !!a && !a.load; const sc = app.scroll;
+  const a = app.active; let tx, ty, show = !!a && !a.load && !a.hide; const sc = app.scroll;
   if (a) {
     const H = a.homeFn?.() || a.home || { x: a.R.cx, y: a.R.cy }; you.th = H.h || 0; tx = H.x; ty = H.y; you.ro = a.youR;
     if (park.a !== a.id) { park.a = a.id; park.on = false; }
     if (P.seen && !a.pin && !H.force && !(P.touch && now - P.t > 2600)) { const X = P.x, Y = P.y + sc + you.ro * .9; if (!P.over && !crowd.blocked(X, Y, you.ro) && Y > a.R.y - 60 && Y < a.R.y + a.R.h + 60) { park.x = X; park.y = Y; park.on = true; } }
     if (park.on && !a.pin && !H.force) { tx = park.x; ty = park.y; }
     tx = clamp(tx, you.ro * 1.8, W - you.ro * 1.8);
+    const K = a.keepFn?.(); if (K && tx < K.x && ty < K.y) { if (K.x - tx < (K.y - ty) * 1.4) tx = K.x; else ty = K.y; } // the headline is yours to read: it never stands above it or to its left
   }
   if (show && !you.on) { you.on = true; you.x = tx; you.y = ty; you.r = you.ro || 40; you.h = 260; you.vh = 0; }
   // far away: it comes in from the edge of the screen and walks over, instead of appearing out of nowhere
@@ -98,7 +94,7 @@ function stepYou(dt, now) {
   const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = Math.hypot(dx, dy), v = Math.min(2200, d * 8);
   // a long way to go: it jumps over whatever is in between and lands where it belongs
   you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = app.amp;
-  const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
+  const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
 }
 
 // ---------- how they react to a voice ----------
@@ -162,13 +158,20 @@ function arrive(id) {
 // ---------- sections ----------
 const tick = parts(app);
 const spot = $('.spot'); let prev = 0, hb = '';
-crowd.night = o => { let g = glowAt(o.y); if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
+crowd.disFn = o => {
+  const id = app.active?.id;
+  if (id === 'hero') { const P = app.heroP || 0; if (P <= 0) return 0; const s = o === you ? .54 : .02 + clamp((o.y - (app.pinA || 0) - 96) / VH, 0, 1) * .26 + o.ph / 6.3 * .16; return clamp((P - s) / .34, 0, 1); }
+  if (id === 'talks') return 1;
+  if (id === 'dusk') { const Q = app.duskIn ?? 1; if (Q >= 1) return 0; const s = o === you ? .48 : o.ph / 6.3 * .42; return 1 - clamp((Q - s) / .5, 0, 1); }
+  return 0;
+};
+crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepMem(dt, t / 1000);
-  if (SK.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else { const [A, B, f] = skyAt(y + VH * .55); crowd.tint(f < .5 ? A : B, A === INK || B === INK ? .02 : A === BLUE && B === BLUE ? .3 : .18); } } else crowd.tint('#ffffff', .16);
-  app.dk += ((app.dbg ? app.dark || 0 : app.skyAt(y + VH * .5) === INK ? 1 : 0) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
-  const h = app.dbg && app.inDusk ? app.dbg : app.skyAt(y + 30); if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); }
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y);
+  if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
+  app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
+  const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
   if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - you.r).toFixed(0) + 'px'); }
   if (!document.hidden) { crowd.step(dt, y, VH, t / 1000); crowd.draw(y, t / 1000); stepFloor(t); } requestAnimationFrame(loop);
 }
@@ -180,7 +183,7 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
   // the logo goes home, the white lifts like a curtain, they walk to their places and the headline stands up
   const a = ld.querySelector('svg'), b = $('.brand svg'), r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); root.classList.remove('loading'); $('.brand').style.opacity = 0; app.arenas.hero.reach = 2600;
   if (!reduced) {
-    sound.ready && sound.pop(1); app.ready = true; $('#top').animate([{ opacity: 1, transform: 'none', borderRadius: '0 0 0 0 / 0 0 0 0' }, { opacity: 1, offset: .45, borderRadius: '0 0 50% 50% / 0 0 120px 120px' }, { opacity: 1, transform: 'translateY(-102%)', borderRadius: '0 0 50% 50% / 0 0 40px 40px' }], { duration: 1000, easing: 'cubic-bezier(.62,0,.22,1)', pseudoElement: '::before', fill: 'forwards' });
+    sound.ready && sound.pop(1); app.ready = true; $('#top .pin').animate([{ opacity: 1, transform: 'none', borderRadius: '0 0 0 0 / 0 0 0 0' }, { opacity: 1, offset: .45, borderRadius: '0 0 50% 50% / 0 0 120px 120px' }, { opacity: 1, transform: 'translateY(-102%)', borderRadius: '0 0 50% 50% / 0 0 40px 40px' }], { duration: 1000, easing: 'cubic-bezier(.62,0,.22,1)', pseudoElement: '::before', fill: 'forwards' });
     setTimeout(() => { ht.classList.add('go'); root.classList.add('hgo'); }, 380); setTimeout(() => ht.classList.add('done'), 2200);
     await a.animate([{ transform: 'none' }, { transform: `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px) scale(${q.width / r.width})` }], { duration: 640, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' }).finished;
   } else { ht.classList.add('go', 'done'); root.classList.add('hgo'); }
