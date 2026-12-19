@@ -11,7 +11,7 @@ root.classList.add('js');
 const ME = (() => { try { return JSON.parse(localStorage.getItem('iu-me')) || {}; } catch { return {}; } })(), fresh = /[?&]fresh\b/.test(location.search);
 const back = !fresh && (ME.n || 0) > 0 && !sessionStorage.getItem('iu-seen'); ME.n = (ME.n || 0) + 1; ME.t = Date.now(); ME.seen ||= [];
 const keep = () => { try { localStorage.setItem('iu-me', JSON.stringify(ME)); } catch { } }; keep();
-const lenis = reduced ? null : new Lenis({ lerp: .1, wheelMultiplier: .9 });
+const lenis = reduced ? null : new Lenis({ lerp: .1, wheelMultiplier: 1 });
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
 const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' }), you = crowd.you;
 const app = window.__app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, dk: 0, active: null, arenas: {}, ready: false, floor: [], forms: { mob, rows, ring, pyramid, shape } };
