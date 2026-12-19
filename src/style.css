@@ -132,3 +132,4 @@ input[type=range]{appearance:none;width:100%;height:46px;background:none;cursor:
 .chips button small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:5px;opacity:.7}.chips button{text-align:center}
 .who{text-align:center;margin:18px auto 0;max-width:36em;opacity:.86;line-height:1.5}.who a{font-weight:700}
 @media (max-width:900px){.foot p{grid-template-columns:1fr;justify-items:center;gap:2px}.foot p b{text-align:center}.foot p span{justify-content:center}}
+.rw{display:inline-block;white-space:nowrap}.rc{display:inline-block;transform-origin:50% 100%;will-change:translate,scale,opacity}.rv{display:inline}

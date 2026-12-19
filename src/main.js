@@ -1,7 +1,7 @@
 import Lenis from 'lenis';
 import { mob, rows, ring, pyramid, shape } from './forms.js';
 import { sound } from './sound.js'; import { listen, meter } from './listen.js';
-import { parts } from './parts.js'; import './trip.css';
+import { parts } from './parts.js'; import { reveal } from './reveal.js'; import './trip.css';
 
 window.__iu = 1;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -24,7 +24,7 @@ function measure() {
   app.pinLen = Math.max(0, $('#top').offsetHeight - $('#top .pin').offsetHeight); crowd.pinA0 = clamp(app.scroll, 0, app.pinLen);
   crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, pin: !!e.closest('.pin') }; }).filter(b => b.x1 > b.x0);
   fitBack();
-  const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); placeLetters(); pillTo();
+  const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); placeLetters(); pillTo(); RV.measure();
   if (app.active) app.refresh();
 }
 app.relayout = () => { dirty = 2; };
@@ -129,6 +129,9 @@ function stepLetters(dt, t) {
 // ---------- every heading ends like the logo talks: three dots, then a full stop ----------
 if (!reduced) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: .7 }); $$('h2').forEach(h => { if (!/\.$/.test(h.textContent)) return; h.innerHTML = h.innerHTML.replace(/\.$/, '<span class="pd"><span class="pp">.</span><span class="td" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></span>'); h.classList.add('tg'); io.observe(h); }); }
 
+// things arrive as you scroll (and leave the same way)
+const RV = reveal(app);
+
 // back again: the quickest way to what you came for
 if (back) {
   const STOPS0 = [['talks', 'Speakers'], ['minute', 'Practise'], ['find', 'Groups'], ['open', 'Compete'], ['how', 'How it goes'], ['people', 'People'], ['colleges', 'Colleges'], ['companies', 'Companies'], ['faq', 'Questions']], last = STOPS0.find(s => s[0] === ME.last), go = $('#mic'), two = $('#h2b');
@@ -168,7 +171,7 @@ crowd.disFn = o => {
 crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y);
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); RV.step(y);
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
