@@ -7,10 +7,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 // one cheap "noise" made of sines, written twice (GLSL and JS) so the dust leaves exactly where the body is eaten away
 const DN = `float dn(vec3 p){return .5+.17*sin(5.1*p.x+1.7+p.z*2.3)*cos(4.3*p.y-.6)+.15*sin(6.7*p.z+2.1*p.x+p.y)+.11*sin(9.3*p.y+3.1*p.z+.5)+.07*sin(13.7*p.x-7.9*p.y+4.);}`;
 const dn = (x, y, z) => .5 + .17 * Math.sin(5.1 * x + 1.7 + z * 2.3) * Math.cos(4.3 * y - .6) + .15 * Math.sin(6.7 * z + 2.1 * x + y) + .11 * Math.sin(9.3 * y + 3.1 * z + .5) + .07 * Math.sin(13.7 * x - 7.9 * y + 4);
-const WD = [.72, .58, .38], WL = Math.hypot(...WD); const sweep = (x, y, z, sd) => { const l = Math.hypot(x, y, z) || 1; return .64 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .36 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd); };
+const WD = [.72, .58, .38], WL = Math.hypot(...WD); const sweep = (x, y, z, sd) => { const l = Math.hypot(x, y, z) || 1; return .58 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .27 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd) + .15 * Math.random(); };
 const CUT = d => d * 1.5 - .06; // how far the dust has eaten in: the body is gone at d≈.7, the last dust settles at d=1
 const VERT_IN = s => s.replace('#include <common>', '#include <common>\nattribute vec2 aDis; varying vec3 vLoc; varying vec2 vDis;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vDis = aDis;');
-const EAT = `float dz = 0.; if (vDis.x > .001) { vec3 wd = normalize(vec3(.72, .58, .38)); float n = .64 * (1. - (dot(normalize(vLoc), wd) * .5 + .5)) + .36 * dn(vLoc * 2.6 + vDis.y), c = ${'vDis.x * 1.5 - .06'}; if (n < c) discard; dz = 1. - smoothstep(0., .08, n - c); }`;
+const EAT = `float dz = 0.; if (vDis.x > .001) { vec3 wd = normalize(vec3(.72, .58, .38)); vec3 gc = floor(vLoc * 34. + vDis.y * 7.); float n = .58 * (1. - (dot(normalize(vLoc), wd) * .5 + .5)) + .27 * dn(vLoc * 2.6 + vDis.y) + .15 * fract(sin(dot(gc, vec3(12.9898, 78.233, 45.164))) * 43758.5453), c = ${'vDis.x * 1.5 - .06'}; if (n < c) discard; dz = 1. - smoothstep(0., .045, n - c); }`;
 function emojify(m, rim) {
   m.onBeforeCompile = s => {
     s.uniforms.uRim = rim; s.vertexShader = VERT_IN(s.vertexShader);
@@ -67,11 +67,11 @@ export class Crowd {
     this.dis = new Float32Array(N * 2); this.body.geometry.setAttribute('aDis', new InstancedBufferAttribute(this.dis, 2).setUsage(DynamicDrawUsage)); this.body.customDepthMaterial = eatDepth();
     for (const m of [this.body, this.dot]) { m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; S.add(m); } this.body.castShadow = true; this.body.receiveShadow = true;
     // the dust: K grains per body, sitting on its skin until the body crumbles, then carried off by the wind
-    const K = this.K = low ? 36 : 84, NP = N * K, ga = Math.PI * (3 - Math.sqrt(5)), sk = [-.52, -.84, .12], skl = Math.hypot(...sk); this.gl = new Float32Array(K * 4);
+    const K = this.K = low ? 52 : 120, NP = N * K, ga = Math.PI * (3 - Math.sqrt(5)), sk = [-.52, -.84, .12], skl = Math.hypot(...sk); this.gl = new Float32Array(K * 4);
     for (let j = 0; j < K; j++) { const y = 1 - (j + .5) / K * 2, rr = Math.sqrt(1 - y * y), a = j * ga; let x = Math.cos(a) * rr, z = Math.sin(a) * rr; const dd = (x * sk[0] + y * sk[1] + z * sk[2]) / skl, an = Math.acos(clamp(dd, -1, 1)), k = .46 * Math.exp(-(an * an) / .05); this.gl.set([x * 1.13 * (1 + k * .9), y * (1 + k), z * .84 * (1 + k * .4), Math.random()], j * 4); }
     const dg = new BufferGeometry(); this.dp = new Float32Array(NP * 3); this.da = new Float32Array(NP); this.dc = new Float32Array(NP * 3); const dsz = new Float32Array(NP); for (let i = 0; i < NP; i++) dsz[i] = .55 + Math.random() * .9;
     dg.setAttribute('position', new BufferAttribute(this.dp, 3).setUsage(DynamicDrawUsage)); dg.setAttribute('aA', new BufferAttribute(this.da, 1).setUsage(DynamicDrawUsage)); dg.setAttribute('aC', new BufferAttribute(this.dc, 3).setUsage(DynamicDrawUsage)); dg.setAttribute('aS', new BufferAttribute(dsz, 1)); dg.setDrawRange(0, 0);
-    this.dustU = { uPx: { value: 1 }, uS: { value: low ? 2.4 : 2.6 } };
+    this.dustU = { uPx: { value: 1 }, uS: { value: low ? 2.1 : 2.15 } };
     this.dust = new Points(dg, new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.dustU,
       vertexShader: 'attribute float aA; attribute vec3 aC; attribute float aS; varying float vA; varying vec3 vC; uniform float uPx, uS; void main(){ vA = aA; vC = aC; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = uS * uPx * aS; }',
       fragmentShader: 'varying float vA; varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5); if (r > .5) discard; gl_FragColor = vec4(vC, vA * smoothstep(.5, .12, r)); }' }));

@@ -34,6 +34,7 @@ app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll. No edges, no waves. ----------
 const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223'; let TB = [];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK) };
+const DUSK = [[0, hex(LIGHT)], [.36, hex('#B7C4FF')], [.7, hex('#2236B0')], [1, hex(INK)]];
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
   const b = q => box($(q)), du = b('#dusk'), fi = b('#find'), en = b('#end'), pl = app.pinLen || 0;
   TB = [[pl + VH * .42, VH * .4, BLUE, LIGHT], [du.y + (du.h - VH) * .52, VH * .12, LIGHT, INK], [fi.y - VH * .52, VH * .42, INK, LIGHT], [en.y - VH * .56, VH * .42, LIGHT, BLUE]];
@@ -41,7 +42,9 @@ function paintSky() { // where each change happens, as a scroll position: [centr
 const TH = { c: BLUE, rgb: 'rgb(42 92 255)', ink: 0, dark: true, f: 0, A: BLUE, B: BLUE };
 function themeAt(s) {
   let A = BLUE, B = BLUE, f = 0; for (const [c, w, a, z] of TB) { if (s < c - w / 2) break; A = a; B = z; f = clamp((s - (c - w / 2)) / w, 0, 1); f = f * f * (3 - 2 * f); }
-  const x = C3[A], y = C3[B], m = x.map((v, i) => Math.round(v + (y[i] - v) * f)); TH.rgb = `rgb(${m.join(' ')})`; TH.A = A; TH.B = B; TH.f = f; TH.c = f < .5 ? A : B;
+  const x = C3[A], y = C3[B]; let m = x.map((v, i) => Math.round(v + (y[i] - v) * f));
+  if ((A === LIGHT && B === INK) || (A === INK && B === LIGHT)) { const g = A === LIGHT ? f : 1 - f; let k = 0; while (k < DUSK.length - 2 && g > DUSK[k + 1][0]) k++; const [g0, c0] = DUSK[k], [g1, c1] = DUSK[k + 1], u = clamp((g - g0) / (g1 - g0), 0, 1); m = c0.map((v, i) => Math.round(v + (c1[i] - v) * u)); } /* light to dark goes through the brand blue, like dusk, never through grey */
+ TH.rgb = `rgb(${m.join(' ')})`; TH.A = A; TH.B = B; TH.f = f; TH.c = f < .5 ? A : B;
   TH.ink = (A === INK ? 1 - f : 0) + (B === INK ? f : 0); TH.dark = TH.c !== LIGHT; return TH;
 }
 app.skyAt = () => TH.c; app.theme = TH;
@@ -55,8 +58,8 @@ const trail = []; let tlen = 0, tx0 = 0, ty0 = 0;
 function stepFloor(now) {
   if (fdrew) { fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, fl.width, fl.height); fdrew = false; }
   fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); const sc = app.scroll;
-  while (trail.length && now - trail[0].t > 1500) trail.shift();
-  for (const p of trail) { const y = p.y - sc; if (y < -10 || y > VH + 10) continue; const a = 1 - (now - p.t) / 1500; fg.globalAlpha = a * a * .9; fg.fillStyle = TH.dark ? '#ffffff' : BLUE; fg.beginPath(); fg.arc(p.x, y, 4, 0, 7); fg.fill(); fdrew = true; }
+  while (trail.length && now - trail[0].t > 1000) trail.shift();
+  for (const p of trail) { const y = p.y - sc; if (y < -10 || y > VH + 10) continue; const a = 1 - (now - p.t) / 1000; fg.globalAlpha = a * a * .75; fg.fillStyle = TH.dark ? '#ffffff' : BLUE; fg.beginPath(); fg.arc(p.x, y, 4, 0, 7); fg.fill(); fdrew = true; }
   fg.globalAlpha = 1; for (const f of app.floor) if (f(fg, sc, now)) fdrew = true;
 }
 
@@ -94,7 +97,7 @@ function stepYou(dt, now) {
   const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = Math.hypot(dx, dy), v = Math.min(2200, d * 8);
   // a long way to go: it jumps over whatever is in between and lands where it belongs
   you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = Math.max(app.amp, (app.effort || 0) * .55, app.mouth || 0);
-  const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
+  const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; if (!crowd.blocked(you.x, you.y + you.r * .2, 10)) trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
 }
 
 // ---------- how they react to a voice ----------
@@ -163,7 +166,7 @@ const tick = parts(app);
 const spot = $('.spot'); let prev = 0, hb = '';
 crowd.disFn = o => {
   const id = app.active?.id;
-  if (id === 'hero') { const P = app.heroP || 0; if (P <= 0) return 0; const s = o === you ? .54 : .02 + clamp((o.y - (app.pinA || 0) - 96) / VH, 0, 1) * .26 + o.ph / 6.3 * .16; return clamp((P - s) / .34, 0, 1); }
+  if (id === 'hero') { const P = app.heroP || 0; if (P <= 0) return 0; const s = o === you ? .6 : .03 + clamp((o.y - (app.pinA || 0) - 96) / VH, 0, 1) * .3 + o.ph / 6.3 * .22; return clamp((P - s) / .38, 0, 1); }
   if (id === 'talks') return 1;
   if (id === 'dusk') { const Q = app.duskIn ?? 1; if (Q >= 1) return 0; const s = o === you ? .48 : o.ph / 6.3 * .42; return 1 - clamp((Q - s) / .5, 0, 1); }
   return 0;

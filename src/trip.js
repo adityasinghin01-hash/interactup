@@ -233,7 +233,7 @@ export function tripMap(el, { stops, finale, onAdd, onHit }) {
         if (lis[i - 1]) lis[i - 1].after(li); else ol.prepend(li);
         if (anim) li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: CALM });
       }
-      li.lastChild.textContent = i === d ? finale : stops[i - 1];
+      li.children[1].textContent = i === d ? finale : stops[i - 1];
       li.classList.toggle('tm-last', i === d);
     }
     if (!add1) {
