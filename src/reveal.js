@@ -28,6 +28,7 @@ export function reveal(app) {
     });
   };
   const measure = () => { const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.h = Math.min(it.el.offsetHeight, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = -1; } };
-  const step = scroll => { const vh = app.vh || innerHeight; for (const it of items) { if (it.y == null || it.el.offsetParent === null) continue; const e = c01((scroll + vh - it.y) / (it.h + vh * .1)); // done as soon as the whole thing is on screen if (e === it.e) continue; if ((e === 0 || e === 1) && it.e === e) continue; paint(it, e); } };
+  // each thing is fully in as soon as all of it is on screen
+  const step = scroll => { const vh = app.vh || innerHeight; for (const it of items) { if (it.y == null || it.el.offsetParent === null) continue; const e = c01((scroll + vh - it.y) / (it.h + vh * .1)); if (e === it.e) continue; if ((e === 0 || e === 1) && it.e === e) continue; paint(it, e); } };
   return { measure, step };
 }
