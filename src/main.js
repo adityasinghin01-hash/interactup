@@ -93,7 +93,7 @@ function stepYou(dt, now) {
   you.ts = show ? 1 : 0; if (!show) { you.on = you.s > .05; return; }
   const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = Math.hypot(dx, dy), v = Math.min(2200, d * 8);
   // a long way to go: it jumps over whatever is in between and lands where it belongs
-  you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = Math.max(app.amp, (app.effort || 0) * .55);
+  you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = Math.max(app.amp, (app.effort || 0) * .55, app.mouth || 0);
   const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
 }
 
@@ -172,7 +172,7 @@ function loop(t) {
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
-  if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - you.r).toFixed(0) + 'px'); }
+  if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - (L === you ? (you.h + you.r * 1.2) * .643 : you.r)).toFixed(0) + 'px'); }
   if (!document.hidden) { crowd.step(dt, y, VH, t / 1000); crowd.draw(y, t / 1000); stepFloor(t); } requestAnimationFrame(loop);
 }
 new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize', () => app.relayout());

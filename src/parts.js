@@ -117,22 +117,26 @@ export function parts(app) {
   });
   // 4 ---- a minute on stage: a chit, a ring of sixty seconds, and a crowd that notices when you stop
   const tp = $('#topic'), tt = tp.querySelector('span'), go = $('#go'), sv = $('#save'), res = $('#res'), clock = $('#clock'), clip = $('#clip'), cap = $('#cap'); let ti = 0, run = null, me = null, hold2 = false, down2 = false, sec = [], quiet = 0, lv = 0, ln = 0; tt.textContent = TOPICS[0];
-  tp.onclick = () => { if (run) return; ti = (ti + 1) % TOPICS.length; tp.classList.remove('fl'); void tp.offsetWidth; tp.classList.add('fl'); sound.tick(); setTimeout(() => { tt.textContent = TOPICS[ti]; }, 210); };
+  const rb = $('#roll'), AZ = 'abcdefghijklmnopqrstuvwxyz'; let rollT = 0;
+  const roll = () => { if (run) return; const from = tt.textContent; ti = (ti + 1 + (Math.random() * (TOPICS.length - 2) | 0)) % TOPICS.length; const to = TOPICS[ti], n = Math.max(from.length, to.length), t0 = performance.now(), id = ++rollT; rb.classList.remove('spin'); void rb.offsetWidth; rb.classList.add('spin');
+    const fr = () => { if (id !== rollT) return; const k = Math.min(1, (performance.now() - t0) / 720), done = Math.floor(k * k * n * 1.05); let o = ''; for (let i = 0; i < n; i++) { const c = to[i] ?? ''; o += i < done || c === ' ' ? c : c ? AZ[Math.random() * 26 | 0] : ''; } tt.textContent = o; if (Math.random() < .5) sound.tick(); if (k < 1) requestAnimationFrame(fr); else tt.textContent = to; }; fr(); };
+  tp.onclick = roll; rb.onclick = roll;
   const au = new Audio(); au.preload = 'none'; au.src = '/audio/jam.m4a'; let lev = null, lc = -1, ca = 0, mh = null;
   app.arena('min', $('#a-min'), { pin: true, make: R => {
-    const r = S(Math.min(30, app.w * .02), 18), y = R.y + R.h - S(96, 70), c = R.cx, live = !au.paused, center = { x: c, y };
-    const P = F.rows(c, y, S(74, 40), r, { first: S(210, 150), spread: S(1.25, .95), gap: 2.4 }).filter(p => p.x > r && p.x < app.w - r && p.y > R.y + r * 1.4);
+    const r = S(Math.min(30, app.w * .02), 18), c = R.cx, yr = S(r * 1.75, r * 1.6), rr = clamp(R.h * .3, 84, 150), cy = R.y + R.h * .56, y = cy + yr * 1.2 * .643, live = !au.paused, center = { x: c, y };
+    const P = F.rows(c, y, S(74, 40), r, { first: rr + S(110, 70), spread: S(1.25, .95), gap: 2.4 }).filter(p => p.x > r && p.x < app.w - r && p.y > R.y + r * 1.4);
     P.forEach(p => { const ax = (rnd() - .5) * 1400, ay = (rnd() - .3) * 600, aw = { x: p.x + ax, y: p.y + ay }; p.look = () => run && quiet > 1.6 ? aw : center; });
-    mh = { x: c, y, r }; app.lit = live ? { x: c, y } : null;
+    mh = { x: c, y, cy, rr, r }; app.lit = live ? { x: c, y } : null;
     if (live) { const s = { x: c, y, k: 1.55, say: () => ca, look: { x: c, y: y + 600 }, lock: true }; return { pts: [s, ...P], r, home: { x: c + S(230, 118), y: y - 6 }, youR: r * 1.25 }; }
-    return { pts: P, r, home: { x: c, y }, youR: r * 1.6 };
+    return { pts: P, r, home: { x: c, y }, youR: yr };
   } });
   // the ring on the floor around you: one tick a second, long when you were loud
   app.floor.push((g, s, now) => {
-    if (!mh || app.active?.id !== 'min') return false; const cx = mh.x, cy = mh.y - s, rx = mh.r * S(4.2, 3.8), ry = rx * .766; if (cy < -rx || cy > app.vh + rx) return false;
+    if (!mh || app.active?.id !== 'min') return false; const cx = mh.x, cy = mh.cy - s, rx = mh.rr, ry = rx; if (cy < -rx || cy > app.vh + rx) return false;
     for (let i = 0; i < 60; i++) { const a = -Math.PI / 2 + i / 60 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), q = sec[i], live = run && i === sec.length;
-      if (q || live) { const L = 6 + (live ? lv / Math.max(1, ln) : q.lv) * 34 * (q && !q.on ? .3 : 1); g.strokeStyle = q && !q.on ? 'rgb(255 255 255/.28)' : '#FFD02E'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + c * rx, cy + sn * ry); g.lineTo(cx + c * (rx + L), cy + sn * (ry + L * .766)); g.stroke(); }
+      if (q || live) { const L = 6 + (live ? lv / Math.max(1, ln) : q.lv) * 34 * (q && !q.on ? .3 : 1); g.strokeStyle = q && !q.on ? 'rgb(255 255 255/.28)' : '#FFD02E'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + c * rx, cy + sn * ry); g.lineTo(cx + c * (rx + L), cy + sn * (ry + L)); g.stroke(); }
       else { const w = run ? .3 : .26 + .5 * Math.max(0, Math.cos(i / 60 * Math.PI * 2 - now / 900)) ** 6; g.fillStyle = `rgb(255 255 255/${w.toFixed(2)})`; g.beginPath(); g.arc(cx + c * rx, cy + sn * ry, 2.6, 0, 7); g.fill(); } }
+    if (run && amp > .05) { const k = (now / 520) % 1; for (let j = 0; j < 3; j++) { const q = (k + j / 3) % 1, rad = mh.rr * (.42 + q * .5); g.globalAlpha = (1 - q) * Math.min(1, amp * 2.2) * .7; g.strokeStyle = '#FFD02E'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, rad, -Math.PI * .85, -Math.PI * .15); g.stroke(); } g.globalAlpha = 1; }
     return true;
   });
   const start = () => { run = { t: 0, q: 0, on: 0, n: 0 }; sec = []; lv = 0; ln = 0; quiet = 0; sv.hidden = true; label(go, 'Stop'); go.classList.add('live'); res.textContent = 'Go! Don’t stop talking.'; app.arenas.min.pin = true; tp.disabled = true; };
@@ -158,12 +162,38 @@ export function parts(app) {
   const tabs = $$('.rooms [role=tab]'), rooms = $$('.room'), lec = $('.lectern'), ids = tabs.map(b => b.id.slice(2)); let room = ids.includes(ME.room) ? ids.indexOf(ME.room) : 0;
   const pickRoom = (i, focus) => { room = i; tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); rooms.forEach((r, k) => r.classList.toggle('on', k === i)); if (focus) tabs[i].focus(); ME.room = ids[i]; keep(); app.relayout(); app.refresh('find'); };
   tabs.forEach((b, i) => { b.onclick = () => { if (room !== i) { pickRoom(i); sound.tick(); } }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pickRoom((i + d + tabs.length) % tabs.length, true); } }; }); pickRoom(room);
+  // each room is a picture you can read without words, and the yellow one (you) is always in it, in front
+  let rT = 0, RG = null; const CE = .643;
   const SCN = [
-    R => { const r = S(22, 16), cx = R.cx, fy = R.y + S(96, 70), sp = { x: cx, y: fy, k: 1.35, lock: true, h: r * 1.5, say: () => .25 + .6 * Math.abs(Math.sin(performance.now() / 140)), look: { x: cx, y: fy + 700 } }, A = F.rows(cx, fy, S(34, 18), r, { up: false, first: S(150, 104), spread: S(1, .85), gap: 2.4 }).filter(p => p.y < R.y + R.h - r); A.forEach(p => { p.look = { x: cx, y: fy }; }); lec.style.setProperty('--lx', (cx - R.x) + 'px'); lec.style.setProperty('--ly', (fy - R.y + r * .9) + 'px'); lec.style.setProperty('--lw', (r * 3.3) + 'px'); return [sp, ...A]; },
-    R => { const r = S(28, 18), n = 6, gap = r * 2.2, x0 = R.cx - (n - 1) * gap / 2, fy = R.y + R.h - S(40, 30), P = []; for (let c = 0; c < n; c++) for (let l = 0; l <= c; l++) P.push({ x: x0 + c * gap, y: fy + l * .5, h: l * r * 1.86, lock: true, k: 1, look: l === c ? { x: R.x + R.w * 1.5, y: fy - 300 } : { x: x0 + c * gap + 200, y: fy + 400 } }); return P; },
-    R => F.pyramid(R.cx, R.y + R.h - S(40, 30), S(31, 19), 5).map((p, i, L) => i === L.length - 1 ? { ...p, look: { x: R.cx, y: R.y + 900 }, say: .5 } : p),
-    R => { const cx = R.cx, cy = R.y + R.h * .55, P = F.ring(cx, cy, 12, S(Math.min(185, R.w * .22), 100)); P.forEach(p => { p.k = S(1.2, 1); }); return P; }];
-  app.arena('find', $('#a-find'), { make: R => { lec.classList.toggle('on', room === 0); return { pts: SCN[room](R), r: S(23, 16), home: { x: Math.min(app.w - 60, R.cx + S(330, 130)), y: R.y + R.h - S(34, 24) }, youR: S(26, 19) }; } });
+    // Stage: you talk into a mic that stands beside you, never in front of your face; the room listens
+    R => { const r = S(22, 16), cx = R.cx, fy = R.y + S(112, 86), yr = S(32, 24), A = F.rows(cx, fy, S(34, 18), r, { up: false, first: S(150, 104), spread: S(1, .85), gap: 2.4 }).filter(p => p.y < R.y + R.h - r); A.forEach(p => { p.look = { x: cx, y: fy }; });
+      const lw = yr * 2.3; lec.style.setProperty('--lx', (cx - R.x - yr * 1.02 - lw) + 'px'); lec.style.setProperty('--ly', (fy - R.y) + 'px'); lec.style.setProperty('--lw', lw + 'px');
+      RG = { k: 0, you: { x: cx, y: fy }, yr }; return A; },
+    // Careers: a staircase; the line stands on it, and you climb one step at a time to the top
+    R => { const r = S(21, 15), n = 6, sw = Math.min(S(118, 52), (R.w - 40) / (n + .6)), sh = S(34, 24), x0 = R.cx - n * sw / 2, fy = R.y + R.h - S(26, 20), D = S(30, 20), P = [];
+      for (let i = 0; i < n; i++) P.push({ x: x0 + i * sw + sw * .3, y: fy - D * .5, h: (i + 1) * sh / CE, lock: true, look: { x: x0 + n * sw + 300, y: fy - 260 } });
+      RG = { k: 1, x0, sw, sh, n, fy, D, t0: performance.now() }; return P; },
+    // Startups: a human pyramid builds from the bottom row up, then lifts you to the top
+    R => { const r = S(26, 18), base = 5, gy = R.y + R.h - S(34, 26), P = F.pyramid(R.cx, gy, r, base).map(p => { const l = Math.round(p.h / (r * 1.86)); return { ...p, delay: .1 + l * .32, look: { x: R.cx, y: gy - 900 } }; });
+      RG = { k: 2, cx: R.cx, gy, top: base * r * 1.86, r, t0: performance.now() }; return P; },
+    // Wellbeing: a circle of eleven, and the twelfth seat, at the front, is yours
+    R => { const cx = R.cx, cy = R.y + R.h * .5, rad = S(Math.min(170, R.w * .2), 96), P = F.ring(cx, cy, 12, rad).map(p => ({ ...p, k: S(1.15, 1) })); const front = P.reduce((a, p) => p.y > a.y ? p : a); RG = { k: 3, you: { x: front.x, y: front.y }, cx, cy }; return P.filter(p => p !== front); }];
+  app.arena('find', $('#a-find'), { make: R => { lec.classList.toggle('on', room === 0); return { pts: SCN[room](R), r: S(23, 16), home: { x: R.cx, y: R.y + R.h - 30 }, youR: S(28, 20) }; },
+    homeFn: () => { if (!RG) return null; const now = performance.now();
+      if (RG.k === 0 || RG.k === 3) return { ...RG.you, force: true };
+      if (RG.k === 1) { const i = Math.min(RG.n - 1, Math.floor(Math.max(0, now - RG.t0 - 500) / 950)); return { x: RG.x0 + i * RG.sw + RG.sw * .72, y: RG.fy - RG.D * .5, h: (i + 1) * RG.sh / CE, force: true }; }
+      const up = now - RG.t0 > 2300; return up ? { x: RG.cx, y: RG.gy + 2.5, h: RG.top, force: true } : { x: RG.cx + S(200, 110), y: RG.gy, force: true }; } });
+  // the floor of each room: the stairs, the stage riser, the circle's rug; and you, talking
+  app.floor.push((g, s, now) => {
+    if (!RG || app.active?.id !== 'find') return false; g.save();
+    if (RG.k === 1) { const { x0, sw, sh, n, fy, D } = RG; for (let i = 0; i < n; i++) { const x = x0 + i * sw, U = (i + 1) * sh, y = fy - s; g.fillStyle = '#dfe4f7'; g.beginPath(); g.moveTo(x, y - U); g.lineTo(x + sw, y - U); g.lineTo(x + sw, y - U - D); g.lineTo(x, y - U - D); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(x, y - U, sw, U); g.fillStyle = 'rgb(16 18 35/.06)'; g.fillRect(x + sw - 3, y - U, 3, U); } }
+    if (RG.k === 0) { const { x, y } = RG.you, yy = y - s; g.fillStyle = 'rgb(16 18 35/.08)'; g.beginPath(); g.ellipse(x, yy + 4, RG.yr * 2.4, RG.yr * .7, 0, 0, 7); g.fill(); const m = you.mo || 0, hy = yy - RG.yr * 1.6 * CE * 1.4; g.strokeStyle = '#2A5CFF'; g.lineCap = 'round'; for (let j = 0; j < 3; j++) { const q = ((now / 380) + j / 3) % 1; g.globalAlpha = (1 - q) * (.35 + m); g.lineWidth = 3; g.beginPath(); g.arc(x + RG.yr * .9, hy, RG.yr * (.5 + q * .9), -.7, .7); g.stroke(); } }
+    if (RG.k === 3) { g.fillStyle = 'rgb(42 92 255/.08)'; g.beginPath(); g.ellipse(RG.cx, RG.cy - s, S(Math.min(170, app.w * .2), 96) * 1.25, S(Math.min(170, app.w * .2), 96) * 1.25 * .766, 0, 0, 7); g.fill(); }
+    g.restore(); return true;
+  });
+  T.push((dt, t) => { const on = app.active?.id === 'find'; app.mouth = on && RG?.k === 0 ? .2 + .55 * Math.abs(Math.sin(t / 130) * Math.sin(t / 310)) : 0;
+    if (on && RG?.k === 2 && !RG.cheer && performance.now() - RG.t0 > 2900) { RG.cheer = 1; crowd.cheer(RG.cx, RG.gy, .7); sound.ready && sound.pluck(3, .5); }
+    if (on && RG?.k === 1 && !RG.cheer && performance.now() - RG.t0 > 500 + 950 * RG.n) { RG.cheer = 1; crowd.cheer(you.x, you.y, .6); sound.ready && sound.pluck(2, .5); } });
 
   // 6 ---- the rally: every competition is a sign, held up by the people who entered it
   const field = $('#field'); let items = [], SG = [], per = 10, hotS = -1, idle = 2;

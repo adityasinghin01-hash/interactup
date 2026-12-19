@@ -104,7 +104,7 @@ export class Crowd {
     for (const i of order) {
       const p = pts[i]; let o = take[i]; const walk = !!o; if (!o) o = rest[j++];
       o.ro = r * (p.k ?? o.k); o.tx = p.x; o.ty = p.y; o.th = p.h || 0; o.look = p.look || null; o.tc = p.c ? new Color(p.c) : this.white; o.on = true; o.lock = !!p.lock; o.fix = !!p.fix; o.say = p.say || 0;
-      if (walk) { o.ts = 1; o.wait = 0; } else { o.ts = 0; o.jump = true; o.wait = .12 + Math.random() * stagger; }
+      if (walk && p.delay == null) { o.ts = 1; o.wait = 0; } else { o.ts = 0; o.jump = true; o.wait = p.delay ?? .12 + Math.random() * stagger; }
     }
     for (; j < rest.length; j++) { const o = rest[j]; o.on = false; o.ts = 0; o.jump = false; o.fix = false; }
   }
