@@ -52,34 +52,69 @@ export function parts(app) {
   });
   app.arena('talks', $('#talks'), { hide: true, make: R => ({ pts: [], r: 20, home: { x: R.cx, y: R.cy } }) });
 
-  // 3 ---- the lights go down: the crowd draws a bulb, the yellow one pulls the cord
-  const du = $('#dusk'), stg = du.querySelector('.stage'), cord = du.querySelector('.cord'), glow = du.querySelector('.glow'); let bulb = null, wasOff = false, snap = 0, anc = null;
+  // 3 ---- the lights go down. The dust comes back as a crowd drawing a bulb; the yellow one reaches up, pulls the chain, and the room goes dark.
+  const du = $('#dusk'), stg = du.querySelector('.stage'), art = stg.querySelector('.bulbart'), cv = stg.querySelector('.chain'), cx2 = cv.getContext('2d'); let bulb = null, wasOff = false, anc = null, cvW = 0, cvH = 0, cdpr = 1, offT = -9;
   const along = (pts, r, gap) => { const out = []; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(L / (r * gap))); for (let k = i === 1 ? 0 : 1; k <= n; k++) out.push({ x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n }); } return out; };
+  const qb = (a, c, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; });
+  const CH = { n: S(16, 13), gap: S(10.5, 8.5), p: [], q: [], held: false, top: { x: 0, y: 0 } }; CH.len = (CH.n - 1) * CH.gap;
+  const motes = Array.from({ length: S(54, 26) }, () => ({ u: Math.random(), v: Math.random(), ph: Math.random() * 6.3, s: .6 + Math.random() * 1.6 }));
+  function drawArt(B) { // the glass, its shine, the filament and the brass tip, under the crowd
+    const { cx, cy, Ro, ny, nw, by } = B, W = stg.clientWidth, H = stg.clientHeight, f = n => n.toFixed(1); art.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const glass = `M${f(cx - nw)},${f(ny)} Q${f(cx - nw * 1.1)},${f(cy + Ro * .98)} ${f(cx - Ro * .81)},${f(cy + Ro * .59)} A${f(Ro)},${f(Ro)} 0 1 1 ${f(cx + Ro * .81)},${f(cy + Ro * .59)} Q${f(cx + nw * 1.1)},${f(cy + Ro * .98)} ${f(cx + nw)},${f(ny)} Z`;
+    art.querySelector('.gl').setAttribute('d', glass);
+    const ha = a => [cx + Math.cos(a) * Ro * .8, cy + Math.sin(a) * Ro * .8]; const [h1x, h1y] = ha(Math.PI * 1.08), [h2x, h2y] = ha(Math.PI * 1.36); art.querySelector('.hi').setAttribute('d', `M${f(h1x)},${f(h1y)} A${f(Ro * .8)},${f(Ro * .8)} 0 0 1 ${f(h2x)},${f(h2y)}`);
+    const wl = cx - nw * .42, wr = cx + nw * .42, wy = cy + Ro * .12, x1 = cx - Ro * .42, x2 = cx + Ro * .42; // two support wires, and a coiled filament strung between them
+    art.querySelector('.fw').setAttribute('d', `M${f(wl)},${f(ny + 4)} L${f(wl)},${f(ny - Ro * .25)} L${f(x1)},${f(wy)} M${f(wr)},${f(ny + 4)} L${f(wr)},${f(ny - Ro * .25)} L${f(x2)},${f(wy)} M${f(cx)},${f(ny + 4)} L${f(cx)},${f(wy + Ro * .2)}`);
+    let d = ''; const L = 9, amp = Math.max(4, Ro * .045); for (let i = 0; i <= 180; i++) { const t = i / 180, x = x1 + (x2 - x1) * t + Math.sin(t * L * 6.283) * amp * .7, y = wy - Math.sin(t * Math.PI) * Ro * .16 + Math.cos(t * L * 6.283) * amp; d += (i ? 'L' : 'M') + f(x) + ',' + f(y); }
+    art.querySelectorAll('.fglow,.fcore').forEach(e => e.setAttribute('d', d));
+    art.querySelector('.tip').setAttribute('d', `M${f(cx - nw * .42)},${f(by - 4)} L${f(cx + nw * .42)},${f(by - 4)} L${f(cx + nw * .2)},${f(by + 8)} L${f(cx - nw * .2)},${f(by + 8)} Z`);
+  }
   app.arena('dusk', du, { reach: 1600, stagger: .22, bias: .6, make: () => {
-    const R = box($('#a-dusk')), st = box(stg), u = Math.min(R.w * .8, R.h), cx = R.cx, r = S(Math.min(19, u * .042), 13), Ro = u * .33, cy = R.y + Ro + u * .03, ny = cy + Ro * .62 + u * .2, nw = u * .12, pts = [];
-    const dome = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * (.75 + i / 40 * 1.5); dome.push({ x: cx + Math.cos(a) * Ro, y: cy + Math.sin(a) * Ro }); }
-    const glass = [{ x: cx - nw, y: ny }, ...dome, { x: cx + nw, y: ny }]; along(glass, r, 2.15).forEach(p => pts.push({ ...p, c: '#FFD02E' }));
-    for (let k = 0; k < 3; k++) { const w = nw * (1.05 - k * .2), y = ny + r * (1.9 + k * 1.75); along([{ x: cx - w, y }, { x: cx + w, y }], r, 2.1).forEach(p => pts.push({ ...p, c: '#ffffff' })); }
-    const rf = r * .72; along([{ x: cx - nw * .55, y: ny - r * .6 }, { x: cx - nw * .55, y: cy + Ro * .05 }, { x: cx - nw * .18, y: cy - Ro * .14 }, { x: cx + nw * .18, y: cy + Ro * .05 }, { x: cx + nw * .55, y: cy - Ro * .14 }, { x: cx + nw * .55, y: ny - r * .6 }], rf, 2.05).forEach(p => pts.push({ ...p, c: '#FFF3B8', k: .72 }));
+    const R = box($('#a-dusk')), st = box(stg), u = Math.min(R.w * .8, R.h), cx = R.cx, r = S(Math.min(16, u * .036), 11.5), Ro = u * .3, cy = R.y + Ro + u * .02, ny = cy + Ro * .82 + u * .15, nw = u * .1, pts = [];
+    const L0 = { x: cx - Ro * .81, y: cy + Ro * .59 }, R0 = { x: cx + Ro * .81, y: cy + Ro * .59 }, dome = []; for (let i = 0; i <= 48; i++) { const a = Math.PI * (.8 + i / 48 * 1.4); dome.push({ x: cx + Math.cos(a) * Ro, y: cy + Math.sin(a) * Ro }); }
+    const glass = [...qb({ x: cx - nw, y: ny }, { x: cx - nw * 1.1, y: cy + Ro * .98 }, L0, 8), ...dome, ...qb(R0, { x: cx + nw * 1.1, y: cy + Ro * .98 }, { x: cx + nw, y: ny }, 8)];
+    along(glass, r, 1.92).forEach(p => pts.push({ ...p, c: '#FFD02E' }));
+    for (let k = 0; k < 3; k++) { const w = nw * (1.02 - k * .13), y = ny + r * (1.85 + k * 1.7); along([{ x: cx - w, y }, { x: cx + w, y }], r, 2.05).forEach(p => pts.push({ ...p, c: '#ffffff' })); }
     pts.forEach(p => { p.lock = true; p.fix = true; p.look = { x: cx, y: cy + 1200 }; });
-    const by = ny + r * (1.9 + 2 * 1.75) + r, fy = st.y + st.h - S(40, 30), aud = F.rows(cx, cy, S(64, 30), r * 1.05, { up: false, first: Math.max(Ro * 1.5, (fy - S(120, 80) - cy) / .766), spread: S(1.05, .8), gap: 2.4 }).filter(p => p.y < fy && p.y > by + r * 2 && p.x > r * 2 && p.x < app.w - r * 2);
+    const by = ny + r * (1.85 + 2 * 1.7) + r * .7, fy = st.y + st.h - S(30, 24), aud = F.rows(cx, cy, S(64, 30), r * 1.05, { up: false, first: Math.max(Ro * 1.55, (fy - S(120, 80) - cy) / .766), spread: S(1.05, .8), gap: 2.4 }).filter(p => p.y < fy && p.y > by + CH.len + r * 7 && p.x > r * 2 && p.x < app.w - r * 2);
     aud.forEach(p => { p.fix = true; p.look = { x: cx, y: cy }; pts.push(p); });
-    bulb = { cx, cy, by: by - st.y, top: st.y, r, yy: by + r * 3.4 - st.y }; anc = null; // positions are fresh: do not move them again this frame
-    return { pts, r, home: { x: cx, y: by + r * 3.4 }, youR: S(r * 1.7, r * 1.6) };
-  }, homeFn: () => { if (!bulb) return null; const p = app.duskP || 0, pull = ss(.22, .48, p) * S(70, 46) * (1 - snap); return p < .8 ? { x: bulb.cx, y: app.anchor + bulb.yy + pull, force: true } : null; } });
+    const yr = S(r * 1.9, r * 1.75), head = 2.3 * yr * .643; // how tall the yellow one stands, on screen
+    bulb = { cx, cy: cy - st.y, Ro, ny: ny - st.y, nw, by: by - st.y, r, top: st.y, yr, head, rest: by - st.y + 6 + CH.len + head }; anc = null; CH.p = []; drawArt(bulb);
+    return { pts, r, home: { x: cx, y: by + CH.len + head + 40 }, youR: yr };
+  }, homeFn: () => { // stands under the chain, reaches, pulls, lets go, then walks down to the stage below
+    if (!bulb) return null; const p = app.duskP || 0, A = app.anchor ?? bulb.top, PD = S(84, 58);
+    if (p < .62) { const y = bulb.rest + (p < .13 ? 36 : 0) + PD * ss(.2, .46, p) * (p < .48 ? 1 : 0) + (p >= .48 ? 8 : 0); return { x: bulb.cx, y: A + y, force: true }; }
+    return { x: bulb.cx, y: A + app.vh * .97, force: true };
+  } });
+  function sizeCv() { const w = stg.clientWidth, h = stg.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (w === cvW && h === cvH && d === cdpr) return; cvW = w; cvH = h; cdpr = d; cv.width = w * d; cv.height = h * d; }
+  function stepChain(dt, t, held, hx, hy, go) {
+    const P = CH.p, Q = CH.q, n = CH.n, g = CH.gap, top = CH.top; if (!P.length) for (let i = 0; i < n; i++) { P.push({ x: top.x, y: top.y + i * g }); Q.push({ x: top.x, y: top.y + i * g }); }
+    const h = Math.min(dt, .034), sway = Math.sin(t / 900) * 18 * h * h * (held ? 0 : 1);
+    for (let i = 1; i < n; i++) { const vx = (P[i].x - Q[i].x) * .986, vy = (P[i].y - Q[i].y) * .986; Q[i].x = P[i].x; Q[i].y = P[i].y; P[i].x += vx + sway * i / n; P[i].y += vy + 1900 * h * h; }
+    P[0].x = top.x; P[0].y = top.y; if (held) { P[n - 1].x = hx; P[n - 1].y = hy; }
+    for (let k = 0; k < 14; k++) for (let i = 0; i < n - 1; i++) { const a = P[i], b = P[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, df = (d - g) / d, la = i === 0 ? 0 : .5, lb = held && i + 1 === n - 1 ? 0 : i === 0 ? 1 : .5, s2 = la + lb || 1; a.x += dx * df * la / s2; a.y += dy * df * la / s2; b.x -= dx * df * lb / s2; b.y -= dy * df * lb / s2; }
+    // draw: brass beads catching the light, a fat pull bead at the end, and dust floating in the beam
+    const c = cx2; c.setTransform(cdpr, 0, 0, cdpr, 0, 0); c.clearRect(0, 0, cvW, cvH);
+    if (go > .02 && bulb) { for (const m of motes) { const yy = bulb.cy + bulb.Ro * .4 + m.v * (cvH - bulb.cy), spread = (yy - bulb.cy) * .62, x = bulb.cx + (m.u - .5) * 2 * spread + Math.sin(t / 2600 + m.ph) * 26, y = yy + Math.cos(t / 3100 + m.ph) * 18, a = go * .55 * (1 - m.v) * (.5 + .5 * Math.sin(t / 700 + m.ph * 3)); if (a < .02) continue; c.globalAlpha = a; c.fillStyle = '#FFF1C9'; c.beginPath(); c.arc(x, y, m.s, 0, 7); c.fill(); } c.globalAlpha = 1; }
+    const lit = .35 + .65 * go; c.strokeStyle = `rgba(120,95,40,${.5 + .3 * go})`; c.lineWidth = 1.4; c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.stroke();
+    P.forEach((q, i) => { const last = i === n - 1, rr = last ? S(7.5, 6.5) : S(3.6, 3.1); const gr = c.createRadialGradient(q.x - rr * .35, q.y - rr * .4, rr * .1, q.x, q.y, rr); gr.addColorStop(0, `rgba(255,248,220,${lit})`); gr.addColorStop(.45, last ? `rgba(255,208,46,${.6 + .4 * lit})` : `rgba(226,186,98,${.55 + .45 * lit})`); gr.addColorStop(1, last ? 'rgba(196,140,10,1)' : 'rgba(150,112,48,1)'); c.fillStyle = gr; c.beginPath(); c.arc(q.x, q.y, rr, 0, 7); c.fill(); });
+  }
   T.push((dt, t) => {
     const s = app.scroll, top = du.offsetTop, H = du.offsetHeight, vh = app.vh, inR = s + vh > top && s < top + H; app.inDusk = inR;
     app.duskIn = clamp((s - (top - vh * .7)) / (vh * .95), 0, 1); // the dust flies back in as the room arrives
-    if (!inR) { if (app.dbg) { app.dbg = null; app.dark = 0; } anc = null; return; }
+    if (!inR) { if (app.dbg) { app.dbg = null; app.dark = 0; } anc = null; app.effort = 0; return; }
     const p = clamp((s - top) / Math.max(1, H - vh), 0, 1), A = top + clamp(s - top, 0, H - vh); app.duskP = p; app.anchor = A;
     if (anc !== null && A !== anc && app.active?.id === 'dusk') { crowd.shift(A - anc); you.y += A - anc; } anc = A;
-    const off = p > .48, dk = ss(.48, .6, p); if (off !== wasOff) { wasOff = off; if (sound.ready) sound.switch(!off); if (off) { snap = 1; you.hop = { t: 0, v: 380 }; for (const c of crowd.m) if (c.fix && c.s > .5) c.vq = -4; } } snap = Math.max(0, snap - dt * 2.5);
+    const off = p > .48, dk = ss(.48, .58, p); if (off !== wasOff) { wasOff = off; stg.classList.toggle('off', off); if (sound.ready) sound.switch(!off); if (off) { offT = t; you.hop = { t: 0, v: 300 }; for (const c of crowd.m) if (c.fix && c.s > .5) c.vq = -4; for (let i = CH.n - 5; i < CH.n; i++) if (CH.q[i]) CH.q[i].y = CH.p[i].y + 22; } }
     app.dark = dk; const mix = (a, b) => Math.round(a + (b - a) * dk), c = `rgb(${mix(239, 16)} ${mix(241, 18)} ${mix(250, 35)})`; app.dbg = c; stg.style.setProperty('--dbg', c);
-    if (bulb) { const fl = .9 + .1 * Math.sin(t / 90) * Math.sin(t / 37), head = you.y - s - (you.h + you.r * 2.3) * .643 - (A - s);
-      stg.style.setProperty('--gx', bulb.cx + 'px'); stg.style.setProperty('--gy', (bulb.cy - bulb.top) + 'px'); stg.style.setProperty('--go', ((1 - dk) * (app.active?.id === 'dusk' ? fl : 0)).toFixed(3));
-      stg.style.setProperty('--cx', you.x.toFixed(0) + 'px'); stg.style.setProperty('--cy', bulb.by.toFixed(0) + 'px'); stg.style.setProperty('--ch', Math.max(0, head - bulb.by).toFixed(0) + 'px'); stg.style.setProperty('--cc', dk > .5 ? 'rgb(255 255 255/.55)' : '#101223'); cord.style.opacity = app.active?.id === 'dusk' && p < .8 && you.s > .5 ? 1 : 0; }
+    if (!bulb || app.active?.id !== 'dusk') { app.effort = 0; return; }
+    sizeCv(); const fl = p > .42 && p < .48 ? (Math.sin(t / 37) > .2 ? 1 : .55) : .93 + .07 * Math.sin(t / 90) * Math.sin(t / 37), lt = ss(.72, 1, app.duskIn), go = (1 - dk) * fl * lt; // the light only comes on once the bulb has formed
+    stg.style.setProperty('--gx', bulb.cx + 'px'); stg.style.setProperty('--gy', bulb.cy + 'px'); stg.style.setProperty('--go', go.toFixed(3)); stg.style.setProperty('--vg', lt.toFixed(3)); art.style.opacity = lt.toFixed(3);
+    CH.top.x = bulb.cx; CH.top.y = bulb.by + 6; const held = p > .15 && p < .48 && you.s > .5 && !(you.dd > .3), hx = you.x, hy = you.y - A - (you.h + you.r * 2.3) * .643;
+    if (held && !CH.held) { you.hop = { t: 0, v: 260 }; sound.ready && sound.blip(520, 760, .06, .05); } CH.held = held;
+    const pull = held ? ss(.2, .46, p) : 0; app.effort = pull; if (held) { you.sq = Math.max(you.sq, pull * .55); you.lookx = Math.sin(t / 60) * .04 * pull; } else you.lookx = 0;
+    stepChain(dt, t, held, hx, hy, go);
   });
-
   // 4 ---- a minute on stage: a chit, a ring of sixty seconds, and a crowd that notices when you stop
   const tp = $('#topic'), tt = tp.querySelector('span'), go = $('#go'), sv = $('#save'), res = $('#res'), clock = $('#clock'), clip = $('#clip'), cap = $('#cap'); let ti = 0, run = null, me = null, hold2 = false, down2 = false, sec = [], quiet = 0, lv = 0, ln = 0; tt.textContent = TOPICS[0];
   tp.onclick = () => { if (run) return; ti = (ti + 1) % TOPICS.length; tp.classList.remove('fl'); void tp.offsetWidth; tp.classList.add('fl'); sound.tick(); setTimeout(() => { tt.textContent = TOPICS[ti]; }, 210); };

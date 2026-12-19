@@ -93,7 +93,7 @@ function stepYou(dt, now) {
   you.ts = show ? 1 : 0; if (!show) { you.on = you.s > .05; return; }
   const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = Math.hypot(dx, dy), v = Math.min(2200, d * 8);
   // a long way to go: it jumps over whatever is in between and lands where it belongs
-  you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = app.amp;
+  you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = Math.max(app.amp, (app.effort || 0) * .55);
   const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
 }
 
