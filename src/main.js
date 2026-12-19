@@ -22,6 +22,7 @@ let W = 0, VH = 0, dirty = 2; const DK = { y0: 1e9, y1: 1e9 };
 function measure() {
   const w = root.clientWidth, h = innerHeight; if (w !== W || Math.abs(h - VH) > 110) { W = w; VH = h; crowd.size(w, Math.max(h, 500)); sizeFloor(); } app.w = W; app.vh = VH;
   crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }; }).filter(b => b.x1 > b.x0);
+  fitBack();
   const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); placeLetters(); pillTo();
   if (app.active) app.refresh();
 }
@@ -115,6 +116,9 @@ if (back) { const n = (ME.name || '').replace(/[^\p{L} ]/gu, '').trim().slice(0,
   ha.innerHTML = `<span class="sr">${txt}</span><span aria-hidden="true">${words.map((w, i) => `<span class="wd">${[...w].map(ch => `<span class="l${(!back && i === words.length - 1) || (back && i === words.length - 1 && ME.name) ? ' yu' : ''}" style="--k:${k++}">${ch}</span>`).join('')}</span>`).join(' ')}</span>`;
   LT = [...ha.querySelectorAll('.l')].map((e, i) => ({ e, i, x: 0, y: 0, rx: 0, ry: 0, b: 0 })); if (!reduced) ht.classList.add('wr');
 }
+// a returning visitor's greeting is longer ("Look who’s back, Aditya."): shrink it until it sits in three lines, like the first-visit headline
+let fitK = '';
+function fitBack() { if (!back) return; const k = W + document.fonts.status; if (k === fitK) return; fitK = k; const h = ha.parentElement; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize); const lines = () => new Set([...ha.querySelectorAll('.wd')].map(w => Math.round(w.getBoundingClientRect().top))).size; for (let i = 0; i < 14 && lines() > 3 && f > 36; i++) { f *= .94; h.style.fontSize = f.toFixed(1) + 'px'; } }
 function placeLetters() { for (const L of LT) { const r = L.e.getBoundingClientRect(); L.x = r.left + r.width / 2; L.y = r.top + r.height / 2 + app.scroll; } }
 let lastL = 0;
 function stepLetters(dt, t) {
@@ -142,10 +146,11 @@ let ex = -1, ey = -1; const stepEyes = () => { const X = P.seen ? P.x : you.x, Y
 
 // ---------- the route: where you are, where you've been, and a map of all of it ----------
 const STOPS = [['top', 'Start', 'Everyone is looking at you'], ['talks', 'Speakers', 'Who has spoken here'], ['minute', 'Practise', 'Talk for one minute'], ['find', 'Groups', 'Four rooms, 13 groups'], ['open', 'Compete', 'Competitions open today'], ['how', 'How it goes', 'Four steps to your first turn'], ['people', 'People', 'The team running it'], ['colleges', 'Colleges', 'Plan a campus trip to Delhi'], ['companies', 'Companies', 'Students on the ground'], ['faq', 'Questions', 'Five quick answers'], ['end', 'Say hello', 'The crowd spells your name']];
+const RESUME = ['talks', 'minute', 'find', 'open', 'how', 'people', 'colleges', 'companies', 'faq']; // stops a returning visitor can resume at (not the hero, the dark room or the closing screen)
 const NL = $$('#nav nav a'), pill = $('#nav .pill'), seen = new Set(ME.seen), mapb = $('#mapb'); let cur = null, rmap = null;
 function pillTo() { const l = NL.find(a => a.hasAttribute('aria-current')); if (!l) { pill.classList.remove('on'); return; } pill.style.width = l.offsetWidth + 'px'; pill.style.transform = `translateX(${l.offsetLeft}px)`; pill.classList.add('on'); root.classList.add('pillon'); }
 function arrive(id) {
-  if (id === cur) return; cur = id; NL.forEach(l => l.toggleAttribute('aria-current', l.hash === '#' + id)); pillTo(); seen.add(id); ME.seen = [...seen]; if (id !== 'top') ME.last = id; keep();
+  if (id === cur) return; cur = id; NL.forEach(l => l.toggleAttribute('aria-current', l.hash === '#' + id)); pillTo(); seen.add(id); ME.seen = [...seen]; if (RESUME.includes(id)) ME.last = id; keep();
   NL.forEach(l => l.classList.toggle('seen', seen.has(l.hash.slice(1)))); mapb.style.setProperty('--p', (STOPS.filter(s => seen.has(s[0])).length / STOPS.length).toFixed(3)); rmap?.setCurrent(id); rmap?.setSeen([...seen]);
 }
 {
