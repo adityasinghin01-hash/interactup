@@ -75,7 +75,8 @@ export class Crowd {
     this.dust = new Points(dg, new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.dustU,
       vertexShader: 'attribute float aA; attribute vec3 aC; attribute float aS; varying float vA; varying vec3 vC; uniform float uPx, uS; void main(){ vA = aA; vC = aC; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = uS * uPx * aS; }',
       fragmentShader: 'varying float vA; varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5); if (r > .5) discard; gl_FragColor = vec4(vC, vA * smoothstep(.5, .12, r)); }' }));
-    this.dust.frustumCulled = false; this.dust.renderOrder = 2; S.add(this.dust); this.disFn = null;
+    this.dust.frustumCulled = false; this.dust.renderOrder = 2; S.add(this.dust); this.disFn = null; this.dis[0] = .5; try { this.r.compile(S, this.cam); } catch (e) { } this.dis[0] = 0; /* build every shader now, so the first crumble never freezes a frame */
+   
     this.accent = new Color(accent); this.white = new Color('#ffffff');
     this.m = Array.from({ length: N }, (_, i) => ({ i, x: -400, y: 0, h: 0, vx: 0, vy: 0, vh: 0, r: 30, k: rnd(.86, 1.16), tx: 0, ty: 0, th: 0, on: false, s: 0, vs: 0, ts: 0, fx: 0, fy: .6, fz: .8, ph: rnd(0, 6), bl: rnd(1, 5), b: 0, mo: 0, sq: 0, vq: 0, d: 0, c: this.white.clone(), tc: this.white, look: null, wait: 0, lx: rnd(-.16, .16), lz: rnd(-.12, .12) }));
     for (let i = 0; i < N; i++) this.body.setColorAt(i, this.white); const ink = new Color('#16131a'); for (let i = 0; i < N * 3; i++) this.dot.setColorAt(i, ink);
