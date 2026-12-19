@@ -169,7 +169,7 @@ crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
   if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y);
-  if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
+  if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
   if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - (L === you ? (you.h + you.r * 1.2) * .643 : you.r)).toFixed(0) + 'px'); }

@@ -167,7 +167,7 @@ export function parts(app) {
   const SCN = [
     // Stage: you talk into a mic that stands beside you, never in front of your face; the room listens
     R => { const r = S(22, 16), cx = R.cx, fy = R.y + S(112, 86), yr = S(32, 24), A = F.rows(cx, fy, S(34, 18), r, { up: false, first: S(150, 104), spread: S(1, .85), gap: 2.4 }).filter(p => p.y < R.y + R.h - r); A.forEach(p => { p.look = { x: cx, y: fy }; });
-      const lw = yr * 2.3; lec.style.setProperty('--lx', (cx - R.x - yr * 1.02 - lw) + 'px'); lec.style.setProperty('--ly', (fy - R.y) + 'px'); lec.style.setProperty('--lw', lw + 'px');
+      const lw = yr * 1.7; lec.style.setProperty('--lx', (cx - R.x - yr * .98 - lw * .92) + 'px'); lec.style.setProperty('--ly', (fy - R.y) + 'px'); lec.style.setProperty('--lw', lw + 'px');
       RG = { k: 0, you: { x: cx, y: fy }, yr }; return A; },
     // Careers: a staircase; the line stands on it, and you climb one step at a time to the top
     R => { const r = S(21, 15), n = 6, sw = Math.min(S(118, 52), (R.w - 40) / (n + .6)), sh = S(34, 24), x0 = R.cx - n * sw / 2, fy = R.y + R.h - S(26, 20), D = S(30, 20), P = [];
@@ -191,7 +191,7 @@ export function parts(app) {
     if (RG.k === 3) { g.fillStyle = 'rgb(42 92 255/.08)'; g.beginPath(); g.ellipse(RG.cx, RG.cy - s, S(Math.min(170, app.w * .2), 96) * 1.25, S(Math.min(170, app.w * .2), 96) * 1.25 * .766, 0, 0, 7); g.fill(); }
     g.restore(); return true;
   });
-  T.push((dt, t) => { const on = app.active?.id === 'find'; app.mouth = on && RG?.k === 0 ? .2 + .55 * Math.abs(Math.sin(t / 130) * Math.sin(t / 310)) : 0;
+  T.push((dt, t) => { const on = app.active?.id === 'find'; app.noShadow = on && RG?.k === 1; // shadows would land on the stair faces as grey blobs app.mouth = on && RG?.k === 0 ? .2 + .55 * Math.abs(Math.sin(t / 130) * Math.sin(t / 310)) : 0;
     if (on && RG?.k === 2 && !RG.cheer && performance.now() - RG.t0 > 2900) { RG.cheer = 1; crowd.cheer(RG.cx, RG.gy, .7); sound.ready && sound.pluck(3, .5); }
     if (on && RG?.k === 1 && !RG.cheer && performance.now() - RG.t0 > 500 + 950 * RG.n) { RG.cheer = 1; crowd.cheer(you.x, you.y, .6); sound.ready && sound.pluck(2, .5); } });
 
