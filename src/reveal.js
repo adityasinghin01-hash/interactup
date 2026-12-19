@@ -16,7 +16,7 @@ export function reveal(app) {
   };
   for (const h of $$('main h2, footer h2')) items.push({ el: h, kind: 'h', parts: split(h, 'rc', true) });
   for (const p of $$('main .hd p, footer #say label')) items.push({ el: p, kind: 'p', parts: split(p, 'rv', false) });
-  const CARDS = '.rooms button, .room li, .steps li, .faces .fc, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > *, .foot > p, .foot .tile, .tlab';
+  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > *, .foot > p, .foot .tile, .tlab';
   for (const el of $$(CARDS)) if (!el.closest('#top')) items.push({ el, kind: 'c', parts: [el] });
 
   const paint = (it, e) => {
