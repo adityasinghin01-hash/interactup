@@ -7,10 +7,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 // one cheap "noise" made of sines, written twice (GLSL and JS) so the dust leaves exactly where the body is eaten away
 const DN = `float dn(vec3 p){return .5+.17*sin(5.1*p.x+1.7+p.z*2.3)*cos(4.3*p.y-.6)+.15*sin(6.7*p.z+2.1*p.x+p.y)+.11*sin(9.3*p.y+3.1*p.z+.5)+.07*sin(13.7*p.x-7.9*p.y+4.);}`;
 const dn = (x, y, z) => .5 + .17 * Math.sin(5.1 * x + 1.7 + z * 2.3) * Math.cos(4.3 * y - .6) + .15 * Math.sin(6.7 * z + 2.1 * x + y) + .11 * Math.sin(9.3 * y + 3.1 * z + .5) + .07 * Math.sin(13.7 * x - 7.9 * y + 4);
-const WD = [.72, .58, .38], WL = Math.hypot(...WD); const sweep = (x, y, z, sd) => { const l = Math.hypot(x, y, z) || 1; return .58 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .27 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd) + .15 * Math.random(); };
+const WD = [.72, .58, .38], WL = Math.hypot(...WD); const sweep = (x, y, z, sd) => { const l = Math.hypot(x, y, z) || 1; return .5 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .2 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd) + .3 * Math.random(); };
 const CUT = d => d * 1.5 - .06; // how far the dust has eaten in: the body is gone at d≈.7, the last dust settles at d=1
 const VERT_IN = s => s.replace('#include <common>', '#include <common>\nattribute vec2 aDis; varying vec3 vLoc; varying vec2 vDis;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vDis = aDis;');
-const EAT = `float dz = 0.; if (vDis.x > .001) { vec3 wd = normalize(vec3(.72, .58, .38)); vec3 gc = floor(vLoc * 34. + vDis.y * 7.); float n = .58 * (1. - (dot(normalize(vLoc), wd) * .5 + .5)) + .27 * dn(vLoc * 2.6 + vDis.y) + .15 * fract(sin(dot(gc, vec3(12.9898, 78.233, 45.164))) * 43758.5453), c = ${'vDis.x * 1.5 - .06'}; if (n < c) discard; dz = 1. - smoothstep(0., .045, n - c); }`;
+const EAT = `float dz = 0.; if (vDis.x > .001) { vec3 wd = normalize(vec3(.72, .58, .38)); vec3 gc = floor(vLoc * 46. + vDis.y * 7.); float n = .5 * (1. - (dot(normalize(vLoc), wd) * .5 + .5)) + .2 * dn(vLoc * 2.6 + vDis.y) + .3 * fract(sin(dot(gc, vec3(12.9898, 78.233, 45.164))) * 43758.5453), c = ${'vDis.x * 1.5 - .06'}; if (n < c) discard; dz = 1. - smoothstep(0., .045, n - c); }`;
 function emojify(m, rim) {
   m.onBeforeCompile = s => {
     s.uniforms.uRim = rim; s.vertexShader = VERT_IN(s.vertexShader);
