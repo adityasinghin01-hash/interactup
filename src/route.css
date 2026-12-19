@@ -74,3 +74,8 @@
   .rmap *,.rmap *::before,.rmap *::after{animation:none!important;transition:none!important}
   .rmap-stop:hover{transform:none}
 }
+/* game layer: stars for stops you have seen, a progress bar, a badge */
+.rmap-badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:5px 12px 7px;border-radius:14px;background:#FFD02E;color:#101223;font-size:15px;letter-spacing:-.01em}
+.rmap-xp{width:min(320px,60vw);height:8px;border-radius:6px;background:rgb(16 18 35/.1);margin-top:10px;overflow:hidden}.rmap-xp i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#2A5CFF,#5f86ff);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.rmap-help{margin-top:8px;font-size:14.5px;color:rgb(16 18 35/.6)}@media (hover:none){.rmap-help{display:none}}
+.rmap-stop.is-seen .rmap-dot{background:none;box-shadow:none}.rmap-stop.is-seen .rmap-dot::after{inset:-3px;background:#FFD02E;clip-path:polygon(50% 0,61.8% 34.5%,98% 35.4%,69% 57.3%,79.4% 91.6%,50% 71%,20.6% 91.6%,31% 57.3%,2% 35.4%,38.2% 34.5%);transform:scale(1)}

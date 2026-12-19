@@ -29,7 +29,7 @@ function legs(p, closed) {
 }
 const curve = (p, closed) => `M${f(p[0][0])} ${f(p[0][1])}${legs(p, closed).join('')}${closed ? 'Z' : ''}`;
 
-export function tripMap(el, { stops, finale, onAdd }) {
+export function tripMap(el, { stops, finale, onAdd, onHit }) {
   const rm = matchMedia('(prefers-reduced-motion: reduce)'), ph = matchMedia('(max-width: 600px)'), id = 'tm' + ++uid;
   el.classList.add('tmap');
   el.innerHTML = '<div class="tm-card"><svg role="img"></svg></div><ol class="tm-plan"></ol>';
@@ -141,7 +141,7 @@ export function tripMap(el, { stops, finale, onAdd }) {
     const p = pins[i], li = lis[day];
     p.pi.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: .3 }, { transform: 'scale(1)' }], { duration: 440, easing: 'ease-out' });
     p.rp.animate([{ transform: 'scale(1)', opacity: .55 }, { transform: 'scale(2.1)', opacity: 0 }], { duration: 700, easing: CALM });
-    if (li) li.animate([{ transform: 'none' }, { transform: 'translateY(-5px)', offset: .3 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
+    if (li) { li.animate([{ transform: 'none' }, { transform: 'translateY(-5px)', offset: .3 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); if (!li.classList.contains('tm-st')) { li.classList.add('tm-st'); li.querySelector('.tm-stamp')?.animate([{ transform: 'scale(2.4) rotate(-30deg)', opacity: 0 }, { transform: 'scale(.92) rotate(-12deg)', opacity: 1, offset: .55 }, { transform: 'scale(1) rotate(-12deg)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' }); onHit?.(day); } }
   }
 
   // Build and start one plan from wherever the bus is now. Interrupts cleanly; never stacks.
@@ -228,7 +228,7 @@ export function tripMap(el, { stops, finale, onAdd }) {
     for (let i = 1; i <= d; i++) {
       let li = lis[i];
       if (!li) {
-        li = lis[i] = document.createElement('li'); li.append(document.createElement('b'), document.createElement('span'));
+        li = lis[i] = document.createElement('li'); li.append(document.createElement('b'), document.createElement('span')); li.insertAdjacentHTML('beforeend', '<i class="tm-stamp" aria-hidden="true">✓</i>');
         li.firstChild.textContent = 'Day ' + i;
         if (lis[i - 1]) lis[i - 1].after(li); else ol.prepend(li);
         if (anim) li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: CALM });

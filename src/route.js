@@ -8,13 +8,13 @@ const CALM = 'cubic-bezier(.2,.8,.2,1)', POP = 'cubic-bezier(.3,1.6,.5,1)';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => 1 - (1 - t) ** 4, sum = a => a.reduce((x, y) => x + y, 0);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-export function routeMap({ stops, onGo }) {
+export function routeMap({ stops, onGo, sfx = {} }) {
   const n = stops.length, root = document.documentElement, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div');
   el.className = 'rmap'; el.hidden = true;
   for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Map of this page'], ['data-lenis-prevent', '']]) el.setAttribute(k, v);
   el.innerHTML = `<div class="rmap-bg"></div><div class="rmap-card">
-<div class="rmap-hd"><div><h2 class="rmap-t">Map</h2><p class="rmap-p"></p></div><button class="rmap-x" type="button" aria-label="Close map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+<div class="rmap-hd"><div><h2 class="rmap-t">Map <span class="rmap-badge" hidden>Explorer</span></h2><p class="rmap-p"></p><div class="rmap-xp" aria-hidden="true"><i></i></div><p class="rmap-help">Drive with the arrow keys or tap a stop. Enter takes you there.</p></div><button class="rmap-x" type="button" aria-label="Close map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
 <div class="rmap-body"><div class="rmap-route">
 <svg class="rmap-svg" aria-hidden="true"><path class="rmap-sh"/><path class="rmap-road"/><path class="rmap-ahead"/><path class="rmap-peek"/><path class="rmap-done"/></svg>
 <span class="rmap-ring" aria-hidden="true"></span>
@@ -27,6 +27,7 @@ export function routeMap({ stops, onGo }) {
   const paths = [...svg.querySelectorAll('path')], peek = q('.rmap-peek'), done = q('.rmap-done'), prog = q('.rmap-p'), xBtn = q('.rmap-x');
   const links = [...el.querySelectorAll('.rmap-stop')], lbs = links.map(a => a.querySelector('.rmap-lb')), dots = links.map(a => a.querySelector('.rmap-dot'));
   const pin = q('.rmap-pin'), flip = pin.firstChild, bub = flip.firstChild, eyes = q('.rmap-eyes'), ring = q('.rmap-ring');
+  let sel = 0, badged = false; const xp = q('.rmap-xp i'), badge = q('.rmap-badge');
   let open = false, opener = null, cur = 0, seen = new Set(), pts = [], lens = [], L = 1, H = 0, s = 0, raf = 0, face = 1, vert = false, token = 0, outro = [];
 
   // ---------- lay the road: a three-row serpentine on desktop, a winding trail on phones ----------
@@ -80,7 +81,8 @@ export function routeMap({ stops, onGo }) {
   // ---------- state on screen ----------
   function paint() {
     const k = stops.filter(x => seen.has(x.id)).length;
-    prog.textContent = k >= n ? 'You’ve seen every stop.' : k ? `You’ve seen ${k} of ${n} stops.` : `${n} stops on this page.`;
+    prog.textContent = k >= n ? 'All 11 stops found. You know this place now.' : `★ ${k} of ${n} stops found`; xp.style.width = (k / n * 100).toFixed(1) + '%';
+    if (k >= n) { badge.hidden = false; if (!badged && open && !still()) { badged = true; badge.animate([{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'scale(1.25) rotate(6deg)', offset: .6 }, { transform: 'none' }], { duration: 700, easing: POP }); sfx.win?.(); } }
     links.forEach((a, i) => {
       a.classList.toggle('is-seen', seen.has(stops[i].id)); a.classList.toggle('is-cur', i === cur);
       if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
@@ -101,11 +103,11 @@ export function routeMap({ stops, onGo }) {
     if (bounce && !still()) bub.animate([{ transform: 'scale(1.18,.82)' }, { transform: 'none' }], { duration: 560, easing: POP });
   }
   // travel, never teleport: the pin rides the road and the blue line follows it
-  function ride(to, ms, wait = 0) {
+  function ride(to, ms, wait = 0, then) {
     cancelAnimationFrame(raf); el.classList.remove('is-here');
     const from = s, t0 = performance.now() + wait;
-    if (still() || !ms || Math.abs(to - from) < 1) { s = to; at(s); return land(false); }
-    const f = now => { const k = clamp((now - t0) / ms, 0, 1); s = from + (to - from) * ease(k); at(s, k > 0 && k < .92); if (k < 1) raf = requestAnimationFrame(f); else land(true); };
+    if (still() || !ms || Math.abs(to - from) < 1) { s = to; at(s); land(false); return then?.(); }
+    const f = now => { const k = clamp((now - t0) / ms, 0, 1); s = from + (to - from) * ease(k); at(s, k > 0 && k < .92); if (k < 1) raf = requestAnimationFrame(f); else { land(true); then?.(); } };
     raf = requestAnimationFrame(f);
   }
   // hovering a stop previews the way there, and the pin looks at it
@@ -124,7 +126,7 @@ export function routeMap({ stops, onGo }) {
     open = true; opener = btn || document.activeElement; const tk = ++token;
     outro.forEach(a => a.cancel()); outro = [];
     el.hidden = false; el.classList.remove('is-out', 'is-here'); root.classList.add('rmap-open');
-    paint(); layout(); peekTo();
+    sel = cur; paint(); layout(); peekTo();
     const calm = still();
     s = calm ? lens[cur] : 0; at(s);
     links[cur]?.focus({ preventScroll: true });
@@ -162,12 +164,13 @@ export function routeMap({ stops, onGo }) {
   links.forEach((a, i) => {
     a.addEventListener('pointerenter', () => peekTo(i)); a.addEventListener('pointerleave', () => peekTo());
     a.addEventListener('focus', () => peekTo(i)); a.addEventListener('blur', () => peekTo());
-    a.addEventListener('click', e => { e.preventDefault(); close(); onGo?.(stops[i].id); });
+    a.addEventListener('click', e => { e.preventDefault(); const go = () => { close(); onGo?.(stops[i].id); }; if (still() || i === sel && el.classList.contains('is-here')) return go(); sel = i; ride(lens[i], clamp(Math.abs(lens[i] - s) * .5, 320, 760), 0, () => setTimeout(go, 160)); sfx.step?.(); });
   });
   bg.addEventListener('click', close); xBtn.addEventListener('click', close);
   document.addEventListener('keydown', e => {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (/^Arrow/.test(e.key)) { e.preventDefault(); const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1, j = clamp(sel + d, 0, n - 1); if (j === sel) { bub.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${d * 6}px)` }, { transform: 'none' }], { duration: 220 }); return; } sel = j; links[j].focus({ preventScroll: true }); peekTo(j); ride(lens[j], 420); sfx.step?.(); }
     else if (e.key === 'Tab') {
       const f = [xBtn, ...links], i = f.indexOf(document.activeElement);
       e.preventDefault(); f[e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i + 1) % f.length].focus();

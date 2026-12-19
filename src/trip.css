@@ -68,3 +68,5 @@
 @media (prefers-reduced-motion:reduce){
   .tmap *{animation:none!important;transition:none!important}
 }
+/* the trip as a game: each day gets stamped when the bus gets there */
+.tm-plan li{position:relative}.tm-stamp{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#2A5CFF;box-shadow:inset 0 0 0 2.5px #2A5CFF;opacity:0;transform:rotate(-12deg)}.tm-plan li.tm-st .tm-stamp{opacity:1}.tm-plan li.tm-last .tm-stamp{color:#101223;box-shadow:inset 0 0 0 2.5px #101223}.tm-plan li{padding-right:42px}.tm-plan .tm-gh{padding-right:0}
