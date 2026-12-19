@@ -81,7 +81,7 @@ addEventListener('pointerdown', e => {
 });
 const park = { a: null, on: false, x: 0, y: 0 };
 function stepYou(dt, now) {
-  const a = app.active; let tx, ty, show = !!a && !a.load && !a.hide; const sc = app.scroll;
+  const a = app.active; let tx, ty, show = !!a && !a.load && !a.hide && !a.hideFn?.(); const sc = app.scroll;
   if (a) {
     const H = a.homeFn?.() || a.home || { x: a.R.cx, y: a.R.cy }; you.th = H.h || 0; tx = H.x; ty = H.y; you.ro = a.youR;
     if (park.a !== a.id) { park.a = a.id; park.on = false; }
@@ -138,7 +138,7 @@ const RV = reveal(app);
 // back again: the quickest way to what you came for
 if (back) {
   const STOPS0 = [['talks', 'Speakers'], ['minute', 'Practise'], ['find', 'Groups'], ['open', 'Compete'], ['how', 'How it goes'], ['people', 'People'], ['colleges', 'Colleges'], ['companies', 'Companies'], ['faq', 'Questions']], last = STOPS0.find(s => s[0] === ME.last), go = $('#mic'), two = $('#h2b');
-  go.outerHTML = `<a class="btn y" id="cont" href="#${last ? last[0] : 'find'}"><span class="tx">Continue</span></a>`; two.href = '#open'; two.querySelector('.tx').textContent = 'Compete';
+  go.outerHTML = `<a class="btn y" id="cont" href="#${last ? last[0] : 'find'}"><span class="tx">Continue</span></a>`; const alt = last && last[0] === 'open' ? ['minute', 'Practise'] : ['open', 'Compete']; two.href = '#' + alt[0]; two.querySelector('.tx').textContent = alt[1];
   $('#micnote').textContent = last ? `Last time you got as far as ${last[1]}.` : 'Most people start with the groups.';
 }
 
