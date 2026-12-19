@@ -139,7 +139,8 @@ export function parts(app) {
     if (run && amp > .05) { const k = (now / 520) % 1; for (let j = 0; j < 3; j++) { const q = (k + j / 3) % 1, rad = mh.rr * (.42 + q * .5); g.globalAlpha = (1 - q) * Math.min(1, amp * 2.2) * .7; g.strokeStyle = '#FFD02E'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, rad, -Math.PI * .85, -Math.PI * .15); g.stroke(); } g.globalAlpha = 1; }
     return true;
   });
-  const start = () => { run = { t: 0, q: 0, on: 0, n: 0 }; sec = []; lv = 0; ln = 0; quiet = 0; sv.hidden = true; label(go, 'Stop'); go.classList.add('live'); res.textContent = 'Go! Don’t stop talking.'; app.arenas.min.pin = true; tp.disabled = true; };
+  // starting brings you, the ring and the clock into view together
+  const start = () => { app.lenis?.scrollTo('#a-min', { offset: -S(104, 96), duration: .9 }); run = { t: 0, q: 0, on: 0, n: 0 }; sec = []; lv = 0; ln = 0; quiet = 0; sv.hidden = true; label(go, 'Stop'); go.classList.add('live'); res.textContent = 'Go! Don’t stop talking.'; app.arenas.min.pin = true; tp.disabled = true; };
   const finish = () => { if (!run) return; const t = Math.min(60, run.t); run = null; me?.stop(); me = null; go.classList.remove('live'); label(go, 'Go again'); tp.disabled = false; app.arenas.min.pin = false; clock.textContent = 60; let p = 0, b = 0, c = 0; sec.forEach((s, i) => { if (s.on) { c++; b = Math.max(b, c); } else { if (c && sec.slice(i).some(x => x.on)) p++; c = 0; } }); if (!b) { res.textContent = 'We couldn’t hear you. Move closer to the mic and try again.'; return; } res.textContent = `${t > 59 ? 'A full minute! ' : sec.length + ' seconds. '}${p ? `You paused ${p === 1 ? 'once' : p + ' times'}. ` : 'No pauses at all. '}Longest run: ${b} second${b > 1 ? 's' : ''}.`; sv.hidden = false; crowd.cheer(you.x, you.y, 1.4); for (let i = 0; i < 5; i++) setTimeout(() => sound.talk(.7 + Math.random()), i * 90); sound.pluck(0, .9); setTimeout(() => sound.pluck(3, .7), 140); };
   go.onclick = async () => { if (run) return finish(); if (hold2) return; au.pause(); stop(); try { me = await app.listen(); } catch { hold2 = true; label(go, 'Hold it'); res.textContent = 'No mic here, so hold the button while you speak. Let go to pause.'; return; } start(); };
   go.addEventListener('pointerdown', () => { if (!hold2) return; down2 = true; if (!run) { start(); label(go, 'Keep holding'); } }); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { down2 = false; });
@@ -183,7 +184,7 @@ export function parts(app) {
       if (RG.k === 0 || RG.k === 3) return { ...RG.you, force: true };
       if (RG.k === 1) { const i = Math.min(RG.n - 1, Math.floor(Math.max(0, now - RG.t0 - 500) / 950)); return { x: RG.x0 + i * RG.sw + RG.sw * .72, y: RG.fy - RG.D * .5, h: (i + 1) * RG.sh / CE, force: true }; }
       const up = now - RG.t0 > 2300; return up ? { x: RG.cx, y: RG.gy + 2.5, h: RG.top, force: true } : { x: RG.cx + S(200, 110), y: RG.gy, force: true }; } });
-  // the floor of each room: the stairs, the stage riser, the circle's rug; and you, talking
+  // the floor of each room: the stairs, the stage riser, the circle's rug; and you, talking (no shadows on the stairs: they would land on the step faces as grey blobs)
   app.floor.push((g, s, now) => {
     if (!RG || app.active?.id !== 'find') return false; g.save();
     if (RG.k === 1) { const { x0, sw, sh, n, fy, D } = RG; for (let i = 0; i < n; i++) { const x = x0 + i * sw, U = (i + 1) * sh, y = fy - s; g.fillStyle = '#dfe4f7'; g.beginPath(); g.moveTo(x, y - U); g.lineTo(x + sw, y - U); g.lineTo(x + sw, y - U - D); g.lineTo(x, y - U - D); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(x, y - U, sw, U); g.fillStyle = 'rgb(16 18 35/.06)'; g.fillRect(x + sw - 3, y - U, 3, U); } }
@@ -191,7 +192,7 @@ export function parts(app) {
     if (RG.k === 3) { g.fillStyle = 'rgb(42 92 255/.08)'; g.beginPath(); g.ellipse(RG.cx, RG.cy - s, S(Math.min(170, app.w * .2), 96) * 1.25, S(Math.min(170, app.w * .2), 96) * 1.25 * .766, 0, 0, 7); g.fill(); }
     g.restore(); return true;
   });
-  T.push((dt, t) => { const on = app.active?.id === 'find'; app.noShadow = on && RG?.k === 1; // shadows would land on the stair faces as grey blobs app.mouth = on && RG?.k === 0 ? .2 + .55 * Math.abs(Math.sin(t / 130) * Math.sin(t / 310)) : 0;
+  T.push((dt, t) => { const on = app.active?.id === 'find'; app.noShadow = on && RG?.k === 1; app.mouth = on && RG?.k === 0 ? .2 + .55 * Math.abs(Math.sin(t / 130) * Math.sin(t / 310)) : 0;
     if (on && RG?.k === 2 && !RG.cheer && performance.now() - RG.t0 > 2900) { RG.cheer = 1; crowd.cheer(RG.cx, RG.gy, .7); sound.ready && sound.pluck(3, .5); }
     if (on && RG?.k === 1 && !RG.cheer && performance.now() - RG.t0 > 500 + 950 * RG.n) { RG.cheer = 1; crowd.cheer(you.x, you.y, .6); sound.ready && sound.pluck(2, .5); } });
 

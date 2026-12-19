@@ -27,7 +27,7 @@ export function reveal(app) {
       else { const t = c01(e * 1.3 - (it.lag || 0)), k = out3(t); q.style.opacity = t >= 1 ? '' : t.toFixed(3); q.style.translate = t >= 1 ? '' : `0 ${((1 - k) * 46).toFixed(1)}px`; q.style.scale = t >= 1 ? '' : (.94 + .06 * k).toFixed(4); }
     });
   };
-  const measure = () => { const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = -1; } };
-  const step = scroll => { const vh = app.vh || innerHeight; for (const it of items) { if (it.y == null || it.el.offsetParent === null) continue; const e = c01((scroll + vh * 1.0 - it.y) / (vh * .4)); if (e === it.e) continue; if ((e === 0 || e === 1) && it.e === e) continue; paint(it, e); } };
+  const measure = () => { const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.h = Math.min(it.el.offsetHeight, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = -1; } };
+  const step = scroll => { const vh = app.vh || innerHeight; for (const it of items) { if (it.y == null || it.el.offsetParent === null) continue; const e = c01((scroll + vh - it.y) / (it.h + vh * .1)); // done as soon as the whole thing is on screen if (e === it.e) continue; if ((e === 0 || e === 1) && it.e === e) continue; paint(it, e); } };
   return { measure, step };
 }

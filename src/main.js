@@ -82,7 +82,7 @@ function stepYou(dt, now) {
   if (a) {
     const H = a.homeFn?.() || a.home || { x: a.R.cx, y: a.R.cy }; you.th = H.h || 0; tx = H.x; ty = H.y; you.ro = a.youR;
     if (park.a !== a.id) { park.a = a.id; park.on = false; }
-    if (P.seen && !a.pin && !H.force && !(P.touch && now - P.t > 2600)) { const X = P.x, Y = P.y + sc + you.ro * .9; if (!P.over && !crowd.blocked(X, Y, you.ro) && Y > a.R.y - 60 && Y < a.R.y + a.R.h + 60) { park.x = X; park.y = Y; park.on = true; } }
+    if (P.seen && !a.pin && !H.force && !(P.touch && now - P.t > 2600)) { const X = P.x, Y = P.y + sc + you.ro * .9; const Kz = a.keepFn?.(); if (!P.over && !crowd.blocked(X, Y, you.ro) && !(Kz && X < Kz.x && Y < Kz.y) && Y > a.R.y - 60 && Y < a.R.y + a.R.h + 60) { park.x = X; park.y = Y; park.on = true; } } // pointing at the words does not call it over
     if (park.on && !a.pin && !H.force) { tx = park.x; ty = park.y; }
     tx = clamp(tx, you.ro * 1.8, W - you.ro * 1.8);
     const K = a.keepFn?.(); if (K && tx < K.x && ty < K.y) { if (K.x - tx < (K.y - ty) * 1.4) tx = K.x; else ty = K.y; } // the headline is yours to read: it never stands above it or to its left
