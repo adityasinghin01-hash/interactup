@@ -18,7 +18,7 @@ export const groupOf = i => BY_ID[i.id] || (/debate|speak|jam|press|meme|turncoa
 export const SHORT = { 1839496: 'Valuation Vanguard', 1825465: 'Be a co-founder: social experiences', 1825463: 'International Youth Summit', 1818674: 'National Core Committee', 1773293: 'Your idea. Our capital.', 1828645: 'Nexus Hackathon', 1835274: 'MBA Meme War', 1839490: 'The Great Debate: delimitation' };
 
 export const FAQ = [
-  ['Does it cost anything?', 'Most of it is free: practice, circles and the community. LinkedIn Branding is ₹2,500, and college trips to Delhi start at ₹3,000 per student per day.'],
+  ['Does it cost anything?', 'Practice and the circles cost nothing. LinkedIn Branding is ₹2,500, and college trips to Delhi start at ₹3,000 per student per day.'],
   ['What if I’ve never been on a stage?', 'Then it’s for you. Fluency Sessions take four people at a time, and the theatre group welcomes complete beginners.'],
   ['Do I have to be in Delhi?', 'No. Most of it happens online, and there have been meetups in Bangalore too.'],
   ['Can I join after college?', 'Yes. InteractUp Professionals has city meetups and a referral group for people who already work.'],

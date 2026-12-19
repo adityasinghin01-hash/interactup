@@ -1,0 +1,70 @@
+/* Colleges trip map: drawn Delhi, route, bus, itinerary. Everything is scoped under .tmap. */
+.tmap{font-family:FG,system-ui,sans-serif;color:#101223}
+.tm-card{background:#fff;border-radius:26px;box-shadow:0 14px 26px -14px rgb(16 18 35/.42);overflow:hidden}
+.tm-card svg{display:block;width:100%;height:auto;aspect-ratio:4/3;overflow:hidden}
+.tmap text{font-family:FG,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em}
+
+.tm-land{fill:#E4E8F7}
+.tm-riv{fill:none;stroke:rgb(42 92 255/.18);stroke-linecap:round}
+.tm-flow{fill:none;stroke:rgb(42 92 255/.45);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 9;animation:tm-flow 36s steps(360) infinite;animation-play-state:paused}
+.tm-idle .tm-flow{animation-play-state:running}
+@keyframes tm-flow{to{stroke-dashoffset:-120}}
+.tm-road{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.tm-ring{stroke-width:9}
+.tm-minor{stroke-width:3.5;opacity:.85}
+.tm-meas path{fill:none;stroke:none}
+.tm-lab{font-size:12.5px;fill:rgb(16 18 35/.6)}
+.tm-yam{fill:rgb(42 92 255/.8);font-size:12px}
+.tm-city{font-size:13px}
+.tm-you{fill:#101223}
+.tm-north circle{fill:#fff;stroke:rgb(16 18 35/.14);stroke-width:1.5}
+.tm-north path{fill:#101223}
+.tm-north text{font-size:9px;text-anchor:middle;fill:#101223;letter-spacing:0}
+.tm-dot{fill:#fff;stroke:rgb(16 18 35/.25);stroke-width:2}
+
+.tm-cas,.tm-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tm-cas{stroke:#fff;stroke-width:10}
+.tm-line,.tm-ghost{stroke:#2A5CFF;stroke-width:6}
+.tm-ghost{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+
+.tm-in,.tm-rip,.tm-cq,.tm-bob{transform-box:view-box;transform-origin:0 0}
+.tm-in{transform:scale(0);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .18s}
+.tm-pin.is-on .tm-in{transform:none;opacity:1}
+.tm-pin:not(.is-on) .tm-in{transition-duration:.26s,.2s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+.tm-bg{fill:#101223;stroke:#fff;stroke-width:2.5}
+.tm-fin .tm-bg{fill:#FFD02E;stroke:#101223;stroke-width:2}
+.tm-num{fill:#fff;text-anchor:middle;font-variant-numeric:tabular-nums;letter-spacing:0}
+.tm-fin .tm-num{fill:#101223}
+.tm-rip{fill:none;stroke:#2A5CFF;stroke-width:2;opacity:0}
+
+.tm-home path{fill:#2A5CFF;stroke:#fff;stroke-width:2}
+.tm-home circle{fill:#fff}
+.tm-bob{fill:#101223}
+.tm-idle .tm-bob{animation:tm-bob 2.6s steps(10,jump-none) infinite alternate}
+@keyframes tm-bob{to{transform:translateY(-1px)}}
+.tm-pill{fill:#fff;stroke:rgb(16 18 35/.14);stroke-width:1}
+.tm-glyph{fill:#2A5CFF}
+.tm-glyph circle+circle{stroke:#fff;stroke-width:1.4}
+.tm-n{font-size:14px;fill:#101223;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tm-snap *{transition:none!important}
+
+.tm-plan{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.tm-plan li{background:#fff;border-radius:18px;padding:10px 16px 12px;font-size:16.5px;line-height:1.25;letter-spacing:-.01em;min-height:44px}
+.tm-plan b{display:block;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.tm-plan li.tm-last{background:#FFD02E}
+.tm-plan .tm-gh{background:none;padding:0}
+.tm-plan [hidden]{display:none}
+.tm-gh button{display:block;width:100%;height:100%;min-height:56px;font:inherit;color:inherit;text-align:left;background:none;border:2px dashed rgb(16 18 35/.3);border-radius:18px;padding:8px 14px 10px;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-color .15s}
+.tm-gh button span{display:block;font-size:15px;color:rgb(16 18 35/.62)}
+.tm-gh button:hover{transform:translateY(-3px);border-color:#2A5CFF}
+.tm-gh button:active{transform:scale(.97)}
+
+@media (max-width:600px){
+  .tm-card{border-radius:22px}
+  .tm-card svg{aspect-ratio:1}
+  .tm-plan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tm-plan li{padding:9px 12px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tmap *{animation:none!important;transition:none!important}
+}
