@@ -28,7 +28,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
   <nav aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#minute">Practise</a><a href="#find">Groups</a><a href="#open">Compete</a><a href="#people">People</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></nav>
   <div class="nr"><button id="snd" class="ic" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="btn y sm" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener">Join free</a><button id="mapb" class="ic" aria-label="Map of this page" aria-haspopup="dialog"><svg class="pr" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></div>
 </header>
-<div id="page"><div id="sky" aria-hidden="true"></div><canvas id="crowd" aria-hidden="true"></canvas>
+<div id="page"><div id="sky" aria-hidden="true"><i class="pool"></i><i class="vig"></i><i class="dots"></i><i class="grain"></i></div><canvas id="crowd" aria-hidden="true"></canvas>
 <main id="main">
 <section id="top"><div class="pin">
   <div class="in"><div class="ht" data-ob><h1><span class="a">Everyone’s looking at you.</span><span class="b" aria-hidden="true">See? They’re listening.</span></h1><p class="lead">That’s the scary part. At InteractUp, students across India practise in front of each other until it stops being scary. Free to join.</p></div>
@@ -38,7 +38,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 </div></section>
 
 <section id="talks">
-  <div class="in"><div class="hd" data-ob><h2>They came to talk.</h2><p>Leaders from Bain, Paytm and Volvo India have spoken here. Now it’s your turn.</p></div></div>
+  <div class="in"><div class="hd" data-ob><h2>They came to <em class="mk">talk</em>.</h2><p>Leaders from Bain, Paytm and Volvo India have spoken here. Now it’s your turn.</p></div></div>
   <div class="posters" id="posters" data-ob data-crop tabindex="0" role="group" aria-label="Event posters. Use the arrow keys to move."><div class="track"></div></div>
   <div class="arena" id="a-talks"></div>
 </section>
@@ -47,7 +47,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 
 <section id="minute" class="dark">
   <div class="spot"></div>
-  <div class="in"><div class="hd" data-ob><h2>Say anything for a minute.</h2><p>InteractUp calls it JAM, short for Just A Minute. You get a surprise topic and 60 seconds, and you don’t stop talking. This crowd is kind, so try it here first.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Say anything for a <em class="mk">minute</em>.</h2><p>InteractUp calls it JAM, short for Just A Minute. You get a surprise topic and 60 seconds, and you don’t stop talking. This crowd is kind, so try it here first.</p></div>
     <div class="arena" id="a-min"></div>
     <div class="mt"><p class="tlab">Your topic<button class="roll" id="roll" aria-label="Roll a new topic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg></button></p><button class="topic" id="topic" data-ob aria-label="Roll a new topic"><span></span></button>
       <div class="cta go" data-ob><output id="clock" aria-label="Seconds left">60</output><button class="btn y" id="go"><span class="tx">Start now</span></button><button class="btn o" id="save" hidden><span class="tx">Save picture</span></button></div><p class="tiny" id="res" data-ob>Roll the dice for another topic, then talk for 60 seconds. You’re the yellow one. Your voice never leaves this device.</p></div>
@@ -55,7 +55,7 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 </section>
 
 <section id="find" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Find your people.</h2><p>Four rooms, 13 groups. Walk into the one that sounds like you.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Find your <em class="mk">people</em>.</h2><p>Four rooms, 13 groups. Walk into the one that sounds like you.</p></div>
     <div class="rooms" role="tablist" aria-label="Rooms" data-ob><button role="tab" id="t-stage" aria-controls="r-stage" aria-selected="true" tabindex="0"><b>Stage</b><i>One talks, the rest listen. Then you swap.</i></button><button role="tab" id="t-careers" aria-controls="r-careers" aria-selected="false" tabindex="-1"><b>Careers</b><i>Everyone in this line got one step further.</i></button><button role="tab" id="t-startups" aria-controls="r-startups" aria-selected="false" tabindex="-1"><b>Startups</b><i>Nobody gets to the top alone.</i></button><button role="tab" id="t-wellbeing" aria-controls="r-wellbeing" aria-selected="false" tabindex="-1"><b>Wellbeing</b><i>Ten to twelve people. No judging.</i></button></div>
     <div class="arena" id="a-find"><svg class="lectern" viewBox="0 0 100 112" aria-hidden="true"><ellipse cx="24" cy="107" rx="20" ry="4.5"/><rect x="21.5" y="46" width="5" height="61" rx="2.5"/><path d="M24 49 L78 33" stroke-width="5" stroke-linecap="round"/><rect x="76" y="14" width="17" height="30" rx="8.5" transform="rotate(-28 84.5 29)"/><rect x="78" y="17" width="13" height="10" rx="5" transform="rotate(-28 84.5 29)" fill="#5a5f7a"/></svg></div>
     <div class="rset" data-ob><div class="room" id="r-stage" role="tabpanel" aria-labelledby="t-stage" tabindex="0"><h3 class="sr">Stage</h3><ul><li><b>Core Student Community</b><i>Free · every weekend</i><p>You’ll do speaking contests and mock interviews with students from every stream.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join on WhatsApp</a></span></li>
@@ -71,25 +71,25 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 </section>
 
 <section id="open" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Grab a sign.</h2><p>Open today. Pick one, and the yellow one will join the crowd that’s holding it up.</p></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Grab a <em class="mk">sign</em>.</h2><p>Open today. Pick one, and the yellow one will join the crowd that’s holding it up.</p></div></div>
   <div class="field" id="field"></div>
   <p class="asof tiny" id="asof" data-ob></p>
   <div class="in"><p class="calnote tiny" data-ob>Tap <span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 12.6v4.2M9.9 14.7h4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span> on a sign to get a Google Calendar reminder before its last day.</p><div class="cta" data-ob><a class="btn o" href="https://unstop.com/c/interactup-1788161"><span class="tx">See all</span></a><button class="btn o" id="ics" title="One calendar file with every last day, for Apple or Outlook Calendar"><span class="tx">All dates</span></button></div></div>
 </section>
 
 <section id="how" class="light">
-  <div class="in"><div class="hd" data-ob><h2>How it goes.</h2><p>Follow the yellow one.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>How it <em class="mk">goes</em>.</h2><p>Follow the yellow one.</p></div>
     <div class="arena" id="a-how"></div>
     <ol class="steps"><li><h3 data-ob>Say hi</h3><p data-ob>Join the WhatsApp group. It’s free.</p></li><li><h3 data-ob>Pick a circle</h3><p data-ob>Four to twelve people who want the same thing.</p></li><li><h3 data-ob>Take a turn</h3><p data-ob>There are debates and JAM rounds every weekend, plus open rounds.</p></li><li><h3 data-ob>Move up</h3><p data-ob>Win and your level rises. Lose and it stays.</p></li></ol>
     <div class="cta" data-ob><a class="btn k" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0"><span class="tx">Join free</span></a></div></div>
 </section>
 
 <section id="people" class="light">
-  <div class="in"><div class="hd" data-ob><h2>The people running it.</h2><p>National Core Committee, 2026 to 2027. Tap a face to meet them.</p></div><div class="faces" id="faces" data-ob></div><div class="cta" data-ob><a class="btn k" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674"><span class="tx">Join them</span></a></div></div>
+  <div class="in"><div class="hd" data-ob><h2>The people <em class="mk">running</em> it.</h2><p>National Core Committee, 2026 to 2027. Tap a face to meet them.</p></div><div class="faces" id="faces" data-ob></div><div class="cta" data-ob><a class="btn k" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674"><span class="tx">Join them</span></a></div></div>
 </section>
 
 <section id="colleges" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Bring your campus to Delhi.</h2><p>Set your batch and your days, and watch the route across Delhi and the price change as you go.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Bring your campus to <em class="mk">Delhi</em>.</h2><p>Set your batch and your days, and watch the route across Delhi and the price change as you go.</p></div>
     <div class="trip">
       <div class="batch"><div class="arena" id="a-col"></div><label class="rng" data-ob><span><b id="nst">40</b> students</span><input type="range" id="st" min="20" max="200" step="5" value="40"></label></div>
       <div class="way" data-ob><fieldset class="days"><legend><b id="nd">3</b> days</legend><div id="days"></div></fieldset><div id="tripmap"></div></div>
@@ -99,19 +99,19 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 </section>
 
 <section id="companies" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Need students on the ground?</h2><p>For companies. InteractUp sends trained student teams to do field work in cities across India. Pick the job and the cities.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Need students on the <em class="mk">ground</em>?</h2><p>For companies. InteractUp sends trained student teams to do field work in cities across India. Pick the job and the cities.</p></div>
     <div class="chips" id="needs" data-ob></div><div class="arena" id="a-com"></div><div class="chips c" id="cities" data-ob></div>
     <p id="brief" data-ob></p><div class="cta" data-ob><a class="btn k" id="bsend" href="https://wa.me/918383848516"><span class="tx">Send brief</span></a></div><p class="tiny who" data-ob>Your brief goes straight to the InteractUp team on WhatsApp, at +91 83838 48516.<br>Student? These projects go to InteractUp members. <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join free</a> to get picked.</p></div>
 </section>
 
 <section id="faq" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Hands up.</h2><p>Five people have a question. Tap one.</p></div><div class="asks" id="asks" data-ob></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Hands <em class="mk">up</em>.</h2><p>Five people have a question. Tap one.</p></div><div class="asks" id="asks" data-ob></div></div>
   <div class="arena" id="a-faq"></div>
 </section>
 </main>
 
 <footer id="end">
-  <div class="in"><div class="hd" data-ob><h2>Now they’re here for you.</h2><form id="say" autocomplete="off"><label for="word">Type your name. They’ll spell it.</label><div><input id="word" type="text" maxlength="10" placeholder="Your name"><button class="btn y"><span class="tx">Spell it</span></button></div></form></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Now they’re here for <em class="mk">you</em>.</h2><form id="say" autocomplete="off"><label for="word">Type your name. They’ll spell it.</label><div><input id="word" type="text" maxlength="10" placeholder="Your name"><button class="btn y"><span class="tx">Spell it</span></button></div></form></div></div>
   <div class="arena" id="a-end"></div>
   <div class="foot" data-ob><span class="tile"><!--LOGO:fl--></span>
     <p><b>Join</b><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp community</a><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Fluency Sessions</a><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Connect Circle</a><a href="https://forms.gle/PW6s6u4vn4RMKpxs8">Theatre Group</a><a href="https://forms.gle/HPDf9FKAobU9k91t7">Mind Nutrients</a></span></p>

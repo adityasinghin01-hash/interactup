@@ -24,7 +24,7 @@ function measure() {
   app.pinLen = Math.max(0, $('#top').offsetHeight - $('#top .pin').offsetHeight); crowd.pinA0 = clamp(app.scroll, 0, app.pinLen);
   crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, pin: !!e.closest('.pin') }; }).filter(b => b.x1 > b.x0);
   fitBack();
-  const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); placeLetters(); pillTo(); RV.measure();
+  const d = box($('#minute')); DK.y0 = d.y; DK.y1 = d.y + d.h; for (const a of Object.values(app.arenas)) { a.R = box(a.el); } paintSky(); measureHero(); placeLetters(); pillTo(); RV.measure();
   if (app.active) app.refresh();
 }
 app.relayout = () => { dirty = 2; };
@@ -49,6 +49,25 @@ function themeAt(s) {
 }
 app.skyAt = () => TH.c; app.theme = TH;
 const sky = $('#sky'); let skyK = '', fgK = '';
+/* the stage lights: a pool of light that follows you, darker edges, a floor of seat dots, paper grain. Colours blend with the sky. */
+const STL = { [BLUE]: [[150, 185, 255, .5], [6, 16, 96, .32], [255, 255, 255, .16]], [LIGHT]: [[255, 255, 255, .95], [38, 56, 150, .2], [42, 60, 150, .2]], [INK]: [[42, 92, 255, .3], [0, 0, 0, .42], [255, 255, 255, .1]] };
+const pool = sky.querySelector('.pool'), dots = sky.querySelector('.dots'); let ltK = '', px = 0, py = 0, pk = '', dk2 = '';
+const mixL = (A, B, f, j) => { const a = STL[A][j], b = STL[B][j]; return `rgb(${[0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * f)).join(' ')}/${(a[3] + (b[3] - a[3]) * f).toFixed(3)})`; };
+function stepStage(y, dt) {
+  const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--pool', mixL(TH.A, TH.B, TH.f, 0)); sky.style.setProperty('--vig', mixL(TH.A, TH.B, TH.f, 1)); sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2)); }
+  const on = you.y > y - 80 && you.y < y + VH + 80 && !app.active?.hide, a = app.active?.R;
+  const tx = on ? you.x : a ? a.x + a.w / 2 : W / 2, ty = clamp(on ? you.y - y : a ? a.y + a.h * .5 - y : VH * .5, VH * .22, VH * .78);
+  if (!px) { px = tx; py = ty; } const e = Math.min(1, dt * 2.2); px += (tx - px) * e; py += (ty - py) * e;
+  const t = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`; if (t !== pk) { pk = t; pool.style.transform = t; }
+  const d = `translate3d(0,${(-(y * .3) % 28).toFixed(1)}px,0)`; if (d !== dk2) { dk2 = d; dots.style.transform = d; }
+}
+/* the hero words leave before the next heading arrives, at any screen height */
+const HC = { el: $('#top .in'), b: 0, ty: 0, o: -1 };
+function measureHero() { HC.b = HC.el.offsetTop + HC.el.offsetHeight; HC.ty = box($('#talks h2')).y; }
+function stepHero(y) {
+  const cb = HC.b - Math.max(0, y - (app.pinLen || 0)), tt = HC.ty - y;
+  const o = Math.round(Math.min(clamp((tt - cb - 140) / 200, 0, 1), clamp((tt - VH * .72) / (VH * .22), 0, 1)) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.transform = o < 1 ? `translateY(${((1 - o) * -28).toFixed(1)}px)` : ''; HC.el.style.visibility = o < .02 ? 'hidden' : ''; }
+}
 function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.style.background = skyK; root.style.setProperty('--sk', skyK); } const fg = TH.dark ? '#fff' : INK; if (fg !== fgK) { fgK = fg; root.style.setProperty('--fg', fg); root.classList.toggle('onlight', !TH.dark); } }
 
 // ---------- the floor: the dotted trail you leave, and anything drawn on the ground ----------
@@ -60,12 +79,16 @@ function stepFloor(now) {
   fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); const sc = app.scroll;
   while (trail.length && now - trail[0].t > 1000) trail.shift();
   for (const p of trail) { const y = p.y - sc; if (y < -10 || y > VH + 10) continue; const a = 1 - (now - p.t) / 1000; fg.globalAlpha = a * a * .75; fg.fillStyle = TH.dark ? '#ffffff' : BLUE; fg.beginPath(); fg.arc(p.x, y, 4, 0, 7); fg.fill(); fdrew = true; }
-  fg.globalAlpha = 1; for (const f of app.floor) if (f(fg, sc, now)) fdrew = true;
+  fg.globalAlpha = 1; if (drawGround(fg, sc)) fdrew = true; for (const f of app.floor) if (f(fg, sc, now)) fdrew = true;
 }
 
 // ---------- arenas: where the crowd goes next ----------
+/* a lit floor under the crowd of each scene, so it stands somewhere instead of floating on the page */
+const NOGROUND = ['load', 'hero', 'dusk', 'talks', 'min', 'find'];
+function ground(a, f) { const P = (f.pts || []).filter(p => !p.fix || a.id !== 'hero'); if (NOGROUND.includes(a.id) || a.pin || P.length < 4) return null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); } const r = f.r || 20; return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + r * .6, rx: (x1 - x0) / 2 + r * 3.2, ry: Math.max(r * 2.4, (y1 - y0) / 2 + r * 2.2) }; }
+function drawGround(g, sc) { const d = app.active?.gd; if (!d) return false; const y = d.cy - sc; if (y + d.ry < 0 || y - d.ry > VH) return false; g.save(); g.translate(d.cx, y); g.scale(1, d.ry / d.rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, d.rx); if (TH.dark && TH.c === INK) { gr.addColorStop(0, 'rgb(42 92 255/.2)'); gr.addColorStop(1, 'rgb(42 92 255/0)'); } else if (TH.dark) { gr.addColorStop(0, 'rgb(255 255 255/.14)'); gr.addColorStop(1, 'rgb(255 255 255/0)'); } else { gr.addColorStop(0, 'rgb(255 255 255/.75)'); gr.addColorStop(.55, 'rgb(220 228 255/.55)'); gr.addColorStop(1, 'rgb(42 92 255/0)'); } g.fillStyle = gr; g.beginPath(); g.arc(0, 0, d.rx, 0, 7); g.fill(); g.restore(); return true; }
 app.arena = (id, el, o) => { app.arenas[id] = { id, el, n: 0, ...o }; };
-app.refresh = (id = app.active?.id) => { const a = app.arenas[id]; if (!a || a !== app.active) return; const f = a.make(a.R); crowd.form(f.pts, { r: f.r, look: f.look, stagger: a.seen ? .25 : (a.stagger ?? .6), reach: a.reach || 420 }); a.seen = true; a.home = f.home; a.youR = f.youR || f.r * 1.35; };
+app.refresh = (id = app.active?.id) => { const a = app.arenas[id]; if (!a || a !== app.active) return; const f = a.make(a.R); crowd.form(f.pts, { r: f.r, look: f.look, stagger: a.seen ? .25 : (a.stagger ?? .6), reach: a.reach || 420 }); a.seen = true; a.gd = ground(a, f); a.home = f.home; a.youR = f.youR || f.r * 1.35; };
 function pick() {
   let b = null, q = .22; for (const a of Object.values(app.arenas)) { const R = a.R; if (!R || a.load) continue; const v = Math.min(R.y + R.h, app.scroll + VH) - Math.max(R.y, app.scroll), k = v / Math.min(R.h, VH) + (a === app.active ? .12 : 0) + (v > VH * .3 ? a.bias || 0 : 0); if (k > q) { q = k; b = a; } }
   if (b === app.active) return; app.active = b; if (b) app.refresh(); else crowd.form([]);
@@ -174,7 +197,7 @@ crowd.disFn = o => {
 crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); RV.step(y);
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y, dt); stepHero(y); RV.step(y);
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);

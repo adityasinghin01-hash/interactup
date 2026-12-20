@@ -20,7 +20,7 @@ export function reveal(app) {
   for (const el of $$(CARDS)) if (!el.closest('#top')) items.push({ el, kind: 'c', parts: [el] });
 
   const paint = (it, e) => {
-    if (Math.abs(e - (it.e ?? -1)) < .002) return; it.e = e; const n = it.parts.length;
+    if (Math.abs(e - (it.e ?? -1)) < .002) return; it.e = e; const n = it.parts.length; if (it.kind === 'h') it.el.classList.toggle('done', e >= .999);
     it.parts.forEach((q, i) => {
       if (it.kind === 'h') { const t = c01(e * 1.7 - i / n * .7), k = out3(t); q.style.opacity = t >= 1 ? '' : Math.min(1, t * 1.8).toFixed(3); q.style.translate = t >= 1 ? '' : `0 ${((1 - k) * .62).toFixed(3)}em`; q.style.scale = t >= 1 ? '' : `1 ${(1 + (1 - k) * 1.1).toFixed(3)}`; }
       else if (it.kind === 'p') { const t = c01(e * 1.6 - i / n * .6); q.style.opacity = t >= 1 ? '' : (.1 + .9 * t).toFixed(3); q.style.filter = t >= 1 || t <= 0 ? (t <= 0 ? 'blur(5px)' : '') : `blur(${((1 - t) * 5).toFixed(2)}px)`; }
