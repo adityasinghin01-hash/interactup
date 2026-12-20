@@ -277,6 +277,7 @@ export function parts(app) {
   // the floor of how it goes: a rug for the circle, a riser for your turn, a winners' podium for moving up
   app.floor.push((g, s) => {
     if (app.active?.id !== 'how') return false; const R = app.arenas.how?.R; if (!R) return false; const { r, Y, cx } = spots(R); let yy = Y[1] - s; g.save();
+    if (!small()) for (let i = 0; i < cx.length; i++) { const fy = Y[i] - s - r * .4, rx = r * 5.4, gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgb(255 255 255/.85)'); gr.addColorStop(.55, 'rgb(214 223 255/.55)'); gr.addColorStop(1, 'rgb(42 92 255/0)'); g.save(); g.translate(cx[i], fy); g.scale(rx, rx * .3); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } /* each step stands on its own lit floor, like the other scenes */
     g.fillStyle = 'rgb(42 92 255/.09)'; g.beginPath(); g.ellipse(cx[1], yy - r * 1.6, r * 4.3, r * 4.3 * .766, 0, 0, 7); g.fill();
     const block = (x, w, U, D) => { const L = x - w / 2, fr = g.createLinearGradient(0, yy - U + D / 2, 0, yy + D / 2); fr.addColorStop(0, '#d3daf6'); fr.addColorStop(1, '#bcc6ee'); g.fillStyle = fr; g.beginPath(); g.roundRect(L, yy - U + D / 2 - 4, w, U + 4, [0, 0, 8, 8]); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(L, yy - U - D / 2, w, D, 8); g.fill(); };
     yy = Y[2] - s; g.fillStyle = 'rgb(16 18 35/.06)'; g.beginPath(); g.ellipse(cx[2], yy + r * .7, r * 2.2, r * .45, 0, 0, 7); g.fill(); block(cx[2], r * 3.2, r * .55, r * 1.05);

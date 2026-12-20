@@ -84,7 +84,7 @@ function stepFloor(now) {
 
 // ---------- arenas: where the crowd goes next ----------
 /* a lit floor under the crowd of each scene, so it stands somewhere instead of floating on the page */
-const NOGROUND = ['load', 'hero', 'dusk', 'talks', 'min', 'find'];
+const NOGROUND = ['load', 'hero', 'dusk', 'talks', 'min', 'find', 'how'];
 function ground(a, f) { const P = (f.pts || []).filter(p => !p.fix || a.id !== 'hero'); if (NOGROUND.includes(a.id) || a.pin || P.length < 4) return null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); } const r = f.r || 20; return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + r * .6, rx: (x1 - x0) / 2 + r * 3.2, ry: Math.max(r * 2.4, (y1 - y0) / 2 + r * 2.2) }; }
 function drawGround(g, sc) { const d = app.active?.gd; if (!d) return false; const y = d.cy - sc; if (y + d.ry < 0 || y - d.ry > VH) return false; g.save(); g.translate(d.cx, y); g.scale(1, d.ry / d.rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, d.rx); if (TH.dark && TH.c === INK) { gr.addColorStop(0, 'rgb(42 92 255/.2)'); gr.addColorStop(1, 'rgb(42 92 255/0)'); } else if (TH.dark) { gr.addColorStop(0, 'rgb(255 255 255/.14)'); gr.addColorStop(1, 'rgb(255 255 255/0)'); } else { gr.addColorStop(0, 'rgb(255 255 255/.75)'); gr.addColorStop(.55, 'rgb(220 228 255/.55)'); gr.addColorStop(1, 'rgb(42 92 255/0)'); } g.fillStyle = gr; g.beginPath(); g.arc(0, 0, d.rx, 0, 7); g.fill(); g.restore(); return true; }
 app.arena = (id, el, o) => { app.arenas[id] = { id, el, n: 0, ...o }; };
