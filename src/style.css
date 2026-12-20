@@ -171,3 +171,8 @@ h2.done .mk::after{transform:scaleX(1)}
 .fc .bu{background:linear-gradient(180deg,#e6ebff 0%,#c7d1f8 100%)}
 .fc:hover .bu,.fc.on .bu,.fc:focus-visible .bu{background:var(--yel)}
 .fc::before{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:290/268;background:radial-gradient(ellipse 36% 7% at 46% 98%,rgb(20 28 80/.26),transparent);pointer-events:none;z-index:-1}
+/* the posters stand on a gallery ledge that runs the width of the screen, each with its own shadow */
+.posters{position:relative}
+.posters::before{content:"";position:absolute;z-index:0;left:0;right:0;top:calc(44px + min(92vw,430px));height:18px;background:linear-gradient(180deg,#fff 0,#fff 4px,#d9e0f8 5px,#c3cdf2 100%);box-shadow:0 1px 0 rgb(16 18 35/.06),0 18px 28px -12px rgb(20 28 80/.4);pointer-events:none}
+.posters .track{position:relative;z-index:1}
+.posters img{box-shadow:0 2px 3px rgb(20 28 80/.12),0 24px 36px -18px rgb(20 28 80/.55)}
