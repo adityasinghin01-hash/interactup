@@ -63,7 +63,7 @@ function stepStage(y, dt) {
 }
 /* the hero words leave before the next heading arrives, at any screen height */
 const HC = { el: $('#top .in'), b: 0, ty: 0, o: -1 };
-function measureHero() { HC.b = HC.el.offsetTop + HC.el.offsetHeight; HC.ty = box($('#talks h2')).y; }
+function measureHero() { HC.b = HC.el.offsetTop + Math.max(...[...HC.el.children].map(e => e.offsetTop + e.offsetHeight)); HC.ty = box($('#talks h2')).y; } /* bottom of the last line of words, not of the box around them */
 function stepHero(y) {
   const cb = HC.b - Math.max(0, y - (app.pinLen || 0)), tt = HC.ty - y;
   const o = Math.round(Math.min(clamp((tt - cb - 140) / 200, 0, 1), clamp((tt - VH * .72) / (VH * .22), 0, 1)) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.transform = o < 1 ? `translateY(${((1 - o) * -28).toFixed(1)}px)` : ''; HC.el.style.visibility = o < .02 ? 'hidden' : ''; }

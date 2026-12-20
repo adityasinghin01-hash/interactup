@@ -167,3 +167,7 @@ h2.done .mk::after{transform:scaleX(1)}
 .chips button{position:relative}
 .chips button small{position:absolute;top:-11px;right:12px;margin:0;padding:4px 9px 5px;border-radius:10px;background:var(--yel);color:var(--ink);font-size:13.5px;font-weight:700;line-height:1;opacity:1;letter-spacing:0;box-shadow:0 4px 10px -4px rgb(20 28 80/.45)}
 @media (max-width:900px){.brand{margin-bottom:-22px}.rooms,#needs,#faces,.trip,.asks{margin-top:28px}}
+/* the committee: each face bubble has volume (lit from above) and stands on the floor with a soft shadow */
+.fc .bu{background:linear-gradient(180deg,#e6ebff 0%,#c7d1f8 100%)}
+.fc:hover .bu,.fc.on .bu,.fc:focus-visible .bu{background:var(--yel)}
+.fc::before{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:290/268;background:radial-gradient(ellipse 36% 7% at 46% 98%,rgb(20 28 80/.26),transparent);pointer-events:none;z-index:-1}
