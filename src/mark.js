@@ -1,6 +1,6 @@
 // Review marks: open the site with ?mark, draw a box or circle on anything, write a note in its text box, then Save.
 // Loaded only when the address has ?mark, so visitors never download it. Notes stay in this browser until saved.
-const KEY = 'iu-marks-v1', CATS = { fault: ['Fault', '#FF3B30'], dull: ['Dull', '#FF8A00'], idea: ['Idea', '#A23BEC'] };
+const KEY = 'iu-marks-v3', CATS = { fault: ['Fault', '#FF3B30'], dull: ['Dull', '#FF8A00'], idea: ['Idea', '#A23BEC'] };
 const css = `
 .mk-root{font:500 14px/1.35 system-ui,-apple-system,sans-serif;color:#111;letter-spacing:0}
 .mk-layer{position:absolute;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none}
@@ -62,27 +62,39 @@ function setTool(t) {
 function add(shape, r) {
   const n = data.marks.reduce((m, k) => Math.max(m, k.n), 0) + 1, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   const hits = document.elementsFromPoint(cx, cy).filter(x => !root.contains(x)), top = hits[0];
-  const fixed = !!top?.closest('#nav,#sheet'), sy = scrollY;
-  const m = { id: Date.now().toString(36), n, shape, cat: 'fault', note: '', fixed, x: Math.round(r.x), y: Math.round(fixed ? r.y : r.y + sy), w: Math.round(r.w), h: Math.round(r.h),
+  const pos = stuck(top), fixed = pos === 'fixed', pinned = pos === 'sticky', sy = scrollY, fb = fixed ? fixedBox(top) : null, lay = fb && !fb.closest('#nav') ? (fb.id ? '#' + fb.id : '.' + String(fb.className).split(' ')[0]) : '';
+  const m = { id: Date.now().toString(36), n, shape, cat: 'fault', note: '', fixed, pinned, x: Math.round(r.x), y: Math.round(fixed || pinned ? r.y : r.y + sy), w: Math.round(r.w), h: Math.round(r.h), scene: window.__app?.active?.id || '', layer: lay,
     view: { w: innerWidth, h: innerHeight, scrollY: Math.round(sy), dpr: devicePixelRatio, x: Math.round(r.x), y: Math.round(r.y) },
-    where: where(cy + sy, fixed ? top : null), inside: inside(r, hits), t: new Date().toISOString() };
+    where: where(cy + sy, fixed ? fb : null), inside: inside(r, hits), t: new Date().toISOString() };
   data.marks.push(m); draw(m, true); save();
 }
 
+// the fixed layer (top bar, map) the element sits in, if any
+function fixedBox(e) { for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return e; return null; }
+
+// position:fixed or position:sticky on the element under the mark or any of its parents
+function stuck(e) { for (; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return p; } return ''; }
+
+// a mark on a pinned part shows only while the page is scrolled close to where it was drawn
+// a mark on an overlay (the map) shows only while that overlay is open
+const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && +cs.opacity > .05; };
+function near() { for (const m of data.marks) if (m.pinned || m.layer) { const on = m.layer ? shown(document.querySelector(m.layer)) : Math.abs(scrollY - m.view.scrollY) < 140; root.querySelectorAll(`[data-id="${m.id}"]`).forEach(e => e.style.display = on ? '' : 'none'); } }
+setInterval(near, 400); let nearQ = 0; addEventListener('scroll', () => { if (!nearQ) nearQ = requestAnimationFrame(() => { nearQ = 0; near(); }); }, { passive: true });
+
 function draw(m, focus) {
-  const host = m.fixed ? fx : layer, c = CATS[m.cat][1];
+  const host = m.fixed || m.pinned ? fx : layer, c = CATS[m.cat][1];
   const box = el('div', 'mk-m ' + m.shape); box.style.setProperty('--c', c); box.dataset.id = m.id;
   Object.assign(box.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' }); box.append(Object.assign(el('span', 'mk-n'), { textContent: m.n }));
   const card = el('div', 'mk-card'); card.style.setProperty('--c', c); card.dataset.id = m.id;
   card.innerHTML = `<header><b>#${m.n}</b>${Object.entries(CATS).map(([k, [l]]) => `<button data-c="${k}" class="${k === m.cat ? 'on' : ''}">${l}</button>`).join('')}<button class="x" title="Delete this mark">✕</button></header><textarea placeholder="What's wrong here, or what should it be?"></textarea><small></small>`;
   const ta = card.querySelector('textarea'), small = card.querySelector('small'); ta.value = m.note; fit(ta);
-  small.textContent = [m.where.section && '#' + m.where.section, m.where.heading && '“' + m.where.heading + '”', m.view.w !== innerWidth && 'drawn at ' + m.view.w + ' px wide'].filter(Boolean).join(' · ');
+  small.textContent = [m.pinned && 'pinned part', m.where.section && '#' + m.where.section, m.where.heading && '“' + m.where.heading + '”', m.view.w !== innerWidth && 'drawn at ' + m.view.w + ' px wide'].filter(Boolean).join(' · ');
   ta.oninput = () => { m.note = ta.value; fit(ta); save(); };
   card.querySelector('header').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('x')) { if (m.note && !confirm('Delete mark #' + m.n + '?')) return; data.marks = data.marks.filter(k => k !== m); box.remove(); card.remove(); save(); return; }
     m.cat = b.dataset.c; const col = CATS[m.cat][1]; box.style.setProperty('--c', col); card.style.setProperty('--c', col); card.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); save(); });
   place(m, card); dragBy(card.querySelector('header'), (dx, dy) => { m.bx = (m.bx ?? 0) + dx; m.by = (m.by ?? 0) + dy; place(m, card); }, () => save());
-  host.append(box, card); if (focus) setTimeout(() => ta.focus({ preventScroll: true }), 30); count();
+  host.append(box, card); if (focus) setTimeout(() => ta.focus({ preventScroll: true }), 30); count(); near();
 }
 
 function place(m, card) {
@@ -109,13 +121,14 @@ function list() {
 }
 
 function go(m) {
-  const y = m.fixed ? m.view.scrollY : Math.max(0, m.y - innerHeight * .3), l = window.__app?.lenis;
-  l ? l.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
+  const y = m.view?.scrollY ?? Math.max(0, m.y - innerHeight * .3), l = window.__app?.lenis;
+  l ? l.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); near();
   const b = root.querySelector(`.mk-m[data-id="${m.id}"]`); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
 }
 
 function where(py, fixedEl) {
-  if (fixedEl) return { section: 'nav', heading: 'Top bar', y: 0 };
+  if (fixedEl?.closest('#nav')) return { section: 'nav', heading: 'Top bar', y: 0 };
+  if (fixedEl) { const h = fixedEl.querySelector('h1,h2,h3,strong,b'); return { section: /map/i.test(fixedEl.className + fixedEl.id) ? 'map' : (fixedEl.id || String(fixedEl.className).split(' ')[0]), heading: h ? clean(h.textContent, 60) : '', y: 0 }; }
   let sec = null; for (const s of document.querySelectorAll('section,footer,#dusk,#dawn')) { const r = s.getBoundingClientRect(), t = r.top + scrollY; if (py >= t && py <= t + r.height) sec = s; }
   const h = sec && (sec.querySelector('h1 .a') || sec.querySelector('h1,h2') || sec.querySelector('.hush')); return { section: sec?.id || '', heading: h ? clean(h.textContent, 60) : '', y: sec ? Math.round(py - (sec.getBoundingClientRect().top + scrollY)) : 0 };
 }
@@ -127,7 +140,9 @@ function inside(r, hits) {
     const ox = Math.min(b.right, r.x + r.w) - Math.max(b.left, r.x), oy = Math.min(b.bottom, r.y + r.h) - Math.max(b.top, r.y);
     if (ox > 0 && oy > 0 && ox * oy > b.width * b.height * .35) add(e);
   }
-  const arena = hits.find(e => e.classList?.contains('arena')); if (arena) out.unshift('3D crowd area #' + arena.id);
+  const box = fixedBox(hits[0]);
+  if (box && box.id !== 'nav') for (const e of box.querySelectorAll('h1,h2,h3,h4,p,a,button,li,img,strong,b,span,label,input')) { if (root.contains(e) || e.children.length > 2) continue; const q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2) continue; const ox = Math.min(q.right, r.x + r.w) - Math.max(q.left, r.x), oy = Math.min(q.bottom, r.y + r.h) - Math.max(q.top, r.y); if (ox > 0 && oy > 0 && ox * oy > q.width * q.height * .35) add(e); }
+  const arena = hits.find(e => e.classList?.contains('arena')); if (arena && !box && (hits[0] === arena || !out.length)) out.unshift('3D crowd area #' + arena.id);
   if (!out.length && hits[0]) out.push(desc(hits[0])); return out;
 }
 
@@ -150,4 +165,4 @@ function dragBy(handle, move, end) {
 }
 
 data.marks.forEach(m => draw(m, false)); count();
-toast(data.marks.length ? `${data.marks.length} marks restored. B box, C circle, N note` : 'Review mode. Pick Box or Circle, then drag over anything');
+toast(data.marks.length ? `${data.marks.length} marks restored. B box, C circle, N note` : 'Review mode. Pick Box, Circle or Note, then draw on anything');
