@@ -29,7 +29,7 @@ function legs(p, closed) {
 }
 const curve = (p, closed) => `M${f(p[0][0])} ${f(p[0][1])}${legs(p, closed).join('')}${closed ? 'Z' : ''}`;
 
-export function tripMap(el, { stops, finale, onAdd, onHit }) {
+export function tripMap(el, { stops, finale, onAdd, onHit, seen }) {
   const rm = matchMedia('(prefers-reduced-motion: reduce)'), ph = matchMedia('(max-width: 600px)'), id = 'tm' + ++uid;
   el.classList.add('tmap');
   el.innerHTML = '<div class="tm-card"><svg role="img"></svg></div><ol class="tm-plan"></ol>';
@@ -50,21 +50,21 @@ export function tripMap(el, { stops, finale, onAdd, onHit }) {
     ROADS.forEach(r => E('path', { d: curve(r.map(p => P(p))), class: 'tm-road' }, svg));
     E('path', { d: curve(RING.map(P), 1), class: 'tm-road tm-ring' }, svg);
     const text = (x, y, t, c, at) => { const n = E('text', { x: f(x), y: f(y), class: c, ...at }, svg); n.textContent = t; return n; };
-    const yt = E('text', { class: 'tm-lab tm-yam', dy: f(-14 * k) }, svg), tp = E('textPath', { href: '#' + id + 'r', startOffset: '37%' }, yt);
+    const yt = E('text', { class: 'tm-lab tm-yam', dy: f(-16 * k) }, svg), tp = E('textPath', { href: '#' + id + 'r', startOffset: '37%' }, yt);
     tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#' + id + 'r'); tp.textContent = 'Yamuna';
-    text(16, 26, 'New Delhi', 'tm-lab tm-city');
+    text(18, 32, 'New Delhi', 'tm-lab tm-city');
     const nq = E('g', { transform: `translate(${W - 26} 28)`, class: 'tm-north' }, svg);
     nq.innerHTML = '<circle r="14"/><path d="M0 -9 4.5 1H-4.5Z"/><text y="11">N</text>';
     const [hx, hy] = P(SLOT[HAAT]);
-    text(hx, hy + 33 * k, 'Dilli Haat', 'tm-lab tm-sub', { 'text-anchor': 'middle' });
+    text(hx, hy + 37 * k, 'Dilli Haat', 'tm-lab tm-sub', { 'text-anchor': 'middle' });
     meas = E('g', { class: 'tm-meas' }, svg);
     SLOT.forEach(p => { const [x, y] = P(p); E('circle', { cx: f(x), cy: f(y), r: f(6 * k), class: 'tm-dot' }, svg); });
     ghost = E('path', { class: 'tm-ghost' }, svg); cas = E('path', { class: 'tm-cas' }, svg); line = E('path', { class: 'tm-line' }, svg);
     pins = SLOT.map((p, i) => {
-      const [x, y] = P(p), r = (i === FIN ? 18 : 15) * k, g = E('g', { transform: `translate(${f(x)} ${f(y)})`, class: 'tm-pin' + (i === FIN ? ' tm-fin' : '') }, svg);
+      const [x, y] = P(p), r = (i === FIN ? 21 : 18) * k, g = E('g', { transform: `translate(${f(x)} ${f(y)})`, class: 'tm-pin' + (i === FIN ? ' tm-fin' : '') }, svg);
       const pi = E('g', { class: 'tm-in' }, g), rp = E('circle', { r: f(r), class: 'tm-rip' }, pi);
       E('circle', { r: f(r), class: 'tm-bg' }, pi);
-      return { x, y, r, g, pi, rp, t: E('text', { y: f(5.4 * k * (i === FIN ? 1.1 : 1)), class: 'tm-num', 'font-size': f((i === FIN ? 17 : 15) * k) }, pi) };
+      return { x, y, r, g, pi, rp, t: E('text', { y: f(6.4 * k * (i === FIN ? 1.1 : 1)), class: 'tm-num', 'font-size': f((i === FIN ? 20 : 18) * k) }, pi) };
     });
     bus = E('g', { class: 'tm-bus' }, svg);
     E('g', { class: 'tm-bob' }, bus).innerHTML = '<rect x="-21" y="-12" width="42" height="19" rx="6" fill="#FFD02E"/><rect x="-20" y="1.6" width="40" height="2.6" fill="#2A5CFF"/>'
@@ -72,7 +72,7 @@ export function tripMap(el, { stops, finale, onAdd, onHit }) {
       + '<rect x="-21" y="-12" width="42" height="19" rx="6" fill="none" stroke="#101223" stroke-width="2"/><circle cx="-11" cy="8" r="4.7"/><circle cx="11" cy="8" r="4.7"/><circle cx="-11" cy="8" r="1.7" fill="#fff"/><circle cx="11" cy="8" r="1.7" fill="#fff"/>';
     const [cx, cy] = P(HOME, 1);
     E('g', { transform: `translate(${f(cx)} ${f(cy)}) scale(${k})`, class: 'tm-home' }, svg).innerHTML = '<path d="M0 0C-3 -7 -10 -11 -10 -18A10 10 0 1 1 10 -18C10 -11 3 -7 0 0Z"/><circle cy="-18" r="3.8"/>';
-    text(cx - 10 * k, cy + 22 * k, 'Your campus', 'tm-lab tm-you', { 'font-size': f(Math.max(13, 14 * k)) });
+    text(cx - 10 * k, cy + 22 * k, 'Your campus', 'tm-lab tm-you', { 'font-size': f(Math.max(16, 17 * k)) });
     cnt = E('g', { class: 'tm-cnt' }, svg); cq = E('g', { class: 'tm-cq' }, cnt);
     box = E('rect', { y: -12, height: 24, rx: 12, class: 'tm-pill' }, cq);
     E('g', { class: 'tm-glyph' }, cq).innerHTML = '<circle cx="0" cy="1.5" r="4.6"/><circle cx="4.6" cy="-3.6" r="2.7"/>';
@@ -256,7 +256,7 @@ export function tripMap(el, { stops, finale, onAdd, onHit }) {
     svg.setAttribute('aria-label', `Route for ${days} days from your campus: ${plan_}.`);
     if (!cur) {
       const r = svg.getBoundingClientRect(), v = r.height ? (Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / r.height : 0;
-      vis = v >= .3; near = v > 0; go(false); intro = !rm.matches;
+      vis = v >= .3; near = v > 0; go(false); intro = !rm.matches && !seen; if (seen) for (const li of Object.values(lis)) li.classList.add('tm-st');
     }
     sync();
   }

@@ -1,10 +1,10 @@
 // Things arrive once, calmly, and then stay put until they scroll away like any page.
-// When an item's top comes into the lower part of the screen it rises 16 px and fades in (CSS does the motion:
+// When an item's top comes onto the screen it rises 16 px and fades in (CSS does the motion:
 // .ent-on, 520 ms ease-out). Siblings in the same row follow each other by 70 ms. No stretching, no blur,
 // no fading out near the header: what you can see, you can read.
 export function reveal(app) {
   const { $$, reduced } = app; if (reduced) return { measure() { }, step() { } };
-  const SEL = 'main h2, footer h2, main .hd p, footer #say label, .rooms, .room li, .steps li, .asks .ask, #needs, #cities, .cta, .tot, .way, .plan, .foot > p, .foot .tile, .jam, .clip, .asof, .calnote, .who, #brief, .rng, .foot small, .posters, #faces .fc, #field .plot';
+  const SEL = 'main h2, footer h2, main .hd p, footer #say, .posters, .proof, .tp, .rooms, .room li, .steps li:not(.mewrap), .ask, #needs, #cities, .cta, #tripmap, .plan, .fr, .asof, .calnote, .who, #brief, .foot small, #faces .fc, #field .sign';
   const items = [], known = new WeakSet();
   const scan = () => {
     for (const el of $$(SEL)) { if (known.has(el) || el.closest('#top, .rmap')) continue; if (items.some(it => it.el.contains(el))) continue; known.add(el); el.classList.add('ent'); items.push({ el, on: false }); }
@@ -16,7 +16,7 @@ export function reveal(app) {
   const measure = () => { scan(); for (const it of items) { let y = 0; for (let n = it.el; n; n = n.offsetParent) y += n.offsetTop; it.y = y; } fr = 0; };
   // reads only (cached positions), then one class flip per item, once
   const step = scroll => {
-    if (fr++ % 4) return; const line = scroll + (app.vh || innerHeight) * .9;
+    if (fr++ % 4 || !app.ready) return; const line = scroll + (app.vh || innerHeight) - 30;
     for (const it of items) { if (it.on || it.y == null) continue; if (it.y < line) { it.on = true; it.el.classList.add('ent-on'); if (it.el.tagName === 'H2') it.el.classList.add('done'); } }
   };
   return { measure, step };

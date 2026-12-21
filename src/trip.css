@@ -13,13 +13,13 @@
 .tm-ring{stroke-width:9}
 .tm-minor{stroke-width:3.5;opacity:.85}
 .tm-meas path{fill:none;stroke:none}
-.tm-lab{font-size:12.5px;fill:rgb(16 18 35/.6)}
-.tm-yam{fill:rgb(42 92 255/.8);font-size:12px}
-.tm-city{font-size:13px}
+.tm-lab{font-size:16px;fill:rgb(16 18 35/.72)}
+.tm-yam{fill:#1c46d6;font-size:16px}
+.tm-city{font-size:18px}
 .tm-you{fill:#101223}
 .tm-north circle{fill:#fff;stroke:rgb(16 18 35/.14);stroke-width:1.5}
 .tm-north path{fill:#101223}
-.tm-north text{font-size:9px;text-anchor:middle;fill:#101223;letter-spacing:0}
+.tm-north text{font-size:11px;text-anchor:middle;fill:#101223;letter-spacing:0}
 .tm-dot{fill:#fff;stroke:rgb(16 18 35/.25);stroke-width:2}
 
 .tm-cas,.tm-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -45,7 +45,7 @@
 .tm-pill{fill:#fff;stroke:rgb(16 18 35/.14);stroke-width:1}
 .tm-glyph{fill:#2A5CFF}
 .tm-glyph circle+circle{stroke:#fff;stroke-width:1.4}
-.tm-n{font-size:14px;fill:#101223;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tm-n{font-size:16px;fill:#101223;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .tm-snap *{transition:none!important}
 
 .tm-plan{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
