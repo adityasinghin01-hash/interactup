@@ -160,7 +160,6 @@ export function parts(app) {
   };
 
   // 6 ---- the committee
-  const mask = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-143 -127 286 265" preserveAspectRatio="none"><path d="M-102 88.2A142.5 126.3 0 1 1 -64 112.8C-82 126 -104 137 -129 137C-116 123 -106 108 -102 88.2Z"/></svg>')}")`; document.documentElement.style.setProperty('--bm', mask);
   const WB = ['nishita', 'ananya']; let toy = 0; // no photo yet: one of the crowd keeps the place
   const who = ([f, n, r, q], i) => `<button class="fc${i < 2 ? ' ld' : ''}" aria-pressed="false"><span class="bu"><span class="bi">${f ? `<img class="${WB.includes(f) ? 'wb' : ''}" loading="lazy" decoding="async" src="/people/${f}.webp" alt="">` : `<img class="toy" loading="lazy" decoding="async" src="/rooms/w${[1, 3, 4][toy++ % 3]}.webp" alt="">`}</span></span><span class="tl"><strong>${n}</strong><small>${i < 2 ? `<b>${r}</b>` : ''}${q.replace(/[.]$/, '')}</small></span></button>`, H_ = PEOPLE.map(who);
   $('#faces').innerHTML = `<div class="two">${H_.slice(0, 2).join('')}</div><div class="rest">${H_.slice(2).join('')}</div>`;
