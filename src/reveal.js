@@ -34,12 +34,15 @@ export function reveal(app) {
     if (t >= 1 && u <= 0) { q.style.opacity = q.style.translate = q.style.scale = ''; return; }
     q.style.opacity = (t * (1 - u)).toFixed(3); q.style.translate = `0 ${((1 - k) * 46 - u * 30).toFixed(1)}px`; q.style.scale = u > 0 ? (1 - u * .05).toFixed(3) : '';
   };
-  const measure = () => { scan(); const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.fh = it.el.offsetHeight; it.h = Math.min(it.fh, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = it.x = -1; } };
+  const measure = () => { scan(); const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.fh = it.el.offsetHeight; it.h = Math.min(it.fh, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = it.x = -1; it.vis = it.el.offsetParent !== null; } fr = 1; };
   // in: fully in as soon as all of it is on screen. out: starts just below the header and ends as it goes under it
+  // reads first, writes after: which items are showing is checked every 20 frames in one read-only pass, never between writes
+  let fr = 0;
   const step = scroll => {
     const vh = app.vh || innerHeight, sm = (app.w || innerWidth) <= 900, X0 = sm ? 132 : 168, X0c = sm ? 112 : 142;
+    if (fr++ % 20 === 0) for (const it of items) it.vis = it.el.offsetParent !== null;
     for (const it of items) {
-      if (it.y == null || it.el.offsetParent === null) continue; const r = it.y - scroll;
+      if (it.y == null || !it.vis) continue; const r = it.y - scroll;
       if (r > vh + 40 || r + it.fh < -vh * .5) { if (it.e === 0 || it.x === 1) continue; }
       const e = c01((scroll + vh - it.y) / (it.h + vh * .1));
       const x = it.kind === 'c' ? c01((X0c - r) / Math.max(130, it.fh * .75)) : c01((X0 - (r + it.fh * .5)) / 118);

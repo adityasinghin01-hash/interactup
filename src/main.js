@@ -12,7 +12,7 @@ root.classList.add('js');
 const ME = (() => { try { return JSON.parse(localStorage.getItem('iu-me')) || {}; } catch { return {}; } })(), fresh = /[?&]fresh\b/.test(location.search);
 const back = !fresh && (ME.n || 0) > 0 && !sessionStorage.getItem('iu-seen'); ME.n = (ME.n || 0) + 1; ME.t = Date.now(); ME.seen ||= [];
 const keep = () => { try { localStorage.setItem('iu-me', JSON.stringify(ME)); } catch { } }; keep();
-const lenis = reduced ? null : new Lenis({ lerp: .15, wheelMultiplier: .9 });
+const lenis = reduced ? null : new Lenis({ lerp: .19, wheelMultiplier: .9 });
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
 const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' }), you = crowd.you;
 const app = window.__app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, dk: 0, active: null, arenas: {}, ready: false, floor: [], forms: { mob, rows, ring, pyramid, shape } };
@@ -72,7 +72,7 @@ function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.styl
 
 // ---------- the floor: the dotted trail you leave, and anything drawn on the ground ----------
 const fl = document.createElement('canvas'); fl.id = 'floor'; fl.setAttribute('aria-hidden', 'true'); page.insertBefore(fl, $('#crowd')); const fg = fl.getContext('2d'); let fdpr = 1, fdrew = false;
-function sizeFloor() { fdpr = Math.min(2, devicePixelRatio || 1); fl.width = W * fdpr; fl.height = VH * fdpr; fl.style.width = W + 'px'; fl.style.height = VH + 'px'; }
+function sizeFloor() { fdpr = 1; fl.width = W * fdpr; fl.height = VH * fdpr; fl.style.width = W + 'px'; fl.style.height = VH + 'px'; }
 const trail = []; let tlen = 0, tx0 = 0, ty0 = 0;
 function stepFloor(now) {
   if (fdrew) { fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, fl.width, fl.height); fdrew = false; }
