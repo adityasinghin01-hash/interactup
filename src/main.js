@@ -4,6 +4,7 @@ import { sound } from './sound.js'; import { listen, meter } from './listen.js';
 import { parts } from './parts.js'; import { reveal } from './reveal.js'; import './trip.css';
 
 window.__iu = 1;
+const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches, small = () => innerWidth <= 900, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 root.classList.add('js');
@@ -98,7 +99,7 @@ const P = app.pointer = { x: 0, y: 0, seen: false, over: false };
 addEventListener('pointermove', e => { P.x = e.clientX; P.y = e.clientY; P.seen = e.pointerType !== 'touch' || P.seen; P.touch = e.pointerType === 'touch'; P.over = !!e.target.closest?.('[data-ob],header,.rmap'); P.t = performance.now(); P.m = P.t; }, { passive: true });
 addEventListener('pointerdown', e => {
   sound.unlock(); if (e.target.closest('a,button,input,label,header,.posters,.rmap')) return; const x = e.clientX, y = e.clientY + app.scroll; P.x = e.clientX; P.y = e.clientY; if (e.pointerType === 'touch') { P.seen = true; P.touch = true; P.over = !!e.target.closest('[data-ob]'); P.t = performance.now(); }
-  const h = crowd.hit(x, y); if (h) { h.hop = { t: 0, v: 520 }; h.vq = -8; h.mo = 1; sound.talk(.8 + Math.random() * .7); for (const o of crowd.m) if (o !== h && Math.hypot(o.x - h.x, o.y - h.y) < 150) o.hop = { t: .08 + Math.random() * .1, v: 180 }; }
+  const h = crowd.hit(x, y); if (h) { h.hop = { t: 0, v: 520 }; h.vq = -8; h.mo = 1; sound.talk(.8 + Math.random() * .7); for (const o of crowd.m) if (o !== h && hyp(o.x - h.x, o.y - h.y) < 150) o.hop = { t: .08 + Math.random() * .1, v: 180 }; }
   else if (you.s > .5) { you.hop = { t: 0, v: 430 }; sound.talk(1.2); crowd.cheer(you.x, you.y, .42); }
 });
 const park = { a: null, on: false, x: 0, y: 0 };
@@ -116,10 +117,10 @@ function stepYou(dt, now) {
   // far away: it comes in from the edge of the screen and walks over, instead of appearing out of nowhere
   if (show && (you.y < sc - 160 || you.y > sc + VH + 160)) { you.y = you.y < sc ? sc - 70 : sc + VH + 70; you.vy = 0; }
   you.ts = show ? 1 : 0; if (!show) { you.on = you.s > .05; return; }
-  const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = Math.hypot(dx, dy), v = Math.min(2200, d * 8);
+  const f = Math.min(1, dt * 12), dx = tx - you.x, dy = ty - you.y, d = hyp(dx, dy), v = Math.min(2200, d * 8);
   // a long way to go: it jumps over whatever is in between and lands where it belongs
   you.fly = d > 170 && !reduced; if (you.fly) you.th = Math.max(you.th, Math.min(150, d * .3)); you.vx += ((d > 1 ? dx / d * v : 0) - you.vx) * f; you.vy += ((d > 1 ? dy / d * v : 0) - you.vy) * f; you.say = Math.max(app.amp, (app.effort || 0) * .55, app.mouth || 0);
-  const sp = Math.hypot(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += Math.hypot(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; if (!crowd.blocked(you.x, you.y + you.r * .2, 10)) trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
+  const sp = hyp(you.vx, you.vy); if (sp > 280 && you.s > .6 && !reduced && !(you.dd > .01)) { tlen += hyp(you.x - tx0, you.y - ty0); if (tlen > 34) { tlen = 0; if (!crowd.blocked(you.x, you.y + you.r * .2, 10)) trail.push({ x: you.x, y: you.y + you.r * .2, t: now }); } } tx0 = you.x; ty0 = you.y;
 }
 
 // ---------- how they react to a voice ----------
@@ -147,7 +148,7 @@ function stepLetters(dt, t) {
   if (idle && app.amp < .02 && t - lastL < 50) return; lastL = t; const c = LT[LT.length >> 1], gx = act ? P.x : c.x + Math.sin(t / 1900) * 320, gy = act ? P.y + sc : c.y + 260 + Math.cos(t / 2300) * 160;
   ha.style.setProperty('--sx', clamp(-(gx - c.x) / 420, -1.3, 1.3).toFixed(2)); ha.style.setProperty('--sy', (1 + clamp(-(gy - c.y) / 520, -.7, .7)).toFixed(2));
   const g = Math.min(1, dt * (idle ? 3 : 9));
-  for (const L of LT) { const dx = gx - L.x, dy = gy - L.y, near = act ? Math.max(0, 1 - Math.hypot(dx, dy) / 90) : 0; L.ry += (clamp(dx / 560, -1, 1) * 18 - L.ry) * g; L.rx += (clamp(-dy / 480, -1, 1) * 13 - L.rx) * g; L.b += (app.amp * 15 * Math.abs(Math.sin(t * .011 + L.i * .65)) - L.b) * Math.min(1, dt * 14);
+  for (const L of LT) { const dx = gx - L.x, dy = gy - L.y, near = act ? Math.max(0, 1 - hyp(dx, dy) / 90) : 0; L.ry += (clamp(dx / 560, -1, 1) * 18 - L.ry) * g; L.rx += (clamp(-dy / 480, -1, 1) * 13 - L.rx) * g; L.b += (app.amp * 15 * Math.abs(Math.sin(t * .011 + L.i * .65)) - L.b) * Math.min(1, dt * 14);
     L.e.style.transform = `translateY(${(-L.b).toFixed(1)}px) rotateX(${L.rx.toFixed(1)}deg) rotateY(${L.ry.toFixed(1)}deg) scale(${(1 + near * .08).toFixed(3)},${(1 - near * .07).toFixed(3)})`; }
 }
 
@@ -166,7 +167,7 @@ if (back) {
 
 // ---------- eyes on buttons ----------
 $$('.btn').forEach(b => b.insertAdjacentHTML('afterbegin', '<span class="eyes" aria-hidden="true"><i><b></b></i><i><b></b></i></span>')); const eyes = $$('.eyes').map(e => ({ e, on: false, b: [...e.querySelectorAll('b')] })); const eio = new IntersectionObserver(es => es.forEach(x => { eyes.find(o => o.e === x.target).on = x.isIntersecting; })); eyes.forEach(o => eio.observe(o.e));
-let ex = -1, ey = -1; const stepEyes = () => { const X = P.seen ? P.x : you.x, Y = P.seen ? P.y : you.y - app.scroll; if (Math.abs(X - ex) + Math.abs(Y - ey) < 2 && Math.abs(app.vel) < 5) return; ex = X; ey = Y; const R = eyes.filter(o => o.on).map(o => [o, o.e.getBoundingClientRect()]); for (const [o, r] of R) { const dx = X - r.left - r.width / 2, dy = Y - r.top - r.height / 2, l = Math.hypot(dx, dy) || 1, q = Math.min(1, l / 60), t = `translate(${(dx / l * 3.4 * q).toFixed(1)}px,${(dy / l * 4.6 * q).toFixed(1)}px)`; o.b.forEach(b => { b.style.transform = t; }); } };
+let ex = -1, ey = -1; const stepEyes = () => { const X = P.seen ? P.x : you.x, Y = P.seen ? P.y : you.y - app.scroll; if (Math.abs(X - ex) + Math.abs(Y - ey) < 2 && Math.abs(app.vel) < 5) return; ex = X; ey = Y; const R = eyes.filter(o => o.on).map(o => [o, o.e.getBoundingClientRect()]); for (const [o, r] of R) { const dx = X - r.left - r.width / 2, dy = Y - r.top - r.height / 2, l = hyp(dx, dy) || 1, q = Math.min(1, l / 60), t = `translate(${(dx / l * 3.4 * q).toFixed(1)}px,${(dy / l * 4.6 * q).toFixed(1)}px)`; o.b.forEach(b => { b.style.transform = t; }); } };
 
 // ---------- the route: where you are, where you've been, and a map of all of it ----------
 const STOPS = [['top', 'Start', 'Everyone is looking at you'], ['talks', 'Speakers', 'Who has spoken here'], ['minute', 'Practise', 'Talk for one minute'], ['find', 'Groups', 'Four rooms, 13 groups'], ['open', 'Compete', 'Competitions open today'], ['how', 'How it goes', 'Four steps to your first turn'], ['people', 'People', 'The team running it'], ['colleges', 'Colleges', 'Plan a campus trip to Delhi'], ['companies', 'Companies', 'Students on the ground'], ['faq', 'Questions', 'Five quick answers'], ['end', 'Say hello', 'The crowd spells your name']];
@@ -194,15 +195,15 @@ crowd.disFn = o => {
   if (id === 'dusk') { const Q = app.duskIn ?? 1; if (Q >= 1) return 0; const s = o === you ? .48 : o.ph / 6.3 * .42; return 1 - clamp((Q - s) / .5, 0, 1); }
   return 0;
 };
-crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
+crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7); RV.step(y);
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7);
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
   if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - (L === you ? (you.h + you.r * 1.2) * .643 : you.r)).toFixed(0) + 'px'); }
-  if (!document.hidden) { crowd.step(dt, y, VH, t / 1000); crowd.draw(y, t / 1000); stepFloor(t); } requestAnimationFrame(loop);
+  if (!document.hidden) { crowd.step(dt, y, VH, t / 1000); crowd.draw(y, t / 1000); stepFloor(t); } RV.step(y); requestAnimationFrame(loop); // style writes last, after everything has read the page
 }
 new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize', () => app.relayout());
 (async () => {

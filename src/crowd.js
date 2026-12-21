@@ -2,12 +2,13 @@
 // page pixels are the ground, every card and line of text is a wall they walk around, and they all look at you.
 import { WebGLRenderer, Scene, OrthographicCamera, InstancedMesh, SphereGeometry, MeshPhysicalMaterial, MeshStandardMaterial, MeshPhongMaterial, MeshDepthMaterial, RGBADepthPacking, ShadowMaterial, PlaneGeometry, Mesh, DirectionalLight, HemisphereLight, PMREMGenerator, Color, PCFShadowMap, NoToneMapping, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, BufferGeometry, BufferAttribute, Points, ShaderMaterial } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c); // Math.hypot is several times slower in Safari
 
 // ---------- the faces: lit like a 3D emoji, and able to crumble into dust ----------
 // one cheap "noise" made of sines, written twice (GLSL and JS) so the dust leaves exactly where the body is eaten away
 const DN = `float dn(vec3 p){return .5+.17*sin(5.1*p.x+1.7+p.z*2.3)*cos(4.3*p.y-.6)+.15*sin(6.7*p.z+2.1*p.x+p.y)+.11*sin(9.3*p.y+3.1*p.z+.5)+.07*sin(13.7*p.x-7.9*p.y+4.);}`;
 const dn = (x, y, z) => .5 + .17 * Math.sin(5.1 * x + 1.7 + z * 2.3) * Math.cos(4.3 * y - .6) + .15 * Math.sin(6.7 * z + 2.1 * x + y) + .11 * Math.sin(9.3 * y + 3.1 * z + .5) + .07 * Math.sin(13.7 * x - 7.9 * y + 4);
-const WD = [.72, .58, .38], WL = Math.hypot(...WD); const sweep = (x, y, z, sd) => { const l = Math.hypot(x, y, z) || 1; return .5 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .2 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd) + .3 * Math.random(); };
+const WD = [.72, .58, .38], WL = hyp(...WD); const sweep = (x, y, z, sd) => { const l = hyp(x, y, z) || 1; return .5 * (1 - ((x * WD[0] + y * WD[1] + z * WD[2]) / l / WL * .5 + .5)) + .2 * dn(x * 2.6 + sd, y * 2.6 + sd, z * 2.6 + sd) + .3 * Math.random(); };
 const CUT = d => d * 1.5 - .06; // how far the dust has eaten in: the body is gone at d≈.7, the last dust settles at d=1
 const VERT_IN = s => s.replace('#include <common>', '#include <common>\nattribute vec2 aDis; varying vec3 vLoc; varying vec2 vDis;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vDis = aDis;');
 const EAT = `float dz = 0.; if (vDis.x > .001) { vec3 wd = normalize(vec3(.72, .58, .38)); vec3 gc = floor(vLoc * 46. + vDis.y * 7.); float n = .5 * (1. - (dot(normalize(vLoc), wd) * .5 + .5)) + .2 * dn(vLoc * 2.6 + vDis.y) + .3 * fract(sin(dot(gc, vec3(12.9898, 78.233, 45.164))) * 43758.5453), c = ${'vDis.x * 1.5 - .06'}; if (n < c) discard; dz = 1. - smoothstep(0., .045, n - c); }`;
@@ -44,7 +45,7 @@ const E = 50 * Math.PI / 180, SE = Math.sin(E), CE = Math.cos(E); // camera heig
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a);
 
 function bubbleGeometry(w, h) { // the logo's bubble: a fat ellipse with its tail at the lower left
-  const g = new SphereGeometry(1, w, h), p = g.attributes.position, t = [-.52, -.84, .12], l = Math.hypot(...t);
+  const g = new SphereGeometry(1, w, h), p = g.attributes.position, t = [-.52, -.84, .12], l = hyp(...t);
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const d = (x * t[0] + y * t[1] + z * t[2]) / l, a = Math.acos(clamp(d, -1, 1)), k = .46 * Math.exp(-(a * a) / .05);
     p.setXYZ(i, x * 1.13 * (1 + k * .9), y * (1 + k), z * .84 * (1 + k * .4));
@@ -67,7 +68,7 @@ export class Crowd {
     this.dis = new Float32Array(N * 2); this.body.geometry.setAttribute('aDis', new InstancedBufferAttribute(this.dis, 2).setUsage(DynamicDrawUsage)); this.body.customDepthMaterial = eatDepth();
     for (const m of [this.body, this.dot]) { m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; S.add(m); } this.body.castShadow = true; this.body.receiveShadow = true;
     // the dust: K grains per body, sitting on its skin until the body crumbles, then carried off by the wind
-    const K = this.K = low ? 52 : 120, NP = N * K, ga = Math.PI * (3 - Math.sqrt(5)), sk = [-.52, -.84, .12], skl = Math.hypot(...sk); this.gl = new Float32Array(K * 4);
+    const K = this.K = low ? 52 : 120, NP = N * K, ga = Math.PI * (3 - Math.sqrt(5)), sk = [-.52, -.84, .12], skl = hyp(...sk); this.gl = new Float32Array(K * 4);
     for (let j = 0; j < K; j++) { const y = 1 - (j + .5) / K * 2, rr = Math.sqrt(1 - y * y), a = j * ga; let x = Math.cos(a) * rr, z = Math.sin(a) * rr; const dd = (x * sk[0] + y * sk[1] + z * sk[2]) / skl, an = Math.acos(clamp(dd, -1, 1)), k = .46 * Math.exp(-(an * an) / .05); this.gl.set([x * 1.13 * (1 + k * .9), y * (1 + k), z * .84 * (1 + k * .4), Math.random()], j * 4); }
     const dg = new BufferGeometry(); this.dp = new Float32Array(NP * 3); this.da = new Float32Array(NP); this.dc = new Float32Array(NP * 3); const dsz = new Float32Array(NP); for (let i = 0; i < NP; i++) dsz[i] = .55 + Math.random() * .9;
     dg.setAttribute('position', new BufferAttribute(this.dp, 3).setUsage(DynamicDrawUsage)); dg.setAttribute('aA', new BufferAttribute(this.da, 1).setUsage(DynamicDrawUsage)); dg.setAttribute('aC', new BufferAttribute(this.dc, 3).setUsage(DynamicDrawUsage)); dg.setAttribute('aS', new BufferAttribute(dsz, 1)); dg.setDrawRange(0, 0);
@@ -87,11 +88,11 @@ export class Crowd {
   size(w, vh) {
     this.w = w; this.H = Math.round(vh + this.margin * 2); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.tier || 0) >= 3 ? .9 : this.tier ? 1.15 : this.low ? 1.6 : 1.5)); this.r.setSize(w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio(); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
     const c = this.cam; c.left = -w / 2; c.right = w / 2; c.top = this.H / 2; c.bottom = -this.H / 2; c.position.set(0, SE * 2500, CE * 2500); c.lookAt(0, 0, 0); c.updateProjectionMatrix();
-    const g = this.H / SE + 500; this.floor.scale.set(w + 600, 1, g); this.key.position.set(-420, 1100, 420); const k = this.key.shadow.camera, e = Math.hypot(w, g) / 2 + 40; k.left = -Math.max(w / 2 + 160, 400); k.right = -k.left; k.top = g / 2 + 60; k.bottom = -k.top; k.near = 10; k.far = 3200; k.updateProjectionMatrix();
+    const g = this.H / SE + 500; this.floor.scale.set(w + 600, 1, g); this.key.position.set(-420, 1100, 420); const k = this.key.shadow.camera, e = hyp(w, g) / 2 + 40; k.left = -Math.max(w / 2 + 160, 400); k.right = -k.left; k.top = g / 2 + 60; k.bottom = -k.top; k.near = 10; k.far = 3200; k.updateProjectionMatrix();
   }
   // called with the real time between frames; three slow seconds in a row and it gives something up
   pace(ms) {
-    if (ms > 250) return; this.ema = (this.ema ?? 16) * .97 + ms * .03; this.slow = this.ema > 20.5 ? (this.slow || 0) + ms : 0; if (this.slow < 900 || (this.tier || 0) >= 3) return; this.slow = 0; this.ema = 16; this.tier = (this.tier || 0) + 1;
+    if (ms > 250) return; this.ema = (this.ema ?? 16) * .97 + ms * .03; this.slow = this.ema > 27 ? (this.slow || 0) + ms : 0; if (this.slow < 1400 || (this.tier || 0) >= 3) return; this.slow = 0; this.ema = 16; this.tier = (this.tier || 0) + 1;
     if (this.tier === 1) this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.15)); if (this.tier === 2) { this.r.shadowMap.autoUpdate = false; this.key.castShadow = false; this.floor.visible = false; } if (this.tier === 3) this.r.setPixelRatio(.9); this.r.setSize(this.w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio();
   }
   dim(v) { if (Math.abs(v - (this.dv ?? -1)) < .004) return; this.dv = v; this.key.intensity = (this.low ? 1.9 : 1.75) * (1 - .42 * v); this.sky.intensity = (this.low ? 1.5 : 1.15) * (1 - .78 * v); this.s.environmentIntensity = .34 * (1 - .85 * v); }
@@ -110,11 +111,11 @@ export class Crowd {
     for (; j < rest.length; j++) { const o = rest[j]; o.on = false; o.ts = 0; o.jump = false; o.fix = false; }
   }
   shift(dy) { for (const o of this.m) if (o.fix && o.on) { o.y += dy; o.ty += dy; } }
-  cheer(x, y, a = 1) { for (const o of this.m) if (o.s > .3) { const d = Math.hypot(o.x - x, o.y - y); o.hop = { t: d / 900, v: a * rnd(260, 430) }; } }
-  hit(x, y) { let b = null, q = 1e9; for (const o of this.m) { if (o.s < .5 || o === this.you) continue; const cy = o.y - (o.h + o.r * 1.15) * CE, d = Math.hypot(x - o.x, (y - cy)); if (d < o.r * 1.2 && o.y > (b?.y ?? -1e9)) { b = o; q = d; } } return b; }
+  cheer(x, y, a = 1) { for (const o of this.m) if (o.s > .3) { const d = hyp(o.x - x, o.y - y); o.hop = { t: d / 900, v: a * rnd(260, 430) }; } }
+  hit(x, y) { let b = null, q = 1e9; for (const o of this.m) { if (o.s < .5 || o === this.you) continue; const cy = o.y - (o.h + o.r * 1.15) * CE, d = hyp(x - o.x, (y - cy)); if (d < o.r * 1.2 && o.y > (b?.y ?? -1e9)) { b = o; q = d; } } return b; }
   blocked(x, y, r) { const po = this.pinOff || 0; for (const b of this.obs) { const dy = b.pin ? po : 0; if (x > b.x0 - r * 1.2 - GAP && x < b.x1 + r * 1.2 + GAP && y > b.y0 + dy - r * .5 - GAP && y < b.y1 + dy + r * 1.95 + GAP) return dy ? { x0: b.x0, x1: b.x1, y0: b.y0 + dy, y1: b.y1 + dy } : b; } return null; } // things in the pinned hero move with it
   step(dt, scroll, vh, t) {
-    const M = this.m, cs = 96, G = this.cell; G.clear(); const y0 = scroll - 500, y1 = scroll + vh + 500, you = this.you;
+    const M = this.m, cs = 96, G = this.cell; for (const a of G.values()) a.length = 0; const gm = new Map(); const y0 = scroll - 500, y1 = scroll + vh + 500, you = this.you;
     for (const o of M) { if (o.s < .05) continue; const k = (o.x / cs | 0) * 4096 + (o.y / SE / cs | 0); let a = G.get(k); if (!a) G.set(k, a = []); a.push(o); }
     for (const o of M) {
       if (o.wait > 0) { o.wait -= dt; if (o.wait <= 0 && o.jump) { o.ts = 1; } else if (o.s > .04) { /* still ducking */ } }
@@ -123,26 +124,27 @@ export class Crowd {
       if (o.jump) o.ts = 0; const T = o.ts; o.vs += ((T - o.s) * (T ? 210 : 420) - o.vs * (T ? 15 : 34)) * dt; o.s = Math.max(0, o.s + o.vs * dt); if (o.s <= 0 && !T) { o.vs = 0; if (!o.on) continue; if (o.jump && o.wait > 0) continue; }
       if (!o.jump) o.r += ((o.ro ?? o.r) - o.r) * Math.min(1, dt * 6);
       if (o !== you && !o.jump) {
-        const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), v = Math.min(620, d * 4.2); const ax = d > 1 ? dx / d * v : 0, ay = d > 1 ? dy / d * v : 0; o.vx += (ax - o.vx) * Math.min(1, dt * 9); o.vy += (ay - o.vy) * Math.min(1, dt * 9);
+        const dx = o.tx - o.x, dy = o.ty - o.y, d = hyp(dx, dy), v = Math.min(620, d * 4.2); const ax = d > 1 ? dx / d * v : 0, ay = d > 1 ? dy / d * v : 0; o.vx += (ax - o.vx) * Math.min(1, dt * 9); o.vy += (ay - o.vy) * Math.min(1, dt * 9);
         // you walk up, they shuffle back
-        if (!o.lock) { const ex = o.x - you.x, ez = (o.y - you.y) / SE, q = Math.hypot(ex, ez), w = (you.r + o.r) * 1.9; if (q < w && you.s > .4) { const f = (1 - q / w) * 2600; o.vx += ex / (q || 1) * f * dt; o.vy += ez / (q || 1) * SE * f * dt; } }
+        if (!o.lock) { const ex = o.x - you.x, ez = (o.y - you.y) / SE, q = hyp(ex, ez), w = (you.r + o.r) * 1.9; if (q < w && you.s > .4) { const f = (1 - q / w) * 2600; o.vx += ex / (q || 1) * f * dt; o.vy += ez / (q || 1) * SE * f * dt; } }
       }
-      if (o.th < 1 && o.h < 6 && !o.lock) { // elbow room
+      const far = o.y < y0 || o.y > y1;
+      if (!far && o.th < 1 && o.h < 6 && !o.lock) { // elbow room (only near the screen)
         const cx = o.x / cs | 0, cz = o.y / SE / cs | 0;
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G.get((cx + a) * 4096 + cz + b); if (!L) continue; for (const p of L) { if (p === o || p.th > 1) continue; const ex = o.x - p.x, ez = (o.y - p.y) / SE, q = ex * ex + ez * ez, w = (o.r * o.s + p.r * p.s) * 1.06; if (q < w * w && q > .01) { const l = Math.sqrt(q), f = (w - l) * (p === you ? 9 : 7); o.vx += ex / l * f; o.vy += ez / l * SE * f; } } }
       }
       o.x += o.vx * dt; o.y += o.vy * dt;
-      if (!o.lock && !o.fly) { const b = this.blocked(o.x, o.y, o.r); if (!b) o.st = 0; if (b) { if (o !== you && !o.jump && (o.st = (o.st || 0) + dt) > .22 && Math.hypot(o.tx - o.x, o.ty - o.y) > 36) { o.jump = true; o.ts = 0; o.wait = .05; o.st = 0; } // stuck behind something: duck, and come up where you belong
+      if (!o.lock && !o.fly && !far) { const b = this.blocked(o.x, o.y, o.r); if (!b) o.st = 0; if (b) { if (o !== you && !o.jump && (o.st = (o.st || 0) + dt) > .22 && hyp(o.tx - o.x, o.ty - o.y) > 36) { o.jump = true; o.ts = 0; o.wait = .05; o.st = 0; } // stuck behind something: duck, and come up where you belong
         const L = o.x - (b.x0 - o.r * 1.2 - GAP), Rr = b.x1 + o.r * 1.2 + GAP - o.x, U = o.y - (b.y0 - o.r * .5 - GAP), D = b.y1 + o.r * 1.95 + GAP - o.y, m = Math.min(L, Rr, U, D); const g = Math.min(1, dt * 22); if (m === L) { o.x -= L * g; o.vx = Math.min(0, o.vx); } else if (m === Rr) { o.x += Rr * g; o.vx = Math.max(0, o.vx); } else if (m === U) { o.y -= U * g; o.vy = Math.min(0, o.vy); } else { o.y += D * g; o.vy = Math.max(0, o.vy); } } }
       if (this.still) { o.hop = null; if (o !== you && !o.jump && o.on) { o.x = o.tx; o.y = o.ty; o.h = o.th; o.vx = o.vy = o.vh = 0; } o.s = o.ts; } // reduced motion: they simply stand where they belong
       // hops: from walking, from cheering, from being poked
-      const sp = Math.hypot(o.vx, o.vy); if (o.hop) { o.hop.t -= dt; if (o.hop.t <= 0) { if (o.h <= o.th + 2) { o.vh = o.hop.v; o.vq = -6; } o.hop = null; } }
+      const sp = hyp(o.vx, o.vy); if (o.hop) { o.hop.t -= dt; if (o.hop.t <= 0) { if (o.h <= o.th + 2) { o.vh = o.hop.v; o.vq = -6; } o.hop = null; } }
       if (!this.still && sp > 55 && o.h <= o.th + .5 && o.vh <= 0) { o.vh = Math.min(250, 90 + sp * .34); o.vq = -3.5; }
       o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o === you && o.h < fl - 2) { o.h += (fl - o.h) * Math.min(1, dt * 9); o.vh = 0; } else if (o.h < fl) { if (o.vh < -60) { o.vq += Math.min(9, -o.vh * .022); } o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
       o.vq += (-o.sq * 260 - o.vq * 13) * dt; o.sq += o.vq * dt;
       // where to look
-      const L = o.look || this.gaze, gx = L ? (L.x ?? L().x) : you.x, gy = L ? (L.y ?? L().y) : you.y; let dx = gx - o.x + o.lx * 60, dz = (gy - o.y) / SE + o.lz * 60; const dl = Math.hypot(dx, dz) || 1, near = Math.min(1, dl / 70);
-      let fx = dx / dl * .95 * near, fz = dz / dl * .72 * near + .62, fy = .66; if (o === you) { fx = clamp(o.vx / 420, -.8, .8) + (o.lookx || 0); fz = .9 + clamp(o.vy / 700, -.5, .3); } const fl_ = Math.hypot(fx, fy, fz), g = Math.min(1, dt * 7.5); o.fx += (fx / fl_ - o.fx) * g; o.fy += (fy / fl_ - o.fy) * g; o.fz += (fz / fl_ - o.fz) * g;
+      const L = o.look || this.gaze; let GP = you; if (L) { if (L.x != null) GP = L; else { GP = gm.get(L); if (!GP) { GP = L(); gm.set(L, GP); } } } const gx = GP.x, gy = GP.y; let dx = gx - o.x + o.lx * 60, dz = (gy - o.y) / SE + o.lz * 60; const dl = hyp(dx, dz) || 1, near = Math.min(1, dl / 70);
+      let fx = dx / dl * .95 * near, fz = dz / dl * .72 * near + .62, fy = .66; if (o === you) { fx = clamp(o.vx / 420, -.8, .8) + (o.lookx || 0); fz = .9 + clamp(o.vy / 700, -.5, .3); } const fl_ = hyp(fx, fy, fz), g = Math.min(1, dt * 7.5); o.fx += (fx / fl_ - o.fx) * g; o.fy += (fy / fl_ - o.fy) * g; o.fz += (fz / fl_ - o.fz) * g;
       o.bl -= dt; if (o.bl < 0) { o.b = 1; o.bl = rnd(1.8, 6); } o.b = Math.max(0, o.b - dt * 6.5); const mt = typeof o.say === 'function' ? o.say() : o.say || 0; o.mo += (mt - o.mo) * Math.min(1, dt * 20);
       o.c.lerp(o.tc, Math.min(1, dt * 6));
     }
@@ -156,7 +158,7 @@ export class Crowd {
       const dd = this.disFn ? this.disFn(o) : 0; o.dd = dd; if (dd >= .999) continue;
       const r = o.r * o.s * (1 - dd * .1), sy = 1 - o.sq * .09 + (this.still ? 0 : Math.sin(t * 2.2 + o.ph) * .012), sx = 1 + o.sq * .05;
       const fx = o.fx, fy = o.fy, fz = o.fz; let ux = clamp(-o.vx * .00035, -.35, .35) + (this.still ? 0 : Math.sin(t * 1.4 + o.ph) * .02), uy = 1, uz = 0; // lean into the walk
-      let rx = uy * fz - uz * fy, ry = uz * fx - ux * fz, rz = ux * fy - uy * fx; const rl = Math.hypot(rx, ry, rz); rx /= rl; ry /= rl; rz /= rl; const vx = fy * rz - fz * ry, vy = fz * rx - fx * rz, vz = fx * ry - fy * rx;
+      let rx = uy * fz - uz * fy, ry = uz * fx - ux * fz, rz = ux * fy - uy * fx; const rl = hyp(rx, ry, rz); rx /= rl; ry /= rl; rz /= rl; const vx = fy * rz - fz * ry, vy = fz * rx - fx * rz, vz = fx * ry - fy * rx;
       const X = o.x - this.w / 2, Y = o.h + r * 1.2 * sy, Z = (o.y - yc) / SE, a = r * sx, b = r * sy;
       const q = this.night(o), cr = o.c.r * q, cg = o.c.g * q, cb = o.c.b * (q + (1 - q) * .12);
       if (dd > .001) { // crumbling: grains leave exactly where the skin is eaten, and the wind takes them up and to the right
