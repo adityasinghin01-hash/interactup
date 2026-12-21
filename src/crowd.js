@@ -85,14 +85,14 @@ export class Crowd {
     this.margin = 90; this.w = 0;
   }
   size(w, vh) {
-    this.w = w; this.H = Math.round(vh + this.margin * 2); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.tier || 0) >= 3 ? .9 : this.tier ? 1.25 : this.low ? 1.6 : 2)); this.r.setSize(w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio(); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
+    this.w = w; this.H = Math.round(vh + this.margin * 2); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, (this.tier || 0) >= 3 ? .9 : this.tier ? 1.15 : this.low ? 1.6 : 1.5)); this.r.setSize(w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio(); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
     const c = this.cam; c.left = -w / 2; c.right = w / 2; c.top = this.H / 2; c.bottom = -this.H / 2; c.position.set(0, SE * 2500, CE * 2500); c.lookAt(0, 0, 0); c.updateProjectionMatrix();
     const g = this.H / SE + 500; this.floor.scale.set(w + 600, 1, g); this.key.position.set(-420, 1100, 420); const k = this.key.shadow.camera, e = Math.hypot(w, g) / 2 + 40; k.left = -Math.max(w / 2 + 160, 400); k.right = -k.left; k.top = g / 2 + 60; k.bottom = -k.top; k.near = 10; k.far = 3200; k.updateProjectionMatrix();
   }
   // called with the real time between frames; three slow seconds in a row and it gives something up
   pace(ms) {
-    if (ms > 250) return; this.ema = (this.ema ?? 16) * .97 + ms * .03; this.slow = this.ema > 27 ? (this.slow || 0) + ms : 0; if (this.slow < 1400 || (this.tier || 0) >= 3) return; this.slow = 0; this.ema = 16; this.tier = (this.tier || 0) + 1;
-    if (this.tier === 1) this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); if (this.tier === 2) { this.r.shadowMap.autoUpdate = false; this.key.castShadow = false; this.floor.visible = false; } if (this.tier === 3) this.r.setPixelRatio(.9); this.r.setSize(this.w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio();
+    if (ms > 250) return; this.ema = (this.ema ?? 16) * .97 + ms * .03; this.slow = this.ema > 20.5 ? (this.slow || 0) + ms : 0; if (this.slow < 900 || (this.tier || 0) >= 3) return; this.slow = 0; this.ema = 16; this.tier = (this.tier || 0) + 1;
+    if (this.tier === 1) this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.15)); if (this.tier === 2) { this.r.shadowMap.autoUpdate = false; this.key.castShadow = false; this.floor.visible = false; } if (this.tier === 3) this.r.setPixelRatio(.9); this.r.setSize(this.w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio();
   }
   dim(v) { if (Math.abs(v - (this.dv ?? -1)) < .004) return; this.dv = v; this.key.intensity = (this.low ? 1.9 : 1.75) * (1 - .42 * v); this.sky.intensity = (this.low ? 1.5 : 1.15) * (1 - .78 * v); this.s.environmentIntensity = .34 * (1 - .85 * v); }
   tint(c, o = .2) { this.tc.set(c); this.to = o; this.rim.value.copy(this.tc).lerp(this.white, .5); } // light bounces up off whatever colour they stand on

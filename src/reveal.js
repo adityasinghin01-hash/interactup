@@ -1,7 +1,7 @@
 // Things arrive as you scroll, and leave as you scroll on: nothing just slides under the header.
 // Coming in: headings rise letter by letter, stretched, then settle (rebuilt from React Bits' ScrollFloat);
-// paragraphs come into focus word by word (from React Bits' ScrollReveal); cards and buttons rise in, left to right.
-// Going out (near the top of the screen): letters lift and stretch away left to right, words blur out, cards lift and fade.
+// paragraphs rise in word by word (after React Bits' ScrollReveal, without blur: blur is slow in Safari); cards and buttons rise in, left to right.
+// Going out (near the top of the screen): letters lift and stretch away left to right, words lift and fade, cards lift and fade.
 // Everything is driven by the scroll position itself, never by a timer, so scrolling back plays it all in reverse.
 const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v, out3 = t => 1 - (1 - t) ** 3, io2 = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const pageTop = el => { let y = 0, x = 0; for (let n = el; n; n = n.offsetParent) { y += n.offsetTop; x += n.offsetLeft; } return [y, x]; };
@@ -36,8 +36,8 @@ export function reveal(app) {
         q.style.translate = `0 ${((1 - k) * .62 - u * .5).toFixed(3)}em`; q.style.scale = `1 ${((1 + (1 - k) * 1.1) * (1 + u * .7)).toFixed(3)}`;
       } else if (it.kind === 'p') {
         const t = c01(e * 1.6 - i / n * .6), u = io2(c01(x * 1.5 - i / n * .5));
-        if (t >= 1 && u <= 0) { q.style.opacity = q.style.filter = ''; return; }
-        q.style.opacity = ((.1 + .9 * t) * (1 - u)).toFixed(3); const bl = (1 - t) * 5 + u * 6; q.style.filter = bl > .05 ? `blur(${bl.toFixed(2)}px)` : '';
+        if (t >= 1 && u <= 0) { q.style.opacity = q.style.translate = ''; return; }
+        q.style.opacity = ((.1 + .9 * t) * (1 - u)).toFixed(3); q.style.translate = `0 ${((1 - out3(t)) * .45 - u * .35).toFixed(3)}em`;
       } else {
         const t = c01(e * 1.3 - (it.lag || 0)), k = out3(t), u = io2(c01(x * 1.2 - (it.lag || 0) * .5));
         if (t >= 1 && u <= 0) { q.style.opacity = q.style.translate = q.style.scale = ''; return; }

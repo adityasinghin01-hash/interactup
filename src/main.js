@@ -1,7 +1,7 @@
 import Lenis from 'lenis';
 import { mob, rows, ring, pyramid, shape } from './forms.js';
 import { sound } from './sound.js'; import { listen, meter } from './listen.js';
-import { parts } from './parts.js'; import { reveal } from './reveal.js'; import { bgfx } from './bg.js'; import './trip.css';
+import { parts } from './parts.js'; import { reveal } from './reveal.js'; import './trip.css';
 
 window.__iu = 1;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -11,7 +11,7 @@ root.classList.add('js');
 const ME = (() => { try { return JSON.parse(localStorage.getItem('iu-me')) || {}; } catch { return {}; } })(), fresh = /[?&]fresh\b/.test(location.search);
 const back = !fresh && (ME.n || 0) > 0 && !sessionStorage.getItem('iu-seen'); ME.n = (ME.n || 0) + 1; ME.t = Date.now(); ME.seen ||= [];
 const keep = () => { try { localStorage.setItem('iu-me', JSON.stringify(ME)); } catch { } }; keep();
-const lenis = reduced ? null : new Lenis({ lerp: .072, wheelMultiplier: .78, touchMultiplier: .9 });
+const lenis = reduced ? null : new Lenis({ lerp: .15, wheelMultiplier: .9 });
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
 const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' }), you = crowd.you;
 const app = window.__app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, dk: 0, active: null, arenas: {}, ready: false, floor: [], forms: { mob, rows, ring, pyramid, shape } };
@@ -51,19 +51,13 @@ app.skyAt = () => TH.c; app.theme = TH;
 const sky = $('#sky'); let skyK = '', fgK = '';
 /* the stage lights: a pool of light that follows you, darker edges, a floor of seat dots, paper grain. Colours blend with the sky. */
 const STL = { [BLUE]: [[150, 185, 255, .5], [6, 16, 96, .32], [255, 255, 255, .16]], [LIGHT]: [[255, 255, 255, .95], [38, 56, 150, .2], [42, 60, 150, .2]], [INK]: [[42, 92, 255, .3], [0, 0, 0, .42], [255, 255, 255, .1]] };
-const pool = sky.querySelector('.pool'), dots = sky.querySelector('.dots'); let ltK = '', px = 0, py = 0, pk = '', dk2 = '';
+const paper = sky.querySelector('.paper'), dots = sky.querySelector('.dots'); let ltK = '', px = 0, py = 0, pk = '', dk2 = '';
 const mixL = (A, B, f, j) => { const a = STL[A][j], b = STL[B][j]; return `rgb(${[0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * f)).join(' ')}/${(a[3] + (b[3] - a[3]) * f).toFixed(3)})`; };
-function stepStage(y, dt) {
-  const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--pool', mixL(TH.A, TH.B, TH.f, 0)); sky.style.setProperty('--vig', mixL(TH.A, TH.B, TH.f, 1)); sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2)); }
-  const on = you.y > y - 80 && you.y < y + VH + 80 && !app.active?.hide, a = app.active?.R;
-  const tx = on ? you.x : a ? a.x + a.w / 2 : W / 2, ty = clamp(on ? you.y - y : a ? a.y + a.h * .5 - y : VH * .5, VH * .22, VH * .78);
-  if (!px) { px = tx; py = ty; } const e = Math.min(1, dt * 2.2); px += (tx - px) * e; py += (ty - py) * e;
-  const t = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`; if (t !== pk) { pk = t; pool.style.transform = t; }
+function stepStage(y) { // one even sky: the same colour edge to edge, paper texture and seat dots drift with the scroll
+  const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2)); }
   const d = `translate3d(0,${(-(y * .3) % 28).toFixed(1)}px,0)`; if (d !== dk2) { dk2 = d; dots.style.transform = d; }
+  const q = `translate3d(0,${(-(y * .14) % 512).toFixed(1)}px,0)`; if (q !== pk) { pk = q; paper.style.transform = q; }
 }
-/* the air in the room: haze, stage beams and dust (src/bg.js). How much stage light each scene wants: */
-const FX = bgfx(sky.querySelector('.fx'), { low: small(), still: reduced }), BEAM = { load: 1, hero: 1, talks: .7, dusk: .12, min: 1.25, find: .55, end: 1 }, FXT = { ink: 0, lit: 0 };
-function stepFx(t, y, dt) { FXT.ink = TH.ink; FXT.lit = (TH.A === LIGHT ? 1 - TH.f : 0) + (TH.B === LIGHT ? TH.f : 0); FX.step(t, y, W, VH, FXT, BEAM[app.active?.id] ?? .6, app.vel, dt); }
 /* how loud the room murmurs in each scene: full around the crowd, hushed in the dark room, quiet while you talk */
 const AMB = { hero: 1, talks: .9, dusk: .45, min: .2, find: .7, open: .85, how: .6, people: .5, col: .7, com: .6, faq: .8, end: 1 };
 /* the hero words leave before the next heading arrives, at any screen height */
@@ -203,7 +197,7 @@ crowd.disFn = o => {
 crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y, dt); stepFx(t, y, dt); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7); RV.step(y);
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7); RV.step(y);
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);

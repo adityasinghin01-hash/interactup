@@ -177,17 +177,18 @@ h2.done .mk::after{transform:scaleX(1)}
 .posters .track{position:relative;z-index:1}
 .posters img{box-shadow:0 2px 3px rgb(20 28 80/.12),0 24px 36px -18px rgb(20 28 80/.55)}
 /* v5: the air in the room (src/bg.js draws haze, beams and dust here), and film grain that never sits still */
-#sky .fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-#sky .grain{inset:-160px;will-change:transform;animation:grain 1s steps(1) infinite}
-@keyframes grain{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-37px,21px,0)}20%{transform:translate3d(53px,-44px,0)}30%{transform:translate3d(-71px,-9px,0)}40%{transform:translate3d(18px,66px,0)}50%{transform:translate3d(-12px,-73px,0)}60%{transform:translate3d(88px,34px,0)}70%{transform:translate3d(-55px,57px,0)}80%{transform:translate3d(41px,-18px,0)}90%{transform:translate3d(-90px,-50px,0)}}
-@media (prefers-reduced-motion:reduce){#sky .grain{animation:none}}
 /* v5: a heading's marker and its full stop leave with its letters */
 h2 .mk::after,h2 .pd{opacity:calc(1 - var(--x,0))}
 /* v5: the sound button says hello once (sound is off until you turn it on) */
 #snd{position:relative}#snd.hint::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--yellow,#FFD02E);animation:sndh 1.5s 2 cubic-bezier(.2,.8,.2,1);pointer-events:none}
 @keyframes sndh{from{transform:scale(.85);opacity:1}to{transform:scale(1.45);opacity:0}}
 /* v5: the dark room's edges melt into the haze instead of cutting across it */
-.stage{-webkit-mask:linear-gradient(transparent,#000 56px,#000 calc(100% - 200px),transparent);mask:linear-gradient(transparent,#000 56px,#000 calc(100% - 200px),transparent)}
 /* v5: the signs stand in one row on any laptop; the busiest one gives up width first */
 @media (min-width:901px){.field{flex-wrap:nowrap;max-width:1660px;margin-inline:auto}.plot{min-width:212px}}
 .sign .go span,.sign .go b{text-wrap:balance}
+/* v5.1: one even sky — no light pool, no dark corners, no haze. Paper texture + seat dots, both drifting with the scroll */
+#sky .dots{-webkit-mask:none;mask:none}
+#sky .paper{left:0;right:0;top:0;height:calc(100% + 512px);background:url(/paper.webp) 0 0/512px 512px;opacity:.26;will-change:transform}
+#sky .grain{opacity:.35}
+.rv{display:inline-block}
+#nav::before{background:linear-gradient(color-mix(in srgb,var(--hb,transparent) 88%,transparent) calc(100% - 56px),transparent)}
