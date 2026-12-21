@@ -1,3 +1,4 @@
+// One-off tool: run `npm i --no-save potrace` first (kept out of the project because of a known flaw in one of its parts).
 import sharp from 'sharp'; import potrace from 'potrace'; import fs from 'node:fs';
 const L=process.argv[2];
 const trace=(b,o)=>new Promise((r,j)=>potrace.trace(b,o,(e,s)=>e?j(e):r(s.match(/ d="([^"]+)"/)[1])));
