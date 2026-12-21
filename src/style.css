@@ -195,3 +195,7 @@ h2 .mk::after,h2 .pd{opacity:calc(1 - min(1,var(--x,0) * 1.25))}
 /* letters and words in and out, worked out here from --e (in) and --x (out) on the heading or paragraph */
 .rvh .rc{--t:clamp(0,calc(var(--e,1) * 1.7 - var(--i) / var(--n) * .7),1);--k:calc(1 - (1 - var(--t)) * (1 - var(--t)) * (1 - var(--t)));--u0:clamp(0,calc(var(--x,0) * 1.6 - var(--i) / var(--n) * .6),1);--u:calc(var(--u0) * var(--u0) * (3 - 2 * var(--u0)));opacity:calc(min(1,var(--t) * 1.8) * (1 - var(--u)));translate:0 calc((1 - var(--k)) * .62em - var(--u) * .5em);scale:1 calc((1 + (1 - var(--k)) * 1.1) * (1 + var(--u) * .7))}
 .rvp .rv{--t:clamp(0,calc(var(--e,1) * 1.6 - var(--i) / var(--n) * .6),1);--u0:clamp(0,calc(var(--x,0) * 1.5 - var(--i) / var(--n) * .5),1);--u:calc(var(--u0) * var(--u0) * (3 - 2 * var(--u0)));opacity:calc((.1 + .9 * var(--t)) * (1 - var(--u)));translate:0 calc((1 - var(--t)) * (1 - var(--t)) * .45em - var(--u) * .35em)}
+#sky .velvet{left:0;right:0;top:0;height:calc(100% + 256px);background:url(/velvet.webp) 0 0/256px 256px;opacity:0;will-change:transform}
+#sky .weave{left:0;right:0;top:0;height:calc(100% + 128px);background:url(/weave.webp) 0 0/128px 128px;opacity:0;will-change:transform}
+/* photos, posters, signs and the map leave like the text does; each is one GPU layer so fading it costs nothing */
+.posters,#tripmap,#faces .fc,#field .plot{will-change:transform,opacity}

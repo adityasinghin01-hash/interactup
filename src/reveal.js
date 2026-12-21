@@ -16,12 +16,12 @@ export function reveal(app) {
     const label = el.textContent.replace(/\s+/g, ' ').trim(); walk(el); el.setAttribute('aria-label', label); const P = [...el.querySelectorAll('.' + cls)]; P.forEach((q, i) => q.style.setProperty('--i', i)); el.style.setProperty('--n', Math.max(1, P.length)); el.classList.add(chars ? 'rvh' : 'rvp'); return P;
   };
   const add = (el, kind, parts) => { known.add(el); items.push({ el, kind, parts }); };
-  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > fieldset, .foot > p, .foot .tile, .tlab, .topic, .clip, .asof, .calnote, .who, #brief, .rng, .foot small';
+  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > fieldset, .foot > p, .foot .tile, .tlab, .topic, .clip, .asof, .calnote, .who, #brief, .rng, .foot small, .posters, #faces .fc, #field .plot, #tripmap';
   // things drawn later (questions, chips) are picked up the next time the page is measured
   const scan = () => {
     for (const h of $$('main h2, footer h2')) if (!known.has(h)) add(h, 'h', split(h, 'rc', true));
     for (const p of $$('main .hd p, footer #say label')) if (!known.has(p)) add(p, 'p', split(p, 'rv', false));
-    for (const el of $$(CARDS)) if (!known.has(el) && !el.closest('#top, .rmap, #tripmap, .posters') && !items.some(it => it.el.contains(el) && it.kind === 'c')) add(el, 'c', [el]);
+    for (const el of $$(CARDS)) if (!known.has(el) && !el.parentElement?.closest('#top, .rmap, #tripmap, .posters') && !items.some(it => it.el.contains(el) && it.kind === 'c')) add(el, 'c', [el]);
   };
   scan();
 

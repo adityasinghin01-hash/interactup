@@ -54,10 +54,15 @@ const sky = $('#sky'); let skyK = '', fgK = '';
 const STL = { [BLUE]: [[150, 185, 255, .5], [6, 16, 96, .32], [255, 255, 255, .16]], [LIGHT]: [[255, 255, 255, .95], [38, 56, 150, .2], [42, 60, 150, .2]], [INK]: [[42, 92, 255, .3], [0, 0, 0, .42], [255, 255, 255, .1]] };
 const paper = sky.querySelector('.paper'), dots = sky.querySelector('.dots'); let ltK = '', px = 0, py = 0, pk = '', dk2 = '';
 const mixL = (A, B, f, j) => { const a = STL[A][j], b = STL[B][j]; return `rgb(${[0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * f)).join(' ')}/${(a[3] + (b[3] - a[3]) * f).toFixed(3)})`; };
-function stepStage(y) { // one even sky: the same colour edge to edge, paper texture and seat dots drift with the scroll
-  const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2)); }
+/* one even sky per screen, each with its own cloth: paper on the light screens, velvet in the dark room, a fine weave on blue.
+   They cross-fade with the colour and drift with the scroll; a cloth that is not showing is switched off. */
+const CL = [[paper, 512, .14, .26, 'lit'], [sky.querySelector('.velvet'), 256, .1, .6, 'ink'], [sky.querySelector('.weave'), 128, .14, .5, 'blu']].map(([el, n, k, o, w]) => ({ el, n, k, o, w, op: -1, tr: '' }));
+function stepStage(y) {
+  const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2));
+    const lit = (TH.A === LIGHT ? 1 - TH.f : 0) + (TH.B === LIGHT ? TH.f : 0), ink = TH.ink, W = { lit, ink, blu: Math.max(0, 1 - lit - ink) };
+    for (const c of CL) { const o = Math.round(W[c.w] * c.o * 100) / 100; if (o !== c.op) { c.op = o; c.el.style.opacity = o; c.el.style.visibility = o < .01 ? 'hidden' : ''; } } }
   const d = `translate3d(0,${(-(y * .3) % 28).toFixed(1)}px,0)`; if (d !== dk2) { dk2 = d; dots.style.transform = d; }
-  const q = `translate3d(0,${(-(y * .14) % 512).toFixed(1)}px,0)`; if (q !== pk) { pk = q; paper.style.transform = q; }
+  for (const c of CL) { if (c.op < .01) continue; const t = `translate3d(0,${(-(y * c.k) % c.n).toFixed(1)}px,0)`; if (t !== c.tr) { c.tr = t; c.el.style.transform = t; } }
 }
 /* how loud the room murmurs in each scene: full around the crowd, hushed in the dark room, quiet while you talk */
 const AMB = { hero: 1, talks: .9, dusk: .45, min: .2, find: .7, open: .85, how: .6, people: .5, col: .7, com: .6, faq: .8, end: 1 };

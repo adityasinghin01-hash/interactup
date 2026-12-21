@@ -142,6 +142,7 @@ export class Crowd {
       if (!this.still && sp > 55 && o.h <= o.th + .5 && o.vh <= 0) { o.vh = Math.min(250, 90 + sp * .34); o.vq = -3.5; }
       o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o === you && o.h < fl - 2) { o.h += (fl - o.h) * Math.min(1, dt * 9); o.vh = 0; } else if (o.h < fl) { if (o.vh < -60) { o.vq += Math.min(9, -o.vh * .022); } o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
       o.vq += (-o.sq * 260 - o.vq * 13) * dt; o.sq += o.vq * dt;
+      if (far) continue; // off screen: nobody sees where it looks or its colour
       // where to look
       const L = o.look || this.gaze; let GP = you; if (L) { if (L.x != null) GP = L; else { GP = gm.get(L); if (!GP) { GP = L(); gm.set(L, GP); } } } const gx = GP.x, gy = GP.y; let dx = gx - o.x + o.lx * 60, dz = (gy - o.y) / SE + o.lz * 60; const dl = hyp(dx, dz) || 1, near = Math.min(1, dl / 70);
       let fx = dx / dl * .95 * near, fz = dz / dl * .72 * near + .62, fy = .66; if (o === you) { fx = clamp(o.vx / 420, -.8, .8) + (o.lookx || 0); fz = .9 + clamp(o.vy / 700, -.5, .3); } const fl_ = hyp(fx, fy, fz), g = Math.min(1, dt * 7.5); o.fx += (fx / fl_ - o.fx) * g; o.fy += (fy / fl_ - o.fy) * g; o.fz += (fz / fl_ - o.fz) * g;
@@ -181,6 +182,6 @@ export class Crowd {
     }
     this.body.count = n; this.dot.count = n * 3; this.body.instanceMatrix.needsUpdate = this.dot.instanceMatrix.needsUpdate = col.needsUpdate = ec.needsUpdate = true; this.body.geometry.attributes.aDis.needsUpdate = true;
     const dg = this.dust.geometry; if (np || this.np) { dg.setDrawRange(0, np); dg.attributes.position.needsUpdate = dg.attributes.aA.needsUpdate = dg.attributes.aC.needsUpdate = true; } this.np = np;
-    this.canvas.style.transform = `translate3d(0,${scroll - this.margin}px,0)`; this.r.render(this.s, this.cam);
+    this.canvas.style.transform = `translate3d(0,${scroll - this.margin}px,0)`; if (this.key.castShadow) { this.r.shadowMap.autoUpdate = false; this.r.shadowMap.needsUpdate = (this.sf = (this.sf || 0) + 1) % 2 === 1; } this.r.render(this.s, this.cam); // shadows refresh every other frame: half the cost, no visible difference
   }
 }
