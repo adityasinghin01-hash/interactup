@@ -24,7 +24,7 @@ function measure() {
   const w = root.clientWidth, h = innerHeight; if (w !== W || Math.abs(h - VH) > 110) { W = w; VH = h; crowd.size(w, Math.max(h, 500)); for (const a of Object.values(app.arenas)) a.k = ''; } app.w = W; app.vh = VH;
   app.pinLen = Math.max(0, $('#top').offsetHeight - $('#top .pin').offsetHeight); app.pinA = crowd.pinA0 = clamp(app.scroll, 0, app.pinLen); crowd.pinOff = 0;
   crowd.obs = !app.ready ? [] : $$('[data-ob]').map(e => { const b = box(e); return { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, pin: !!e.closest('.pin') }; }).filter(b => b.x1 > b.x0);
-  fitBack(); app.placed(); for (const a of Object.values(app.arenas)) { const R = a.R = box(a.el), k = [R.x, R.y, R.w, R.h].map(Math.round).join(); if (app.ready && (a.in || tab.done[a.id]) && a.k !== k) seat(a, a.id !== 'hero' || a.in); a.k = k; }
+  fitBack(); app.placed(); app.fitEnd(); for (const a of Object.values(app.arenas)) { const R = a.R = box(a.el), k = [R.x, R.y, R.w, R.h].map(Math.round).join(); if (app.ready && (a.in || tab.done[a.id]) && a.k !== k) seat(a, a.id !== 'hero' || a.in); a.k = k; }
   paintSky(); measureHero(); placeLetters(); pillTo(); RV.measure();
 }
 app.relayout = () => { dirty = 2; };
