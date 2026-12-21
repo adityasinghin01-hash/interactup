@@ -30,10 +30,10 @@ function measure() {
 app.relayout = () => { dirty = 2; };
 // headings always land at the same height, clear of the header
 app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : Math.max(0, box($(h + ' h2') || el).y - (small() ? 36 : 132)); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.05 }) : scrollTo({ top: t, behavior: now || reduced ? 'instant' : 'smooth' }); };
-// Once the hero has played and is out of sight, stop pinning it. The page gets shorter above you, so the scroll moves by the same amount and nothing on screen changes.
-let still = 0; function unpin(dt) {
-  still = Math.abs(app.vel) < 2 && !lenis?.isScrolling && !P.down ? still + dt : 0; if (!tab.done.hero || !app.pinLen || still < .4 || app.scroll < app.pinLen + VH) return;
-  const d = app.pinLen, y = app.scroll - d; root.style.setProperty('--pin', '0px'); crowd.move(-d); for (const a of Object.values(app.arenas)) { a.park.y -= d; if (a.home) a.home.y -= d; a.move?.(-d); } if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo({ top: y, behavior: 'instant' }); app.scroll = y; app.vel = 0; for (const a of Object.values(app.arenas)) { const R = box(a.el); a.k = [R.x, R.y, R.w, R.h].map(Math.round).join(); } measure();
+// Once the hero has played, it no longer needs to hold the page still. The extra space goes when you are back at the very top: everything that moves is below the screen, so nothing is seen to move.
+function unpin() {
+  if (!tab.done.hero || !app.pinLen || app.scroll > 1 || P.down) return; const d = app.pinLen; root.style.setProperty('--pin', '0px'); crowd.move(-d, 'hero'); lenis?.resize();
+  for (const a of Object.values(app.arenas)) { if (a.id !== 'hero') { a.park.y -= d; if (a.home) a.home.y -= d; a.move?.(-d); } const R = box(a.el); a.k = [R.x, R.y, R.w, R.h].map(Math.round).join(); } measure();
 }
 
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll ----------
@@ -110,7 +110,8 @@ if (back) { ha.textContent = ME.name ? `Look who’s back, ${ME.name}.` : 'Look 
 {
   const txt = ha.textContent, words = txt.split(' '), yel = i => i === words.length - 1 && (!back || ME.name); let k = 0; ha.replaceChildren();
   const sr = document.createElement('span'), vis = document.createElement('span'); sr.className = 'sr'; sr.textContent = txt; vis.setAttribute('aria-hidden', 'true');
-  words.forEach((w, i) => { const wd = document.createElement('span'); wd.className = 'wd'; for (const ch of w) { const l = document.createElement('span'); l.className = 'l' + (yel(i) ? ' yu' : ''); l.style.setProperty('--k', k++); l.textContent = ch; wd.append(l); } vis.append(wd, ' '); });
+  const tail = document.createElement('span'); tail.className = 'nb'; /* the last two words always share a line */
+  words.forEach((w, i) => { const wd = document.createElement('span'); wd.className = 'wd'; for (const ch of w) { const l = document.createElement('span'); l.className = 'l' + (yel(i) ? ' yu' : ''); l.style.setProperty('--k', k++); l.textContent = ch; wd.append(l); } if (i < words.length - 2 || back) vis.append(wd, ' '); else { tail.append(wd, i < words.length - 1 ? ' ' : ''); if (!tail.isConnected) vis.append(tail); } });
   ha.append(sr, vis); LT = [...ha.querySelectorAll('.l')].map((e, i) => ({ e, i, x: 0, y: 0, rx: 0, ry: 0, b: 0, t: '' })); if (!reduced) ht.classList.add('wr');
 }
 // a returning visitor's greeting is longer: shrink it until it sits in three lines, like the first-visit headline
@@ -156,17 +157,17 @@ function arrive(id) {
 }
 
 // ---------- the loop ----------
-const tick = parts(app); let prev = 0, half = false, cacc = 0, ema = 16, slow = 0;
+const tick = parts(app); let prev = 0, still = 0, half = false, cacc = 0, ema = 16, slow = 0;
 function pace(ms) { if (ms > 250 || document.hidden) return; ema = ema * .97 + ms * .03; slow = ema > 24 ? slow + ms : Math.max(0, slow - ms); if (slow > 2500 && still > .2 && crowd.q > .8) { crowd.scale(Math.max(.8, Math.min(crowd.q, devicePixelRatio) - .25)); slow = 0; ema = 16; } } // a device that keeps struggling gets a lighter picture, and only while the page is at rest
 function loop(t) {
   requestAnimationFrame(loop); if (app.ready) pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0 && !--dirty) measure(); if (app.ready) { pick(); unpin(dt); } app.pinA = clamp(app.scroll, 0, app.pinLen || 0); crowd.pinOff = app.pinA - (crowd.pinA0 || 0);
+  if (dirty > 0 && !--dirty) measure(); if (app.ready) { pick(); unpin(); still = Math.abs(app.vel) < 2 ? still + dt : 0; } app.pinA = clamp(app.scroll, 0, app.pinLen || 0); crowd.pinOff = app.pinA - (crowd.pinA0 || 0);
   const a = tick(dt, t) || 0; hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(app.scroll); stepHero(app.scroll); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .6);
   if (app.ready) crowd.tint(TH.ink > .5 ? '#6f86ff' : TH.c); else crowd.tint('#ffffff'); crowd.cast('min').dark = TH.ink;
   if (!document.hidden) { const rest = crowd.calm && Math.abs(app.vel) < 3 && t - (P.m || 0) > 1200 && !app.jam && !app.amp; // everyone has settled and nobody is touching anything: half rate
     if (!rest || (half = !half)) { crowd.step(Math.min(.05, dt + cacc), app.scroll, VH, t / 1000); crowd.draw(app.scroll, t / 1000); cacc = 0; } else cacc += dt; } RV.step(app.scroll);
 }
-new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize', () => app.relayout()); addEventListener('pagehide', () => { tab.y = Math.round(app.scroll); saveTab(); });
+new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize', () => app.relayout()); addEventListener('pagehide', () => { tab.y = Math.max(0, Math.round(app.scroll - (tab.done.hero ? app.pinLen || 0 : 0))); saveTab(); });
 (async () => {
   lenis?.stop(); history.scrollRestoration = 'manual'; if (!location.hash) scrollTo(0, 0); measure(); app.loadCrowd(); requestAnimationFrame(t => { prev = t; loop(t); });
   const ld = $('#load'), t0 = performance.now(); await Promise.race([Promise.all([document.fonts.load('700 60px FG'), ...(app.first || [])]), wait(3000)]); await wait(Math.max(0, (reduced || back ? 150 : again ? 200 : 700) - (performance.now() - t0))); if (!/[?&]q=/.test(location.search)) crowd.tune(0);

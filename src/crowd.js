@@ -119,7 +119,7 @@ export class Crowd {
     for (; j < rest.length; j++) { const o = rest[j]; o.on = false; o.ts = 0; o.jump = false; o.fix = false; if (now) o.s = 0; }
     this.calm = false; return C;
   }
-  move(dy) { for (const C of Object.values(this.casts)) { for (const o of C.m) { o.y += dy; o.ty += dy; } C.y0 += dy; C.y1 += dy; } } // the page above got shorter or longer
+  move(dy, not) { for (const C of Object.values(this.casts)) { if (C.id === not) continue; for (const o of C.m) { o.y += dy; o.ty += dy; } C.y0 += dy; C.y1 += dy; } } // the page above got shorter or longer
   shift(id, dy) { const C = this.casts[id]; if (!C) return; for (const o of C.m) if (o.fix && o.on) { o.y += dy; o.ty += dy; } C.y0 += dy; C.y1 += dy; }
   near(C, a, b) { return C.y1 > a && C.y0 < b || (C.you.s > .03 && C.you.y > a && C.you.y - 200 < b); }
   cheer(id, x, y, a = 1) { for (const o of this.casts[id]?.m || []) if (o.s > .3) o.hop = { t: hyp(o.x - x, o.y - y) / 900, v: a * rnd(260, 430) }; this.calm = false; }
