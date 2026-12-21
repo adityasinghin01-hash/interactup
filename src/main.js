@@ -73,7 +73,7 @@ function seat(a, now) { const f = a.make(a.R), first = !a.in; crowd.form(a.id, f
 app.refresh = id => { const a = app.arenas[id]; if (a?.in) { a.R = box(a.el); seat(a, false); } };
 function pick() {
   let b = null, q = .22; for (const a of Object.values(app.arenas)) { const R = a.R; if (!R) continue; const v = Math.min(R.y + R.h, app.scroll + VH) - Math.max(R.y, app.scroll), k = v / Math.min(R.h, VH) + (a === app.active ? .12 : 0); if (k > q) { q = k; b = a; } }
-  if (b === app.active) return; app.active = b; if (b && !b.in) { seat(b, !!tab.done[b.id]); b.first?.(); if (b.id === 'open' || b.id === 'end') done(b.id); }
+  if (b === app.active) return; app.active = b; if (b && !b.in) { seat(b, !!tab.done[b.id]); b.first?.(); if (b.id === 'open' || b.id === 'end' || b.id === 'crew') done(b.id); }
 }
 
 // ---------- you: the yellow one. There is one in every scene; the scene you are in listens to your pointer. ----------
@@ -155,6 +155,7 @@ function arrive(id) {
 {
   const snd = $('#snd'), set = () => snd.setAttribute('aria-pressed', sound.on); set(); snd.onclick = () => { sound.unlock(); sound.toggle(); set(); };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) arrive(e.target.id); }), { rootMargin: '-45% 0px -54% 0px' }); STOPS.forEach(s => io.observe($('#' + s[0])));
+  new IntersectionObserver(es => root.classList.toggle('low', es.at(-1).isIntersecting), { rootMargin: '0px 0px -90px 0px' }).observe($('.foot'));
   mapb.onclick = async () => { if (!rmap) { try { const { routeMap } = await import('./route.js'); rmap = routeMap({ stops: STOPS.map(([id, name, line]) => ({ id, name, line })), sfx: { step: () => sound.ready && sound.tick(), win: () => { if (!sound.ready) return; sound.pluck(0, .8); setTimeout(() => sound.pluck(2, .8), 120); setTimeout(() => sound.pluck(4, .8), 240); } }, onGo: id => { lenis?.start(); setTimeout(() => app.goto('#' + id), 40); } }); rmap.setCurrent(cur || 'top'); rmap.setSeen([...seen]); rmap.el.addEventListener('open', () => lenis?.stop()); rmap.el.addEventListener('close', () => lenis?.start()); } catch { return app.goto('#find'); } } rmap.open(mapb); };
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.getAttribute('href')?.[0] === '#') { if (a.closest('.rmap')) return; e.preventDefault(); const to = $(a.hash === '#main' ? '#main' : a.hash === '#top' ? 'h1' : a.hash + ' h2'); if (to) { to.tabIndex = -1; to.focus({ preventScroll: true }); } app.goto(a.hash === '#main' ? '#top' : a.hash); } else if (a.protocol === 'https:' && a.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
 }
