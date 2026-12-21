@@ -120,6 +120,7 @@ export function parts(app) {
   const tp = $('#topic'), tt = tp.querySelector('span'), go = $('#go'), sv = $('#save'), res = $('#res'), clock = $('#clock'), clip = $('#clip'), cap = $('#cap'); let ti = 0, run = null, me = null, hold2 = false, down2 = false, sec = [], quiet = 0, lv = 0, ln = 0; tt.textContent = TOPICS[0];
   const rb = $('#roll'), AZ = 'abcdefghijklmnopqrstuvwxyz'; let rollT = 0;
   const roll = () => { if (run) return; sound.play('dice', .85, .95 + Math.random() * .1); const from = tt.textContent; ti = (ti + 1 + (Math.random() * (TOPICS.length - 2) | 0)) % TOPICS.length; const to = TOPICS[ti], n = Math.max(from.length, to.length), t0 = performance.now(), id = ++rollT; rb.classList.remove('spin'); void rb.offsetWidth; rb.classList.add('spin');
+    if (app.reduced) { tt.textContent = to; return; }
     const fr = () => { if (id !== rollT) return; const k = Math.min(1, (performance.now() - t0) / 720), done = Math.floor(k * k * n * 1.05); let o = ''; for (let i = 0; i < n; i++) { const c = to[i] ?? ''; o += i < done || c === ' ' ? c : c ? AZ[Math.random() * 26 | 0] : ''; } tt.textContent = o; if (Math.random() < .5) sound.tick(); if (k < 1) requestAnimationFrame(fr); else tt.textContent = to; }; fr(); };
   tp.onclick = roll; rb.onclick = roll;
   const au = new Audio(); au.preload = 'none'; au.src = '/audio/jam.m4a'; let lev = null, lc = -1, ca = 0, mh = null;

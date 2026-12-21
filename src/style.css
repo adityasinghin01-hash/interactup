@@ -278,3 +278,32 @@ main h2,footer h2{font-size:clamp(40px,4.4vw,76px)}
 .asof{margin-top:64px!important}
 /* the dark room fades into the next section instead of ending on a line */
 .stage{-webkit-mask:linear-gradient(#000 calc(100% - 180px),transparent);mask:linear-gradient(#000 calc(100% - 180px),transparent)}
+
+/* ===== v6b: measured fits ===== */
+/* the bulb scene: one quick pull, not a long film */
+@media (min-width:901px){#dusk{height:165vh;height:165svh}}
+/* Colleges: a wide map so the days and the price sit on the same screen */
+@media (min-width:901px){.way .tmap .tm-card svg{aspect-ratio:16/10}.way .tmap .tm-plan{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* signs: titles stay on two lines on laptop widths */
+@media (min-width:901px) and (max-width:1560px){.sign b{font-size:21px}.sign span{font-size:14.5px}.sign em{font-size:16px}.sign{padding:16px 16px 12px;min-height:160px}}
+@media (max-width:900px){
+ /* team: three across, so fourteen faces take five rows, not seven */
+ .faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}.fc b{font-size:17px}.fc small{font-size:13px}
+ /* colleges: the numbers you change come first, the map shows the result under them */
+ .trip .plan{order:-1}
+ /* companies: short chips that sit two to a row; the tick alone means "done before" */
+ #needs button{font-size:17px;min-height:44px;padding:10px 16px 12px}#needs small{font-size:0;margin-left:6px}#needs small::before{font-size:14px;content:"✓"}
+}
+@media (min-width:901px) and (max-width:1500px){.way .tmap .tm-card svg{aspect-ratio:16/9}}
+/* header band: solid where the buttons are, so nothing reads through it; soft only at its lower edge */
+#nav::before{background:linear-gradient(var(--hb,transparent) calc(100% - 40px),transparent)!important}
+/* reduced motion: no scenes that hold the page still; the lights simply go down as you pass */
+@media (prefers-reduced-motion:reduce){:root{--pin:0px}#dusk{height:110vh;height:110svh}}
+/* phones: the hero holds the page for a third of a screen, then lets go */
+@media (max-width:900px){:root{--pin:34svh}}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){:root{--pin:0px}}
+
+/* reduced motion: the hero is a plain first screen; the next section starts below it */
+@media (prefers-reduced-motion:reduce){#talks{margin-top:0!important}}
+/* small laptops: three signs to a row, then two */
+@media (min-width:901px) and (max-width:1279px){.field{justify-content:center!important;row-gap:28px}.plot{flex:0 0 calc(33.333% - 24px)!important;min-width:0!important}.sign{width:min(100% - 8px,280px)}}

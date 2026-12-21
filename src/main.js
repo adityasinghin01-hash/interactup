@@ -71,7 +71,7 @@ const HC = { el: $('#top .in'), b: 0, ty: 0, o: -1 };
 function measureHero() { HC.b = HC.el.offsetTop + Math.max(...[...HC.el.children].map(e => e.offsetTop + e.offsetHeight)); HC.ty = box($('#talks h2')).y; } /* bottom of the last line of words, not of the box around them */
 function stepHero(y) {
   const cb = HC.b - Math.max(0, y - (app.pinLen || 0)), tt = HC.ty - y;
-  const o = Math.round(Math.min(clamp((tt - cb - 140) / 200, 0, 1), clamp((tt - VH * .72) / (VH * .22), 0, 1)) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.transform = o < 1 ? `translateY(${((1 - o) * -28).toFixed(1)}px)` : ''; HC.el.style.visibility = o < .02 ? 'hidden' : ''; }
+  const o = reduced ? 1 : Math.round(Math.min(clamp((tt - cb - 40) / 160, 0, 1), clamp((tt - VH * .72) / (VH * .22), 0, 1)) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.transform = o < 1 ? `translateY(${((1 - o) * -28).toFixed(1)}px)` : ''; HC.el.style.visibility = o < .02 ? 'hidden' : ''; }
 }
 function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.style.background = skyK; root.style.setProperty('--sk', skyK); } const L = (TH.m || [42, 92, 255]).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), Y = .2126 * L[0] + .7152 * L[1] + .0722 * L[2], fg = 1.05 / (Y + .05) >= (Y + .05) / .0567 ? '#fff' : INK; if (fg !== fgK) { fgK = fg; root.style.setProperty('--fg', fg); root.classList.toggle('onlight', fg === INK); } }
 
@@ -201,7 +201,7 @@ crowd.disFn = o => {
   if (id === 'dusk') { const Q = app.duskIn ?? 1; if (Q >= 1) return 0; const s = o === you ? .48 : o.ph / 6.3 * .42; return 1 - clamp((Q - s) / .5, 0, 1); }
   return 0;
 };
-crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .45; /* a switched-off bulb stays warm amber, never olive */ if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
+crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .3; /* a switched-off bulb stays warm amber, never olive */ if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 let half = false, cacc = 0;
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
@@ -227,6 +227,8 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
   } else { ht.classList.add('go', 'done'); root.classList.add('hgo'); }
   app.ready = true; $('.brand').style.opacity = ''; ld.remove(); lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) crowd.cheer(you.x, you.y, .8); }, 1600);
   if (location.hash && $(location.hash)) setTimeout(() => app.goto(location.hash, true), 60);
+  // the speaker posters are the first pictures you scroll into: fetch and decode them while the hero is on screen, not during the scroll
+  setTimeout(() => { for (const im of document.querySelectorAll('.posters img')) { im.loading = 'eager'; im.decode?.().catch(() => { }); } }, 900);
 })();
 
 // Review mode for marking faults on the live page: only with ?mark in the address.
