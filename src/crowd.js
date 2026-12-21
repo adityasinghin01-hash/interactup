@@ -65,8 +65,9 @@ const SH_F = 'varying vec2 vP; varying float vO; uniform vec3 uC; void main(){ f
 export class Crowd {
   // Every scene has its own cast, and nobody is ever moved from one scene to another: once a scene has been seen, its people are simply still standing there.
   constructor(canvas, { cap = 320, low = false, still = false, accent = '#FFC41F' } = {}) {
-    this.N = cap; this.low = low; this.still = still; this.canvas = canvas; const N = cap;
-    const R = this.r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.toneMapping = NoToneMapping;
+    this.N = cap; this.low = low; this.still = still; this.canvas = canvas; const N = cap; this.casts = {}; this.obs = []; this.cell = new Map(); this.margin = 90; this.w = 0; this.q = low ? 1.6 : 1.5; this.shown = true; this.calm = false; this.n = 0; this.accent = new Color(accent); this.white = new Color('#ffffff');
+    let R; try { R = this.r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { this.dead = true; canvas.style.display = 'none'; return; } // no 3D on this device: the page works, only the faces stay away
+    R.setClearColor(0, 0); R.toneMapping = NoToneMapping;
     const S = this.s = new Scene(); if (!low) { const pm = new PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .34; pm.dispose(); }
     this.cam = new OrthographicCamera(-1, 1, 1, -1, 10, 6000);
     this.key = new DirectionalLight('#fff', low ? 1.9 : 1.75); this.key.position.set(-420, 1100, 420); this.sky = new HemisphereLight('#ffffff', '#2A5CFF', low ? 1.5 : 1.15); this.tc = new Color('#2A5CFF'); S.add(this.key, this.key.target, this.sky);
@@ -86,23 +87,23 @@ export class Crowd {
     const dg = new InstancedBufferGeometry(); dg.setAttribute('position', new BufferAttribute(new Float32Array(K * 3), 3)); dg.setAttribute('aG', new BufferAttribute(G, 4)); dg.setAttribute('aS', new BufferAttribute(pz, 1)); this.di = {};
     for (const n of ['iR', 'iU', 'iF', 'iP', 'iC']) { this.di[n] = new Float32Array(N * 4); dg.setAttribute(n, new InstancedBufferAttribute(this.di[n], 4).setUsage(DynamicDrawUsage)); } dg.instanceCount = 0;
     this.dustU = { uPx: { value: 1 }, uS: { value: low ? 2.1 : 2.15 } }; this.dust = new Points(dg, new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.dustU, vertexShader: DUST_V, fragmentShader: DUST_F })); this.dust.frustumCulled = false; this.dust.renderOrder = 2; S.add(this.dust);
-    this.accent = new Color(accent); this.white = new Color('#ffffff'); const ink = new Color('#16131a'); for (let i = 0; i < N; i++) this.body.setColorAt(i, this.white); for (let i = 0; i < N * 3; i++) this.dot.setColorAt(i, ink);
+    const ink = new Color('#16131a'); for (let i = 0; i < N; i++) this.body.setColorAt(i, this.white); for (let i = 0; i < N * 3; i++) this.dot.setColorAt(i, ink);
     this.dis[0] = .5; dg.instanceCount = sg.instanceCount = 1; try { R.compile(S, this.cam); } catch { } this.dis[0] = 0; dg.instanceCount = sg.instanceCount = 0; /* build every shader now, so the first crumble never freezes a frame */
-    this.casts = {}; this.obs = []; this.cell = new Map(); this.margin = 90; this.w = 0; this.q = low ? 1.6 : 1.5; this.shown = true; this.calm = false;
   }
   person(i) { return { i, x: -400, y: 0, h: 0, vx: 0, vy: 0, vh: 0, r: 30, k: rnd(.86, 1.16), tx: 0, ty: 0, th: 0, on: false, s: 0, vs: 0, ts: 0, fx: 0, fy: .6, fz: .8, ph: rnd(0, 6), bl: rnd(1, 5), b: 0, mo: 0, sq: 0, vq: 0, d: 0, c: this.white.clone(), tc: this.white, look: null, wait: 0, lx: rnd(-.16, .16), lz: rnd(-.12, .12) }; }
   cast(id) { let c = this.casts[id]; if (!c) { const you = this.person(0); you.tc = this.accent; you.c.copy(this.accent); you.k = 1; c = this.casts[id] = { id, you, m: [you], y0: 0, y1: 0, ox: 0, gaze: null, seen: false, night: null, disFn: null }; } return c; }
   size(w, vh) {
-    this.w = w; this.H = Math.round(vh + this.margin * 2); this.scale(this.q); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
+    this.w = w; this.H = Math.round(vh + this.margin * 2); if (this.dead) return; this.scale(this.q); this.canvas.style.width = w + 'px'; this.canvas.style.height = this.H + 'px';
     const c = this.cam; c.left = -w / 2; c.right = w / 2; c.top = this.H / 2; c.bottom = -this.H / 2; c.position.set(0, SE * 2500, CE * 2500); c.lookAt(0, 0, 0); c.updateProjectionMatrix();
   }
-  scale(q) { this.q = q; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, q)); this.r.setSize(this.w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio(); }
+  scale(q) { this.q = q; if (this.dead) return; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, q)); this.r.setSize(this.w, this.H, false); this.dustU.uPx.value = this.r.getPixelRatio(); }
   // While the loading screen is up: draw the real first scene a few times, see what this device can do, and keep that sharpness for the whole visit.
   tune(scroll, budget = 7) {
+    if (this.dead) return 0;
     const gl = this.r.getContext(), px = new Uint8Array(4), run = () => { const t = performance.now(); for (let i = 0; i < 4; i++) { this.draw(scroll, 1 + i / 60, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / 4; };
     run(); let ms = run(); for (const q of [1.25, 1]) { if (ms <= budget) break; if (q >= Math.min(devicePixelRatio || 1, this.q)) continue; this.scale(q); run(); ms = run(); } this.ms = ms; return ms;
   }
-  tint(c, o = .2) { this.tc.set(c); this.to = o; this.rim.value.copy(this.tc).lerp(this.white, .5); } // light bounces up off whatever colour they stand on
+  tint(c, o = .2) { if (this.dead) return; this.tc.set(c); this.to = o; this.rim.value.copy(this.tc).lerp(this.white, .5); } // light bounces up off whatever colour they stand on
   // Put a cast in its places. The first time they pop up one after another; after that they walk, or (now) are simply already there.
   form(id, pts, { r = 30, look = null, stagger = .5, reach = 420, now = false } = {}) {
     const C = this.cast(id), n = Math.min(pts.length, this.N - 2), M = C.m; while (M.length < n + 1) M.push(this.person(M.length)); C.gaze = look; C.seen = true;
@@ -166,6 +167,7 @@ export class Crowd {
     this.calm = mvx < 5 && !busy;
   }
   draw(scroll, t, force) {
+    if (this.dead) return;
     this.sky.groundColor.lerp(this.tc, .08); const yc = scroll - this.margin + this.H / 2, B = this.body.instanceMatrix.array, D = this.dot.instanceMatrix.array, col = this.body.instanceColor, ec = this.dot.instanceColor, DI = this.dis, SS = this.ss, SO = this.so, di = this.di, hw = this.w / 2, cap = this.N; let n = 0, nd = 0;
     for (const C of Object.values(this.casts)) {
       if (!this.near(C, scroll - this.margin - 60, scroll + this.H + 200)) continue; const dark = C.dark || 0;

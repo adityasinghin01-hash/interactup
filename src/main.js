@@ -14,6 +14,7 @@ if (tab.done.hero || reduced) root.style.setProperty('--pin', '0px'); // the her
 const lenis = reduced || touch ? null : new Lenis({ lerp: .19, wheelMultiplier: .9 }); // fingers scroll natively
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
 const crowd = new Crowd($('#crowd'), { still: reduced, cap: small() ? 230 : 330, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' });
+if (crowd.dead) root.classList.add('nogl');
 const app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, active: null, arenas: {}, ready: false, room: 0, forms: { mob, rows, ring, pyramid, shape } };
 if (import.meta.env.DEV || import.meta.env.MODE === 'check') window.__app = app;
 
