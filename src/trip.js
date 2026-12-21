@@ -40,7 +40,7 @@ export function tripMap(el, { stops, finale, onAdd, onHit, seen }) {
   const lis = {}, P = ([x, y], raw) => [(raw ? x : .49 + (x - .49) * xs) * W, y * H];
 
   function build() {
-    W = Math.round(el.clientWidth) || 600; H = Math.round(W * (ph.matches ? 1 : .75)); k = W < 480 ? .86 : 1; xs = ph.matches ? 1.16 : 1;
+    W = Math.round(el.clientWidth) || 600; H = Math.round(W * (ph.matches ? .86 : .75)); k = W < 480 ? .86 : 1; xs = ph.matches ? 1.16 : 1;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.textContent = '';
     E('path', { d: curve(LAND.map(P), 1), class: 'tm-land' }, svg);
     const rv = curve(RIVER.map(P));
@@ -266,7 +266,7 @@ export function tripMap(el, { stops, finale, onAdd, onHit, seen }) {
     if (want) { count(want.kids); go(false); if (intro && near) prep(); }
   }
   build();
-  new ResizeObserver(() => { const w = Math.round(el.clientWidth); if (w && (w !== W || (H === W) !== ph.matches)) rebuild(); }).observe(el);
+  new ResizeObserver(() => { const w = Math.round(el.clientWidth); if (w && (w !== W || (H > W * .8) !== ph.matches)) rebuild(); }).observe(el);
   ph.addEventListener('change', rebuild);
   rm.addEventListener('change', sync);
   new IntersectionObserver(es => { const e = es[es.length - 1]; vis = e.intersectionRatio >= .3; near = e.isIntersecting; sync(); }, { threshold: [0, .3] }).observe(svg);

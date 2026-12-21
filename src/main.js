@@ -75,7 +75,7 @@ function pick() {
 
 // ---------- you: the yellow one. There is one in every scene; the scene you are in listens to your pointer. ----------
 const P = app.pointer = { x: 0, y: 0, seen: false, over: false, down: false }, meNow = () => (app.active && crowd.cast(app.active.id).you) || crowd.cast('hero').you;
-addEventListener('pointermove', e => { P.x = e.clientX; P.y = e.clientY; P.seen = e.pointerType !== 'touch' || P.seen; P.touch = e.pointerType === 'touch'; P.over = !!e.target.closest?.('[data-ob],header,.rmap,.posters,.rooms,.steps'); P.t = P.m = performance.now(); }, { passive: true });
+addEventListener('pointermove', e => { const t = performance.now(); if (e.clientX !== P.x || e.clientY !== P.y) P.m = t; /* a page scrolling under a resting mouse is not the mouse moving */ P.x = e.clientX; P.y = e.clientY; P.seen = e.pointerType !== 'touch' || P.seen; P.touch = e.pointerType === 'touch'; P.over = !!e.target.closest?.('[data-ob],header,.rmap,.posters,.rooms,.steps'); P.t = t; }, { passive: true }); app.pointed = e => e.pointerType !== 'touch' && performance.now() - (P.m || 0) < 90;
 addEventListener('touchstart', () => { P.down = true; }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { P.down = false; }, { passive: true });
 addEventListener('pointerdown', e => {
   sound.unlock(); const id = app.active?.id; if (!id || e.target.closest('a,button,input,label,header,.posters,.rmap,.rooms,.steps')) return; const x = e.clientX, y = e.clientY + app.scroll; P.x = x; P.y = e.clientY; if (e.pointerType === 'touch') { P.seen = P.touch = true; P.over = !!e.target.closest('[data-ob]'); P.t = performance.now(); }
@@ -86,7 +86,7 @@ function stepYou(dt, now) {
   const sc = app.scroll; for (const a of Object.values(app.arenas)) {
     if (!a.in) continue; const C = crowd.cast(a.id), you = C.you; if (you.on && !crowd.near(C, sc - 400, sc + VH + 400) && !a.snap) continue;
     const H = a.homeFn?.() || a.home || { x: a.R.cx, y: a.R.cy }, act = a === app.active, pk = a.park; you.th = H.h || 0; let tx = H.x, ty = H.y; you.ro = a.youR; const Kz = a.keepFn?.();
-    if (act && P.seen && !a.pin && !H.force && !(P.touch && now - P.t > 2600)) { const X = P.x - C.ox, Y = P.y + sc + you.ro * .9; if (!P.over && !crowd.blocked(X, Y, you.ro) && !(Kz && X < Kz.x && Y < Kz.y) && Y > a.R.y - 60 && Y < a.R.y + a.R.h + 60) { pk.x = X; pk.y = Y; pk.on = true; } } // pointing at the words does not call it over
+    if (act && P.seen && !a.pin && !H.force && !(P.touch && now - P.t > 2600)) { const X = P.x - C.ox, Y = P.y + sc + you.ro * .9; if (!P.over && !crowd.blocked(X, Y, you.ro) && !(Kz && X < Kz.x && Y < Kz.y) && Y > a.R.y - 60 && Y < a.R.y + a.R.h + 60) { pk.x = X; pk.y = Math.max(Y, (a.id === 'hero' ? 124 : 0) + you.ro * 2.3 + (a.id === 'hero' ? app.pinA : 0)); pk.on = true; } } // pointing at the words does not call it over
     if (act && pk.on && !a.pin && !H.force) { tx = pk.x; ty = pk.y; } if (!C.ox) tx = clamp(tx, you.ro * 1.5, W - you.ro * 1.5);
     if (Kz && tx < Kz.x && ty < Kz.y) { if (Kz.x - tx < (Kz.y - ty) * 1.4) tx = Kz.x; else ty = Kz.y; } // the headline is yours to read: it never stands above it or to its left
     if (a.snap) { a.snap = false; Object.assign(you, { on: true, x: tx, y: ty, h: you.th, r: you.ro, s: 1, ts: 1, vx: 0, vy: 0, vh: 0, vs: 0 }); }
@@ -171,14 +171,14 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
   lenis?.stop(); history.scrollRestoration = 'manual'; if (!location.hash) scrollTo(0, 0); measure(); app.loadCrowd(); requestAnimationFrame(t => { prev = t; loop(t); });
   const ld = $('#load'), t0 = performance.now(); await Promise.race([Promise.all([document.fonts.load('700 60px FG'), ...(app.first || [])]), wait(3000)]); await wait(Math.max(0, (reduced || back ? 150 : again ? 200 : 700) - (performance.now() - t0))); if (!/[?&]q=/.test(location.search)) crowd.tune(0);
   // the logo goes home, the white lifts like a curtain, they walk to their places and the headline stands up
-  const a = ld.querySelector('svg'), b = $('.brand svg'), r = a.getBoundingClientRect(), q = b.getBoundingClientRect(), y0 = again && !location.hash ? +tab.y || 0 : 0; root.classList.remove('loading'); app.ready = true; measure(); seat(app.arenas.hero, false); app.active = app.arenas.hero;
+  const a = ld.querySelector('svg'), b = $('.brand svg'), r = a.getBoundingClientRect(), q = b.getBoundingClientRect(), y0 = again && !location.hash ? +tab.y || 0 : 0; root.classList.remove('loading'); app.ready = true; for (const a of Object.values(app.arenas)) a.k = ''; app.arenas.hero.in = !!y0; measure(); if (!app.arenas.hero.in) seat(app.arenas.hero, false); app.active = app.arenas.hero;
   if (!reduced && !y0) {
     $('.brand').style.opacity = 0; sound.ready && sound.pop(1); $('#top .pin').animate([{ opacity: 1, transform: 'none', borderRadius: '0 0 0 0 / 0 0 0 0' }, { opacity: 1, offset: .45, borderRadius: '0 0 50% 50% / 0 0 120px 120px' }, { opacity: 1, transform: 'translateY(-102%)', borderRadius: '0 0 50% 50% / 0 0 40px 40px' }], { duration: 1000, easing: 'cubic-bezier(.62,0,.22,1)', pseudoElement: '::before', fill: 'forwards' });
     setTimeout(() => { ht.classList.add('go'); root.classList.add('hgo'); }, 380); setTimeout(() => ht.classList.add('done'), 2200);
     await a.animate([{ transform: 'none' }, { transform: `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px) scale(${q.width / r.width})` }], { duration: 640, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' }).finished;
   } else { $('#top .pin').classList.add('open'); ht.classList.add('go', 'done'); root.classList.add('hgo'); }
   $('.brand').style.opacity = ''; ld.remove(); lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) { const y = meNow(); crowd.cheer('hero', y.x, y.y, .8); } }, 1600);
-  if (location.hash && /^#[\w-]+$/.test(location.hash) && $(location.hash)) setTimeout(() => app.goto(location.hash, true), 60); else if (y0) { lenis ? lenis.scrollTo(y0, { immediate: true, force: true }) : scrollTo({ top: y0, behavior: 'instant' }); } // a refresh brings you back to where you were
+  if (location.hash && /^#[\w-]+$/.test(location.hash) && $(location.hash)) setTimeout(() => { lenis?.resize(); app.goto(location.hash, true); }, 60); else if (y0) { lenis?.resize(); lenis ? lenis.scrollTo(y0, { immediate: true, force: true }) : scrollTo({ top: y0, behavior: 'instant' }); } // a refresh brings you back to where you were
   // the speaker posters are the first pictures you scroll into: fetch and decode them while the hero is on screen, not during the scroll
   setTimeout(() => { for (const im of $$('.posters img, .lamp img')) { im.loading = 'eager'; im.decode?.().catch(() => { }); } }, 900);
 })();

@@ -61,7 +61,7 @@
 
 @media (max-width:600px){
   .tm-card{border-radius:22px}
-  .tm-card svg{aspect-ratio:1}
+  .tm-card svg{aspect-ratio:1/.86}
   .tm-plan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tm-plan li{padding:9px 12px 11px}
 }
