@@ -2,30 +2,52 @@
 
 A redesign of [interactup.in](https://interactup.in) for the InteractUp Nexus National Hackathon.
 
-**Everyone's looking at you.** InteractUp exists because of one feeling, so the site lets you have it. The page is a 3D crowd of the speech bubbles from InteractUp's logo, and every one of them looks at your cursor. You are the yellow one. Talk and they react. Scroll and they re-form: four groups, the people already in each competition, an audience in the dark, a batch of students, a trophy, and at the end your own name.
+**Live:** https://interactup-crowd.vercel.app (add `?fresh` to see the first visit again)
+
+**Everyone's looking at you.** InteractUp exists because of that feeling, so the site starts with it. The page holds a 3D crowd made from the speech bubbles in InteractUp's logo, and they all look at your cursor. You are the yellow one. Talk out loud and they react. As you scroll, they change into whatever each section needs.
+
+## What's on the page
+
+| Section | What you can do |
+|---|---|
+| Everyone's looking at you | Move the cursor and the crowd turns to watch you. Press **Say something** and the crowd reacts to your voice (the browser only measures loudness; nothing is recorded or sent). |
+| They came to talk | Drag through posters of the leaders who have spoken at InteractUp. |
+| The bulb room | The crowd turns to dust and comes back as a light bulb. The yellow one pulls the chain and the lights go down. |
+| Say anything for a minute | JAM practice: roll a surprise topic, start a 60-second timer, or hear a real member do it first. |
+| Find your people | Four rooms (Stage, Careers, Startups, Wellbeing) listing 13 real groups, each with who it is for, when it meets and a join link. |
+| Grab a sign | Competitions open today, read from InteractUp's public Unstop page. The crowd under each sign scales with its sign-ups. One tap adds a reminder to Google Calendar. |
+| How it goes / The people running it | Four steps, and the National Core Committee 2026 to 2027 (tap a face). |
+| Bring your campus to Delhi | Trip planner: batch size and days; a bus drives the route on a drawn Delhi map while the price updates. |
+| Need students on the ground? | Companies pick a job and cities; the brief is written for them and goes to InteractUp's WhatsApp. |
+| Hands up / Now they're here for you | Questions asked by the crowd; type your name and the crowd spells it. |
+
+Returning visitors get "Look who's back" and a **Continue** button. With reduced motion turned on, nothing is pinned or animated by scroll.
 
 ## Run it
 
 ```
 npm install
 npm run dev        # http://localhost:5202
-npm run build
+npm run build      # then: npm run preview -> http://localhost:5197
 npm run snapshot   # refresh the saved copy of the Unstop listings
+node scripts/check-rules.mjs http://localhost:5197/   # layout rules: alignment, gaps, tap targets, button words, overflow
 ```
 
-## Change the content
+## Where things live
 
-| What | Where |
+| File | Job |
 |---|---|
-| People, posters, topics, bus stops, stickers | `src/data/content.js` |
-| Headlines, initiatives, links | `index.html` |
-| Open competitions | Nothing to do. `api/open.js` reads InteractUp's public Unstop page every 15 minutes |
+| `index.html` | All sections, headings and links |
+| `src/main.js` | Sky colour per section, smooth scroll (Lenis), the yellow "you", loader, returning visitors |
+| `src/crowd.js` | Up to 300 instanced three.js bubbles on one canvas; page text and cards act as walls |
+| `src/forms.js` | Where the crowd stands: rows, rings, shapes and any word |
+| `src/parts.js` | Each section's controls and crowd formation |
+| `src/trip.js` | The drawn Delhi trip map (no map service) |
+| `src/route.js` | The page map overlay (map button, top right) |
+| `src/reveal.js` | Calm entrance for text and cards |
+| `src/listen.js` | Microphone to loudness, in the browser only |
+| `src/sound.js` | Optional sounds (off until you turn them on) |
+| `src/data/content.js` | People, posters, topics, trip stops |
+| `api/open.js` | Reads InteractUp's public Unstop listings (with a saved copy as fallback) |
 
-## How it works
-
-- `src/crowd.js`: up to 300 instanced 3D bodies on one canvas. Page pixels are the ground, and every card or line of text is a wall with an 18 px gap.
-- `src/forms.js`: where to stand. Rows, rings, pyramids, and any shape or word you can draw.
-- `src/parts.js`: each section's words, controls and formation.
-- `src/listen.js`: microphone to loudness, in the browser. Nothing is recorded or sent.
-
-Photos, posters, the voice clip, the logo and every link belong to InteractUp. Font: Familjen Grotesk (SIL Open Font License). Libraries: three.js and Lenis (MIT).
+Photos, posters, the voice clip, the logo and every link belong to InteractUp. Font: Familjen Grotesk (SIL Open Font License). Libraries: three.js and Lenis (MIT). Build tool: Vite.
