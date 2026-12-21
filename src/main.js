@@ -1,7 +1,7 @@
 import Lenis from 'lenis';
 import { mob, rows, ring, pyramid, shape } from './forms.js';
 import { sound } from './sound.js'; import { listen, meter } from './listen.js';
-import { parts } from './parts.js'; import { reveal } from './reveal.js'; import './trip.css';
+import { parts } from './parts.js'; import { reveal } from './reveal.js'; import { bgfx } from './bg.js'; import './trip.css';
 
 window.__iu = 1;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -11,7 +11,7 @@ root.classList.add('js');
 const ME = (() => { try { return JSON.parse(localStorage.getItem('iu-me')) || {}; } catch { return {}; } })(), fresh = /[?&]fresh\b/.test(location.search);
 const back = !fresh && (ME.n || 0) > 0 && !sessionStorage.getItem('iu-seen'); ME.n = (ME.n || 0) + 1; ME.t = Date.now(); ME.seen ||= [];
 const keep = () => { try { localStorage.setItem('iu-me', JSON.stringify(ME)); } catch { } }; keep();
-const lenis = reduced ? null : new Lenis({ lerp: .1, wheelMultiplier: 1 });
+const lenis = reduced ? null : new Lenis({ lerp: .072, wheelMultiplier: .78, touchMultiplier: .9 });
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await import('./crowd.js');
 const crowd = new Crowd($('#crowd'), { still: reduced, max: small() ? 202 : 300, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' }), you = crowd.you;
 const app = window.__app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, dk: 0, active: null, arenas: {}, ready: false, floor: [], forms: { mob, rows, ring, pyramid, shape } };
@@ -29,7 +29,7 @@ function measure() {
 }
 app.relayout = () => { dirty = 2; };
 // headings always land at the same height, clear of the header
-app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : h === '#dusk' ? box(el).y : box($(h + ' h2') || el).y - (small() ? 112 : 132); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.5 }) : scrollTo(0, t); };
+app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : h === '#dusk' ? box(el).y : box($(h + ' h2') || el).y - (small() ? 112 : 132); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.9 }) : scrollTo(0, t); };
 
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll. No edges, no waves. ----------
 const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223'; let TB = [];
@@ -61,6 +61,11 @@ function stepStage(y, dt) {
   const t = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`; if (t !== pk) { pk = t; pool.style.transform = t; }
   const d = `translate3d(0,${(-(y * .3) % 28).toFixed(1)}px,0)`; if (d !== dk2) { dk2 = d; dots.style.transform = d; }
 }
+/* the air in the room: haze, stage beams and dust (src/bg.js). How much stage light each scene wants: */
+const FX = bgfx(sky.querySelector('.fx'), { low: small(), still: reduced }), BEAM = { load: 1, hero: 1, talks: .7, dusk: .12, min: 1.25, find: .55, end: 1 }, FXT = { ink: 0, lit: 0 };
+function stepFx(t, y, dt) { FXT.ink = TH.ink; FXT.lit = (TH.A === LIGHT ? 1 - TH.f : 0) + (TH.B === LIGHT ? TH.f : 0); FX.step(t, y, W, VH, FXT, BEAM[app.active?.id] ?? .6, app.vel, dt); }
+/* how loud the room murmurs in each scene: full around the crowd, hushed in the dark room, quiet while you talk */
+const AMB = { hero: 1, talks: .9, dusk: .45, min: .2, find: .7, open: .85, how: .6, people: .5, col: .7, com: .6, faq: .8, end: 1 };
 /* the hero words leave before the next heading arrives, at any screen height */
 const HC = { el: $('#top .in'), b: 0, ty: 0, o: -1 };
 function measureHero() { HC.b = HC.el.offsetTop + Math.max(...[...HC.el.children].map(e => e.offsetTop + e.offsetHeight)); HC.ty = box($('#talks h2')).y; } /* bottom of the last line of words, not of the box around them */
@@ -127,7 +132,7 @@ function stepYou(dt, now) {
 let talked = 0, calm = 0; app.hear = (a, dt) => {
   app.amp += (a - app.amp) * Math.min(1, dt * (a > app.amp ? 24 : 12)); if (a > .16) { talked += dt; calm = 0; } else calm += dt;
   if (a > .2) for (const o of crowd.m) if (o !== you && o.s > .5 && !o.hop && o.h <= o.th + 1 && Math.random() < a * dt * 2.6) o.hop = { t: 0, v: 120 + a * 300 * Math.random() };
-  if (talked > 1.1 && !root.classList.contains('heard')) { root.classList.add('heard'); crowd.cheer(you.x, you.y, 1.1); sound.pluck(1, .7); setTimeout(() => sound.pluck(3, .7), 120); } if (calm > 5) { talked = 0; root.classList.remove('heard'); }
+  if (talked > 1.1 && !root.classList.contains('heard')) { root.classList.add('heard'); crowd.cheer(you.x, you.y, 1.1); sound.play('clap', .55, 1.05); sound.pluck(1, .7); setTimeout(() => sound.pluck(3, .7), 120); } if (calm > 5) { talked = 0; root.classList.remove('heard'); }
 };
 
 // ---------- the headline: letters with depth that turn toward you and bounce when you talk ----------
@@ -174,8 +179,9 @@ const STOPS = [['top', 'Start', 'Everyone is looking at you'], ['talks', 'Speake
 const RESUME = ['talks', 'minute', 'find', 'open', 'how', 'people', 'colleges', 'companies', 'faq']; // stops a returning visitor can resume at (not the hero, the dark room or the closing screen)
 const NL = $$('#nav nav a'), pill = $('#nav .pill'), seen = new Set(ME.seen), mapb = $('#mapb'); let cur = null, rmap = null;
 function pillTo() { const l = NL.find(a => a.hasAttribute('aria-current')); if (!l) { pill.classList.remove('on'); return; } pill.style.width = l.offsetWidth + 'px'; pill.style.transform = `translateX(${l.offsetLeft}px)`; pill.classList.add('on'); root.classList.add('pillon'); }
+let wh = 0;
 function arrive(id) {
-  if (id === cur) return; cur = id; NL.forEach(l => l.toggleAttribute('aria-current', l.hash === '#' + id)); pillTo(); seen.add(id); ME.seen = [...seen]; if (RESUME.includes(id)) ME.last = id; keep();
+  if (id === cur) return; if (cur && app.ready && performance.now() - wh > 1400) { wh = performance.now(); sound.play('whoosh', .32, .9 + Math.random() * .2); } cur = id; NL.forEach(l => l.toggleAttribute('aria-current', l.hash === '#' + id)); pillTo(); seen.add(id); ME.seen = [...seen]; if (RESUME.includes(id)) ME.last = id; keep();
   NL.forEach(l => l.classList.toggle('seen', seen.has(l.hash.slice(1)))); mapb.style.setProperty('--p', (STOPS.filter(s => seen.has(s[0])).length / STOPS.length).toFixed(3)); rmap?.setCurrent(id); rmap?.setSeen([...seen]);
 }
 {
@@ -197,7 +203,7 @@ crowd.disFn = o => {
 crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = Math.hypot(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
-  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y, dt); stepHero(y); RV.step(y);
+  if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y, dt); stepFx(t, y, dt); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7); RV.step(y);
   if (TB.length && app.ready) { if (app.dbg) crowd.tint(app.dbg, .1 - (app.dark || 0) * .08); else crowd.tint(TH.c, app.noShadow ? 0 : TH.ink > .5 ? .02 : TH.c === BLUE ? .3 : .18); } else crowd.tint('#ffffff', .16);
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
@@ -216,7 +222,7 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
     setTimeout(() => { ht.classList.add('go'); root.classList.add('hgo'); }, 380); setTimeout(() => ht.classList.add('done'), 2200);
     await a.animate([{ transform: 'none' }, { transform: `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px) scale(${q.width / r.width})` }], { duration: 640, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' }).finished;
   } else { ht.classList.add('go', 'done'); root.classList.add('hgo'); }
-  app.ready = true; $('.brand').style.opacity = ''; ld.remove(); lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) crowd.cheer(you.x, you.y, .8); }, 1600);
+  app.ready = true; $('.brand').style.opacity = ''; ld.remove(); if (!sound.on && !reduced) { const sb = $('#snd'); setTimeout(() => sb.classList.add('hint'), 2600); setTimeout(() => sb.classList.remove('hint'), 6400); } lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) crowd.cheer(you.x, you.y, .8); }, 1600);
   if (location.hash && $(location.hash)) setTimeout(() => app.goto(location.hash, true), 60);
 })();
 

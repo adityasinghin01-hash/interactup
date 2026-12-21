@@ -1,6 +1,6 @@
 @import 'lenis/dist/lenis.css';
 @font-face{font-family:FG;src:url(/fonts/fg.woff2) format('woff2');font-weight:400 700;font-display:swap}
-:root{--pin:100svh;--blue:#2A5CFF;--yel:#FFD02E;--ink:#101223;--light:#EFF1FA;--pad:clamp(22px,5.600vw,88px);--sec:104px;--mid:680px;--f:FG,system-ui,sans-serif;--pop:cubic-bezier(.3,1.6,.5,1)}
+:root{--pin:100svh;--blue:#2A5CFF;--yel:#FFD02E;--ink:#101223;--light:#EFF1FA;--pad:clamp(22px,5.600vw,88px);--sec:120px;--mid:680px;--f:FG,system-ui,sans-serif;--pop:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:40px;background:var(--light)}
 body{font:500 19px/1.42 var(--f);letter-spacing:-.005em;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}ul,ol{list-style:none;padding:0}fieldset{border:0;padding:0;min-width:0}
@@ -176,3 +176,13 @@ h2.done .mk::after{transform:scaleX(1)}
 .posters::before{content:"";position:absolute;z-index:0;left:0;right:0;top:calc(44px + min(92vw,430px));height:18px;background:linear-gradient(180deg,#fff 0,#fff 4px,#d9e0f8 5px,#c3cdf2 100%);box-shadow:0 1px 0 rgb(16 18 35/.06),0 18px 28px -12px rgb(20 28 80/.4);pointer-events:none}
 .posters .track{position:relative;z-index:1}
 .posters img{box-shadow:0 2px 3px rgb(20 28 80/.12),0 24px 36px -18px rgb(20 28 80/.55)}
+/* v5: the air in the room (src/bg.js draws haze, beams and dust here), and film grain that never sits still */
+#sky .fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#sky .grain{inset:-160px;will-change:transform;animation:grain 1s steps(1) infinite}
+@keyframes grain{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-37px,21px,0)}20%{transform:translate3d(53px,-44px,0)}30%{transform:translate3d(-71px,-9px,0)}40%{transform:translate3d(18px,66px,0)}50%{transform:translate3d(-12px,-73px,0)}60%{transform:translate3d(88px,34px,0)}70%{transform:translate3d(-55px,57px,0)}80%{transform:translate3d(41px,-18px,0)}90%{transform:translate3d(-90px,-50px,0)}}
+@media (prefers-reduced-motion:reduce){#sky .grain{animation:none}}
+/* v5: a heading's marker and its full stop leave with its letters */
+h2 .mk::after,h2 .pd{opacity:calc(1 - var(--x,0))}
+/* v5: the sound button says hello once (sound is off until you turn it on) */
+#snd{position:relative}#snd.hint::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--yellow,#FFD02E);animation:sndh 1.5s 2 cubic-bezier(.2,.8,.2,1);pointer-events:none}
+@keyframes sndh{from{transform:scale(.85);opacity:1}to{transform:scale(1.45);opacity:0}}
