@@ -12,8 +12,7 @@ A redesign of [interactup.in](https://interactup.in) for the InteractUp Nexus Na
 |---|---|
 | Everyone's looking at you | Move the cursor and the crowd turns to watch you. Press **Say something** and the crowd reacts to your voice (the browser only measures loudness; nothing is recorded or sent). |
 | They came to talk | Drag through posters of the leaders who have spoken at InteractUp. |
-| The bulb room | The crowd turns to dust and comes back as a light bulb. The yellow one pulls the chain and the lights go down. |
-| Say anything for a minute | JAM practice: roll a surprise topic, start a 60-second timer, or hear a real member do it first. |
+| Say anything for a minute | The yellow one pulls the cord and the lights go down. JAM practice: roll a surprise topic, start a 60-second timer, or hear a real member do it first. |
 | Find your people | Four rooms (Stage, Careers, Startups, Wellbeing) listing 13 real groups, each with who it is for, when it meets and a join link. |
 | Grab a sign | Competitions open today, read from InteractUp's public Unstop page. The crowd under each sign scales with its sign-ups. One tap adds a reminder to Google Calendar. |
 | How it goes / The people running it | Four steps, and the National Core Committee 2026 to 2027 (tap a face). |
@@ -21,7 +20,7 @@ A redesign of [interactup.in](https://interactup.in) for the InteractUp Nexus Na
 | Need students on the ground? | Companies pick a job and cities; the brief is written for them and goes to InteractUp's WhatsApp. |
 | Hands up / Now they're here for you | Questions asked by the crowd; type your name and the crowd spells it. |
 
-Returning visitors get "Look who's back" and a **Continue** button. With reduced motion turned on, nothing is pinned or animated by scroll.
+Every scene plays once and then stays finished, also when you scroll back up or refresh. Phones get their own layout on the same link. Returning visitors get "Look who's back" and a **Continue** button. With reduced motion turned on, nothing is pinned or animated by scroll.
 
 ## Run it
 
@@ -29,6 +28,7 @@ Returning visitors get "Look who's back" and a **Continue** button. With reduced
 npm install
 npm run dev        # http://localhost:5202
 npm run build      # then: npm run preview -> http://localhost:5197
+npm run headers    # after changing inline script or style in index.html: rewrites the security headers
 npm run snapshot   # refresh the saved copy of the Unstop listings
 node scripts/check-rules.mjs http://localhost:5197/   # layout rules: alignment, gaps, tap targets, button words, overflow
 ```
