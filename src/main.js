@@ -60,7 +60,7 @@ const CL = [[paper, 512, .14, .26, 'lit'], [sky.querySelector('.velvet'), 256, .
 function stepStage(y) {
   const k = TH.A + TH.B + TH.f.toFixed(3); if (k !== ltK) { ltK = k; sky.style.setProperty('--dot', mixL(TH.A, TH.B, TH.f, 2));
     const lit = (TH.A === LIGHT ? 1 - TH.f : 0) + (TH.B === LIGHT ? TH.f : 0), ink = TH.ink, W = { lit, ink, blu: Math.max(0, 1 - lit - ink) };
-    for (const c of CL) { const o = Math.round(W[c.w] * c.o * 100) / 100; if (o !== c.op) { c.op = o; c.el.style.opacity = o; c.el.style.visibility = o < .01 ? 'hidden' : ''; } } }
+    for (const c of CL) { const o = Math.round(W[c.w] * c.o * 100) / 100; if (o !== c.op) { c.op = o; c.el.style.opacity = o; c.el.style.display = o < .01 ? 'none' : ''; } } }
   const d = `translate3d(0,${(-(y * .3) % 28).toFixed(1)}px,0)`; if (d !== dk2) { dk2 = d; dots.style.transform = d; }
   for (const c of CL) { if (c.op < .01) continue; const t = `translate3d(0,${(-(y * c.k) % c.n).toFixed(1)}px,0)`; if (t !== c.tr) { c.tr = t; c.el.style.transform = t; } }
 }
@@ -204,6 +204,7 @@ crowd.disFn = o => {
   return 0;
 };
 crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
+let half = false, cacc = 0;
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
   if (dirty > 0) { dirty--; if (!dirty) measure(); } if (app.ready) pick(); else if (!app.active && W) { app.active = app.arenas.load; app.refresh(); } const a = tick(dt, t) || 0; app.hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(y); stepStage(y); stepHero(y); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .7);
@@ -211,7 +212,8 @@ function loop(t) {
   app.dk += ((app.dbg ? app.dark || 0 : TH.ink) - (app.dk || 0)) * Math.min(1, dt * 5) || 0; crowd.dim(app.dk);
   const h = app.dbg && app.inDusk ? app.dbg : TH.rgb; if (h !== hb) { hb = h; $('#nav').style.setProperty('--hb', h); } crowd.pinOff = clamp(y, 0, app.pinLen || 0) - (crowd.pinA0 || 0); app.pinA = clamp(y, 0, app.pinLen || 0);
   if (y + VH > DK.y0 && y < DK.y1) { const L = app.lit || you; spot.style.setProperty('--sx', L.x.toFixed(0) + 'px'); spot.style.setProperty('--sy', (L.y - DK.y0 - (L === you ? (you.h + you.r * 1.2) * .643 : you.r)).toFixed(0) + 'px'); }
-  if (!document.hidden) { crowd.step(dt, y, VH, t / 1000); crowd.draw(y, t / 1000); stepFloor(t); } RV.step(y); requestAnimationFrame(loop); // style writes last, after everything has read the page
+  if (!document.hidden) { const rest = crowd.calm && Math.abs(app.vel) < 3 && t - (P.m || 0) > 1200 && !app.jam && !app.amp; // everyone has settled and nobody is touching anything: half rate
+    if (!rest || (half = !half)) { crowd.step(Math.min(.05, dt + cacc), y, VH, t / 1000); crowd.draw(y, t / 1000); cacc = 0; } else cacc += dt; stepFloor(t); } RV.step(y); requestAnimationFrame(loop); // style writes last, after everything has read the page
 }
 new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize', () => app.relayout());
 (async () => {

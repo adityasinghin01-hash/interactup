@@ -115,7 +115,7 @@ export class Crowd {
   hit(x, y) { let b = null, q = 1e9; for (const o of this.m) { if (o.s < .5 || o === this.you) continue; const cy = o.y - (o.h + o.r * 1.15) * CE, d = hyp(x - o.x, (y - cy)); if (d < o.r * 1.2 && o.y > (b?.y ?? -1e9)) { b = o; q = d; } } return b; }
   blocked(x, y, r) { const po = this.pinOff || 0; for (const b of this.obs) { const dy = b.pin ? po : 0; if (x > b.x0 - r * 1.2 - GAP && x < b.x1 + r * 1.2 + GAP && y > b.y0 + dy - r * .5 - GAP && y < b.y1 + dy + r * 1.95 + GAP) return dy ? { x0: b.x0, x1: b.x1, y0: b.y0 + dy, y1: b.y1 + dy } : b; } return null; } // things in the pinned hero move with it
   step(dt, scroll, vh, t) {
-    const M = this.m, cs = 96, G = this.cell; for (const a of G.values()) a.length = 0; const gm = new Map(); const y0 = scroll - 500, y1 = scroll + vh + 500, you = this.you;
+    const M = this.m, cs = 96, G = this.cell; for (const a of G.values()) a.length = 0; const gm = new Map(); const y0 = scroll - 500, y1 = scroll + vh + 500, you = this.you; let mvx = 0, busy = false; // is anything near the screen still moving?
     for (const o of M) { if (o.s < .05) continue; const k = (o.x / cs | 0) * 4096 + (o.y / SE / cs | 0); let a = G.get(k); if (!a) G.set(k, a = []); a.push(o); }
     for (const o of M) {
       if (o.wait > 0) { o.wait -= dt; if (o.wait <= 0 && o.jump) { o.ts = 1; } else if (o.s > .04) { /* still ducking */ } }
@@ -138,7 +138,7 @@ export class Crowd {
         const L = o.x - (b.x0 - o.r * 1.2 - GAP), Rr = b.x1 + o.r * 1.2 + GAP - o.x, U = o.y - (b.y0 - o.r * .5 - GAP), D = b.y1 + o.r * 1.95 + GAP - o.y, m = Math.min(L, Rr, U, D); const g = Math.min(1, dt * 22); if (m === L) { o.x -= L * g; o.vx = Math.min(0, o.vx); } else if (m === Rr) { o.x += Rr * g; o.vx = Math.max(0, o.vx); } else if (m === U) { o.y -= U * g; o.vy = Math.min(0, o.vy); } else { o.y += D * g; o.vy = Math.max(0, o.vy); } } }
       if (this.still) { o.hop = null; if (o !== you && !o.jump && o.on) { o.x = o.tx; o.y = o.ty; o.h = o.th; o.vx = o.vy = o.vh = 0; } o.s = o.ts; } // reduced motion: they simply stand where they belong
       // hops: from walking, from cheering, from being poked
-      const sp = hyp(o.vx, o.vy); if (o.hop) { o.hop.t -= dt; if (o.hop.t <= 0) { if (o.h <= o.th + 2) { o.vh = o.hop.v; o.vq = -6; } o.hop = null; } }
+      const sp = hyp(o.vx, o.vy); if (!far && o.s > .05) { if (sp > mvx) mvx = sp; if (o.hop || o.vh > 1 || o.vh < -1 || o.jump || Math.abs(o.s - o.ts) > .02) busy = true; } if (o.hop) { o.hop.t -= dt; if (o.hop.t <= 0) { if (o.h <= o.th + 2) { o.vh = o.hop.v; o.vq = -6; } o.hop = null; } }
       if (!this.still && sp > 55 && o.h <= o.th + .5 && o.vh <= 0) { o.vh = Math.min(250, 90 + sp * .34); o.vq = -3.5; }
       o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o === you && o.h < fl - 2) { o.h += (fl - o.h) * Math.min(1, dt * 9); o.vh = 0; } else if (o.h < fl) { if (o.vh < -60) { o.vq += Math.min(9, -o.vh * .022); } o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
       o.vq += (-o.sq * 260 - o.vq * 13) * dt; o.sq += o.vq * dt;
@@ -149,6 +149,7 @@ export class Crowd {
       o.bl -= dt; if (o.bl < 0) { o.b = 1; o.bl = rnd(1.8, 6); } o.b = Math.max(0, o.b - dt * 6.5); const mt = typeof o.say === 'function' ? o.say() : o.say || 0; o.mo += (mt - o.mo) * Math.min(1, dt * 20);
       o.c.lerp(o.tc, Math.min(1, dt * 6));
     }
+    this.calm = mvx < 5 && !busy;
   }
   draw(scroll, t) {
     this.sky.groundColor.lerp(this.tc, .08); this.floor.material.opacity += ((this.to ?? .2) - this.floor.material.opacity) * .08;

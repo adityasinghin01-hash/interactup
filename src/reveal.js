@@ -21,7 +21,7 @@ export function reveal(app) {
   const scan = () => {
     for (const h of $$('main h2, footer h2')) if (!known.has(h)) add(h, 'h', split(h, 'rc', true));
     for (const p of $$('main .hd p, footer #say label')) if (!known.has(p)) add(p, 'p', split(p, 'rv', false));
-    for (const el of $$(CARDS)) if (!known.has(el) && !el.parentElement?.closest('#top, .rmap, #tripmap, .posters') && !items.some(it => it.el.contains(el) && it.kind === 'c')) add(el, 'c', [el]);
+    for (const el of $$(CARDS)) if (!known.has(el) && !(app.small() && el.matches('#faces .fc')) && !el.parentElement?.closest('#top, .rmap, #tripmap, .posters') && !items.some(it => it.el.contains(el) && it.kind === 'c')) add(el, 'c', [el]);
   };
   scan();
 

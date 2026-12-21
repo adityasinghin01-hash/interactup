@@ -3,11 +3,12 @@ const NOTES = [329.63, 392, 493.88, 587.33]; // indigo, pink, orange, yellow: an
 let ctx, out, last = 0;
 export const sound = {
   on: localStorage.getItem('iu-sound') === 'on', ready: false, // off until the visitor turns it on
-  unlock() {
+  unlock(force) {
+    if (!this.on && !force && !ctx) return; // sound is off: don't wake the audio engine (it costs ~200 ms on a phone's first tap)
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); const c = ctx.createDynamicsCompressor(); out = ctx.createGain(); out.gain.value = .5; out.connect(c).connect(ctx.destination); } catch { return; } }
     if (ctx.state === 'suspended') ctx.resume(); this.ready = true; if (this.on) this.load();
   },
-  get ctx() { this.unlock(); return ctx; },
+  get ctx() { this.unlock(true); return ctx; },
   toggle(v = !this.on) { this.on = v; localStorage.setItem('iu-sound', v ? 'on' : 'off'); if (v) { this.unlock(); this.pluck(3, .5); this.load(); } this.amb(this.al ?? 1, true); return v; },
   // recorded sounds, made with ElevenLabs: the room murmuring, the bulb's chain, the dice, applause, a curtain of air between scenes
   buf: {}, loading: null,
