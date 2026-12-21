@@ -28,6 +28,7 @@ export const sound = {
   blip(f0, f1, d = .12, v = .2, type = 'sine') { if (!this.ok(10)) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d * 1.3); o.connect(g).connect(out); o.start(t); o.stop(t + d * 1.4); },
   pop(p = 1) { this.blip(260 * p, 760 * p, .09, .24); },
   tick() { this.blip(1500, 900, .025, .07, 'square'); },
+  hover() { if (!this.ok(90)) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2300, t); o.frequency.exponentialRampToValueAtTime(1700, t + .03); g.gain.setValueAtTime(.028, t); g.gain.exponentialRampToValueAtTime(.0006, t + .05); o.connect(g).connect(out); o.start(t); o.stop(t + .06); }, // the softest touch under the pointer
   thud(v = .5) { this.blip(170, 70, .13, .3 * v); },
   switch(on) { if (!on && this.play('chain', .9)) return; this.blip(on ? 600 : 420, on ? 1100 : 240, .06, .16, 'triangle'); },
   // the bubble's own babble: a vowel-ish chirp
