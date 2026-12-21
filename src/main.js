@@ -30,7 +30,7 @@ function measure() {
 }
 app.relayout = () => { dirty = 2; };
 // headings always land at the same height, clear of the header
-app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : h === '#dusk' ? box(el).y : box($(h + ' h2') || el).y - (small() ? 112 : 132); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.9 }) : scrollTo(0, t); };
+app.goto = (h, now) => { const el = $(h); if (!el) return; const t = h === '#top' ? 0 : h === '#dusk' ? box(el).y : box($(h + ' h2') || el).y - (small() ? 112 : 132); lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.05 }) : scrollTo(0, t); };
 
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll. No edges, no waves. ----------
 const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223'; let TB = [];
@@ -45,7 +45,7 @@ function themeAt(s) {
   let A = BLUE, B = BLUE, f = 0; for (const [c, w, a, z] of TB) { if (s < c - w / 2) break; A = a; B = z; f = clamp((s - (c - w / 2)) / w, 0, 1); f = f * f * (3 - 2 * f); }
   const x = C3[A], y = C3[B]; let m = x.map((v, i) => Math.round(v + (y[i] - v) * f));
   if ((A === LIGHT && B === INK) || (A === INK && B === LIGHT)) { const g = A === LIGHT ? f : 1 - f; let k = 0; while (k < DUSK.length - 2 && g > DUSK[k + 1][0]) k++; const [g0, c0] = DUSK[k], [g1, c1] = DUSK[k + 1], u = clamp((g - g0) / (g1 - g0), 0, 1); m = c0.map((v, i) => Math.round(v + (c1[i] - v) * u)); } /* light to dark goes through the brand blue, like dusk, never through grey */
- TH.rgb = `rgb(${m.join(' ')})`; TH.A = A; TH.B = B; TH.f = f; TH.c = f < .5 ? A : B;
+ TH.rgb = `rgb(${m.join(' ')})`; TH.m = m; TH.A = A; TH.B = B; TH.f = f; TH.c = f < .5 ? A : B;
   TH.ink = (A === INK ? 1 - f : 0) + (B === INK ? f : 0); TH.dark = TH.c !== LIGHT; return TH;
 }
 app.skyAt = () => TH.c; app.theme = TH;
@@ -73,7 +73,7 @@ function stepHero(y) {
   const cb = HC.b - Math.max(0, y - (app.pinLen || 0)), tt = HC.ty - y;
   const o = Math.round(Math.min(clamp((tt - cb - 140) / 200, 0, 1), clamp((tt - VH * .72) / (VH * .22), 0, 1)) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.transform = o < 1 ? `translateY(${((1 - o) * -28).toFixed(1)}px)` : ''; HC.el.style.visibility = o < .02 ? 'hidden' : ''; }
 }
-function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.style.background = skyK; root.style.setProperty('--sk', skyK); } const fg = TH.dark ? '#fff' : INK; if (fg !== fgK) { fgK = fg; root.style.setProperty('--fg', fg); root.classList.toggle('onlight', !TH.dark); } }
+function stepSky(y) { themeAt(y); if (TH.rgb !== skyK) { skyK = TH.rgb; sky.style.background = skyK; root.style.setProperty('--sk', skyK); } const L = (TH.m || [42, 92, 255]).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), Y = .2126 * L[0] + .7152 * L[1] + .0722 * L[2], fg = 1.05 / (Y + .05) >= (Y + .05) / .0567 ? '#fff' : INK; if (fg !== fgK) { fgK = fg; root.style.setProperty('--fg', fg); root.classList.toggle('onlight', fg === INK); } }
 
 // ---------- the floor: the dotted trail you leave, and anything drawn on the ground ----------
 const fl = document.createElement('canvas'); fl.id = 'floor'; fl.setAttribute('aria-hidden', 'true'); page.insertBefore(fl, $('#crowd')); const fg = fl.getContext('2d'); let fdpr = 1, fdrew = false;
@@ -157,8 +157,6 @@ function stepLetters(dt, t) {
     L.e.style.transform = `translateY(${(-L.b).toFixed(1)}px) rotateX(${L.rx.toFixed(1)}deg) rotateY(${L.ry.toFixed(1)}deg) scale(${(1 + near * .08).toFixed(3)},${(1 - near * .07).toFixed(3)})`; }
 }
 
-// ---------- every heading ends like the logo talks: three dots, then a full stop ----------
-if (!reduced) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: .7 }); $$('h2').forEach(h => { if (!/\.$/.test(h.textContent)) return; h.innerHTML = h.innerHTML.replace(/\.$/, '<span class="pd"><span class="pp">.</span><span class="td" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></span>'); h.classList.add('tg'); io.observe(h); }); }
 
 // things arrive as you scroll (and leave the same way)
 const RV = reveal(app);
@@ -171,7 +169,7 @@ if (back) {
 }
 
 // ---------- eyes on buttons ----------
-$$('.btn').forEach(b => b.insertAdjacentHTML('afterbegin', '<span class="eyes" aria-hidden="true"><i><b></b></i><i><b></b></i></span>')); const eyes = $$('.eyes').map(e => ({ e, on: false, b: [...e.querySelectorAll('b')] })); const eio = new IntersectionObserver(es => es.forEach(x => { eyes.find(o => o.e === x.target).on = x.isIntersecting; })); eyes.forEach(o => eio.observe(o.e));
+$$('#mic, #cont, #say .btn').forEach(b => b.insertAdjacentHTML('afterbegin', '<span class="eyes" aria-hidden="true"><i><b></b></i><i><b></b></i></span>')); const eyes = $$('.eyes').map(e => ({ e, on: false, b: [...e.querySelectorAll('b')] })); const eio = new IntersectionObserver(es => es.forEach(x => { eyes.find(o => o.e === x.target).on = x.isIntersecting; })); eyes.forEach(o => eio.observe(o.e));
 let ex = -1, ey = -1; const stepEyes = () => { const X = P.seen ? P.x : you.x, Y = P.seen ? P.y : you.y - app.scroll; if (Math.abs(X - ex) + Math.abs(Y - ey) < 2 && Math.abs(app.vel) < 5) return; ex = X; ey = Y; const R = eyes.filter(o => o.on).map(o => [o, o.e.getBoundingClientRect()]); for (const [o, r] of R) { const dx = X - r.left - r.width / 2, dy = Y - r.top - r.height / 2, l = hyp(dx, dy) || 1, q = Math.min(1, l / 60), t = `translate(${(dx / l * 3.4 * q).toFixed(1)}px,${(dy / l * 4.6 * q).toFixed(1)}px)`; o.b.forEach(b => { b.style.transform = t; }); } };
 
 // a soft tick under the pointer on anything you can press (mouse and trackpad only)
@@ -194,7 +192,7 @@ function arrive(id) {
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.getAttribute('href')?.[0] === '#') { if (!lenis || a.closest('.rmap')) return; e.preventDefault(); app.goto(a.hash); } else if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } });
 }
 // ---------- sections ----------
-const tick = parts(app);
+const tick = parts(app); for (const k of ['find', 'how', 'com', 'faq', 'col']) delete app.arenas[k];
 const spot = $('.spot'); let prev = 0, hb = '';
 crowd.disFn = o => {
   const id = app.active?.id;
@@ -203,7 +201,7 @@ crowd.disFn = o => {
   if (id === 'dusk') { const Q = app.duskIn ?? 1; if (Q >= 1) return 0; const s = o === you ? .48 : o.ph / 6.3 * .42; return 1 - clamp((Q - s) / .5, 0, 1); }
   return 0;
 };
-crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .87; if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
+crowd.night = o => { let g = 1 - .87 * TH.ink; if (o === you && g > .995) return 1 + (app.dk || 0) * 1.15; if (o.fix && app.active?.id === 'dusk') g = 1 - (app.dark || 0) * .45; /* a switched-off bulb stays warm amber, never olive */ if (g > .995) return 1; const L = app.lit || you, d = hyp(o.x - L.x, (o.y - L.y) / .766), k = clamp(1 - (d - 70) / 330, 0, 1); return o === you ? Math.max(.95, g) * (1 + (app.dk || 0) * 1.15) : g + (1 - g) * k * k * (app.active?.id === 'dusk' ? .14 : .8); };
 let half = false, cacc = 0;
 function loop(t) {
   if (app.ready) crowd.pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
@@ -219,7 +217,7 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
 (async () => {
   lenis?.stop(); if (!location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); } measure(); requestAnimationFrame(t => { prev = t; loop(t); });
   const ld = $('#load'), t0 = performance.now(), again = sessionStorage.getItem('iu-seen'); sessionStorage.setItem('iu-seen', 1);
-  await Promise.race([Promise.all([document.fonts.load('700 60px FG'), ...(app.first || [])]), wait(3000)]); await wait(Math.max(0, (reduced || back ? 150 : again ? 650 : 1300) - (performance.now() - t0))); measure();
+  await Promise.race([Promise.all([document.fonts.load('700 60px FG'), ...(app.first || [])]), wait(3000)]); await wait(Math.max(0, (reduced || back ? 150 : again ? 350 : 700) - (performance.now() - t0))); measure();
   // the logo goes home, the white lifts like a curtain, they walk to their places and the headline stands up
   const a = ld.querySelector('svg'), b = $('.brand svg'), r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); root.classList.remove('loading'); $('.brand').style.opacity = 0; app.arenas.hero.reach = 2600;
   if (!reduced) {
@@ -227,7 +225,7 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
     setTimeout(() => { ht.classList.add('go'); root.classList.add('hgo'); }, 380); setTimeout(() => ht.classList.add('done'), 2200);
     await a.animate([{ transform: 'none' }, { transform: `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px) scale(${q.width / r.width})` }], { duration: 640, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' }).finished;
   } else { ht.classList.add('go', 'done'); root.classList.add('hgo'); }
-  app.ready = true; $('.brand').style.opacity = ''; ld.remove(); if (!sound.on && !reduced) { const sb = $('#snd'); setTimeout(() => sb.classList.add('hint'), 2600); setTimeout(() => sb.classList.remove('hint'), 6400); } lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) crowd.cheer(you.x, you.y, .8); }, 1600);
+  app.ready = true; $('.brand').style.opacity = ''; ld.remove(); lenis?.start(); measure(); setTimeout(() => { app.arenas.hero.reach = 420; if (back) crowd.cheer(you.x, you.y, .8); }, 1600);
   if (location.hash && $(location.hash)) setTimeout(() => app.goto(location.hash, true), 60);
 })();
 

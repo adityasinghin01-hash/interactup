@@ -25,20 +25,20 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 <a class="skip" href="#main">Skip to content</a>
 <header id="nav">
   <a class="brand" href="#top" aria-label="InteractUp, back to top"><!--LOGO:nl--></a>
-  <nav aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#minute">Practise</a><a href="#find">Groups</a><a href="#open">Compete</a><a href="#people">People</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></nav>
+  <nav aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#minute">Practise</a><a href="#find">Groups</a><a href="#open">Compete</a><a href="#people">Team</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></nav>
   <div class="nr"><button id="snd" class="ic" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="btn y sm" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener">Join free</a><button id="mapb" class="ic" aria-label="Map of this page" aria-haspopup="dialog"><svg class="pr" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></div>
 </header>
 <div id="page"><div id="sky" aria-hidden="true"><i class="paper"></i><i class="velvet"></i><i class="weave"></i><i class="dots"></i><i class="grain"></i></div><canvas id="crowd" aria-hidden="true"></canvas>
 <main id="main">
 <section id="top"><div class="pin">
   <div class="in"><div class="ht" data-ob><h1><span class="a">Everyone’s looking at you.</span><span class="b" aria-hidden="true">See? They’re listening.</span></h1><p class="lead">That’s the scary part. At InteractUp, students across India practise in front of each other until it stops being scary. Free to join.</p></div>
-  <div class="cta" data-ob><button id="mic" class="btn y"><span class="tx">Say something</span></button><a class="btn w" id="h2b" href="#find"><span class="tx">Find people</span></a></div>
-  <p class="tiny" id="micnote" data-ob>Talk and watch them react. We don’t record anything.</p></div>
+  <div class="cta" data-ob><button id="mic" class="btn y"><span class="tx">Say something</span></button><a class="btn w" id="h2b" href="#find"><span class="tx">Find groups</span></a></div>
+  <p class="tiny" id="micnote" data-ob>You’re the yellow one. Talk and watch them react. Nothing is recorded.</p></div>
   <div class="arena" id="a-hero"></div>
 </div></section>
 
 <section id="talks">
-  <div class="in"><div class="hd" data-ob><h2>They came to <em class="mk">talk</em>.</h2><p>Leaders from Bain, Paytm and Volvo India have spoken here. Now it’s your turn.</p></div></div>
+  <div class="in"><div class="hd" data-ob><h2>They came to talk.</h2><p>Leaders from Bain, Paytm and Volvo India have spoken here. Now it’s your turn.</p></div></div>
   <div class="posters" id="posters" data-ob data-crop tabindex="0" role="group" aria-label="Event posters. Use the arrow keys to move."><div class="track"></div></div>
   <div class="arena" id="a-talks"></div>
 </section>
@@ -47,66 +47,66 @@ html.loading,html.loading body{overflow:hidden;height:100%}.nojs #load{display:n
 
 <section id="minute" class="dark">
   <div class="spot"></div>
-  <div class="in"><div class="hd" data-ob><h2>Say anything for a <em class="mk">minute</em>.</h2><p>InteractUp calls it JAM, short for Just A Minute. You get a surprise topic and 60 seconds, and you don’t stop talking. This crowd is kind, so try it here first.</p></div>
-    <div class="arena" id="a-min"></div>
+  <div class="in"><div class="hd" data-ob><h2>Say anything for a <em class="mk">minute</em>.</h2><p>JAM means Just A Minute: a surprise topic, 60 seconds, no stopping. This crowd is kind, so try it here first.</p></div>
+    <div class="jam"><div class="arena" id="a-min"></div>
     <div class="mt"><p class="tlab">Your topic<button class="roll" id="roll" aria-label="Roll a new topic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg></button></p><button class="topic" id="topic" data-ob aria-label="Roll a new topic"><span></span></button>
-      <div class="cta go" data-ob><output id="clock" aria-label="Seconds left">60</output><button class="btn y" id="go"><span class="tx">Start now</span></button><button class="btn o" id="save" hidden><span class="tx">Save picture</span></button></div><p class="tiny" id="res" data-ob>Roll the dice for another topic, then talk for 60 seconds. You’re the yellow one. Your voice never leaves this device.</p></div>
-    <button class="clip" id="clip" data-ob><span class="pl"></span><span><b>Hear a member do it</b><i>“If life had a customer care helpline”, JAM 2.0</i></span><span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><p class="cap" id="cap" data-ob></p></div>
+      <div class="cta go" data-ob><output id="clock" aria-label="Seconds left">60</output><button class="btn y" id="go"><span class="tx">Start now</span></button><button class="btn o" id="save" hidden><span class="tx">Save picture</span></button></div><p class="tiny" id="res" data-ob>Roll the dice for another topic, then talk for 60 seconds. You’re the yellow one. Your voice never leaves this device.</p>
+    <button class="clip" id="clip" data-ob><span class="pl"></span><span><b>Hear a member do it</b><i>“If life had a customer care helpline”, JAM 2.0</i></span><span class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><p class="cap" id="cap" data-ob></p></div></div></div>
 </section>
 
 <section id="find" class="light">
   <div class="in"><div class="hd" data-ob><h2>Find your <em class="mk">people</em>.</h2><p>Four rooms, 13 groups. Walk into the one that sounds like you.</p></div>
     <div class="rooms" role="tablist" aria-label="Rooms" data-ob><button role="tab" id="t-stage" aria-controls="r-stage" aria-selected="true" tabindex="0"><b>Stage</b><i>One talks, the rest listen. Then you swap.</i></button><button role="tab" id="t-careers" aria-controls="r-careers" aria-selected="false" tabindex="-1"><b>Careers</b><i>Everyone in this line got one step further.</i></button><button role="tab" id="t-startups" aria-controls="r-startups" aria-selected="false" tabindex="-1"><b>Startups</b><i>Nobody gets to the top alone.</i></button><button role="tab" id="t-wellbeing" aria-controls="r-wellbeing" aria-selected="false" tabindex="-1"><b>Wellbeing</b><i>Ten to twelve people. No judging.</i></button></div>
     <div class="arena" id="a-find"><svg class="lectern" viewBox="0 0 100 112" aria-hidden="true"><ellipse cx="24" cy="107" rx="20" ry="4.5"/><rect x="21.5" y="46" width="5" height="61" rx="2.5"/><path d="M24 49 L78 33" stroke-width="5" stroke-linecap="round"/><rect x="76" y="14" width="17" height="30" rx="8.5" transform="rotate(-28 84.5 29)"/><rect x="78" y="17" width="13" height="10" rx="5" transform="rotate(-28 84.5 29)" fill="#5a5f7a"/></svg></div>
-    <div class="rset" data-ob><div class="room" id="r-stage" role="tabpanel" aria-labelledby="t-stage" tabindex="0"><h3 class="sr">Stage</h3><ul><li><b>Core Student Community</b><i>Free · every weekend</i><p>You’ll do speaking contests and mock interviews with students from every stream.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join on WhatsApp</a></span></li>
-        <li><b>Fluency Sessions</b><i>Free · 4 people a batch</i><p>You practise on the spot with trainer Mrs. Shweta Shukla, three days a week (Mon, Wed, Fri).</p><span><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Book a slot</a></span></li>
+    <div class="rset" data-ob><div class="room" id="r-stage" role="tabpanel" aria-labelledby="t-stage" tabindex="0"><h3 class="sr">Stage</h3><ul><li><b>Core Student Community</b><i>Free · every weekend</i><p>You’ll do speaking contests and mock interviews with students from every stream.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join</a></span></li>
+        <li><b>Fluency Sessions</b><i>Free · 4 people a batch</i><p>You practise on the spot with trainer Mrs. Shweta Shukla, three days a week (Mon, Wed, Fri).</p><span><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Book</a></span></li>
         <li><b>Theatre Group</b><i>Free · weekends</i><p>Script reading and acting, with plenty of storytelling. Beginners welcome.</p><span><a href="https://forms.gle/PW6s6u4vn4RMKpxs8">Sign up</a></span></li></ul></div><div class="room" id="r-careers" role="tabpanel" aria-labelledby="t-careers" tabindex="0"><h3 class="sr">Careers</h3><ul><li><b>InteractUp Professionals</b><i>Free · city meetups</i><p>Working people pass on job leads and referrals. Advice too.</p><span><a href="https://forms.gle/VrsZXdP883nYTSEh6">Meetups</a> <a href="https://forms.gle/LbWEk6DzjZNLBHP2A">Referrals</a></span></li>
-        <li><b>Mind Nutrients</b><i>Invite only · weekly</i><p>Six or seven members. Each learns one topic and teaches it in 10 minutes.</p><span><a href="https://forms.gle/HPDf9FKAobU9k91t7">Ask for an invite</a></span></li>
-        <li><b>InspireTalk</b><i>Free · online</i><p>Founders and VPs tell you how they got there.</p><span><a href="#talks">See the speakers</a></span></li>
-        <li><b>LinkedIn Personal Branding</b><i>₹2,500 · lifetime</i><p>A profile audit and a prompt every week. A whole group backs your posts.</p><span><a href="https://forms.gle/u7ybJGzvtaaZyimN9">Apply</a></span></li></ul></div><div class="room" id="r-startups" role="tabpanel" aria-labelledby="t-startups" tabindex="0"><h3 class="sr">Startups</h3><ul><li><b>Start-Up Group</b><i>Free · weekly check-ins</i><p>If you’re building something early, the others help you get unstuck.</p><span><a href="https://wa.me/918383848516?text=Hi!%20I'm%20interested%20in%20joining%20the%20InteractUp%20Start-Up%20Group.">Message the team</a></span></li>
-        <li><b>Live Projects</b><i>Free · many cities</i><p>Real companies send you on store audits and stock checks, and some want field research.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join on WhatsApp</a></span></li>
-        <li><b>Blueprint Syndicate</b><i>Free · needs Google sign-in</i><p>You’d work with the core team to design and launch new projects.</p><span><a href="https://forms.gle/HYiU5XBBmQqhFTzx6">Apply</a></span></li></ul></div><div class="room" id="r-wellbeing" role="tabpanel" aria-labelledby="t-wellbeing" tabindex="0"><h3 class="sr">Wellbeing</h3><ul><li><b>Connect Circle</b><i>Free · every two weeks</i><p>A small group where you share your wins and your bad weeks. Nobody judges.</p><span><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Find a circle</a></span></li>
-        <li><b>InteractUp Social</b><i>Free · monthly</i><p>It’s community service: donation drives and school visits.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join on WhatsApp</a></span></li>
-        <li><b>InteractUp International</b><i>Online · monthly</i><p>You’ll meet delegates from other countries at youth conferences.</p><span><a href="https://unstop.com/competitions/international-youth-summit-position-challenge-dec-2026-edition-interactup-1825463">See the summit</a></span></li></ul></div></div></div>
+        <li><b>Mind Nutrients</b><i>Invite only · weekly</i><p>Six or seven members. Each learns one topic and teaches it in 10 minutes.</p><span><a href="https://forms.gle/HPDf9FKAobU9k91t7">Ask</a></span></li>
+        <li><b>InspireTalk</b><i>Free · online</i><p>Founders and VPs tell you how they got there.</p><span><a href="#talks">Speakers</a></span></li>
+        <li><b>LinkedIn Personal Branding</b><i>₹2,500 · lifetime</i><p>A profile audit and a prompt every week. A whole group backs your posts.</p><span><a href="https://forms.gle/u7ybJGzvtaaZyimN9">Apply</a></span></li></ul></div><div class="room" id="r-startups" role="tabpanel" aria-labelledby="t-startups" tabindex="0"><h3 class="sr">Startups</h3><ul><li><b>Start-Up Group</b><i>Free · weekly check-ins</i><p>If you’re building something early, the others help you get unstuck.</p><span><a href="https://wa.me/918383848516?text=Hi!%20I'm%20interested%20in%20joining%20the%20InteractUp%20Start-Up%20Group.">Message</a></span></li>
+        <li><b>Live Projects</b><i>Free · many cities</i><p>Real companies send you on store audits and stock checks, and some want field research.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join</a></span></li>
+        <li><b>Blueprint Syndicate</b><i>Free · needs Google sign-in</i><p>You’d work with the core team to design and launch new projects.</p><span><a href="https://forms.gle/HYiU5XBBmQqhFTzx6">Apply</a></span></li></ul></div><div class="room" id="r-wellbeing" role="tabpanel" aria-labelledby="t-wellbeing" tabindex="0"><h3 class="sr">Wellbeing</h3><ul><li><b>Connect Circle</b><i>Free · every two weeks</i><p>A small group where you share your wins and your bad weeks. Nobody judges.</p><span><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Join</a></span></li>
+        <li><b>InteractUp Social</b><i>Free · monthly</i><p>It’s community service: donation drives and school visits.</p><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join</a></span></li>
+        <li><b>InteractUp International</b><i>Online · monthly</i><p>You’ll meet delegates from other countries at youth conferences.</p><span><a href="https://unstop.com/competitions/international-youth-summit-position-challenge-dec-2026-edition-interactup-1825463">Summit</a></span></li></ul></div></div></div>
 </section>
 
 <section id="open" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Grab a <em class="mk">sign</em>.</h2><p>Open today. Pick one, and the yellow one will join the crowd that’s holding it up.</p></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Grab a sign.</h2><p>Open today. Pick one, and the yellow one will join the crowd that’s holding it up.</p></div></div>
   <div class="field" id="field"></div>
   <p class="asof tiny" id="asof" data-ob></p>
   <div class="in"><p class="calnote tiny" data-ob>Tap <span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 12.6v4.2M9.9 14.7h4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span> on a sign to get a Google Calendar reminder before its last day.</p><div class="cta" data-ob><a class="btn o" href="https://unstop.com/c/interactup-1788161"><span class="tx">See all</span></a><button class="btn o" id="ics" title="One calendar file with every last day, for Apple or Outlook Calendar"><span class="tx">All dates</span></button></div></div>
 </section>
 
 <section id="how" class="light">
-  <div class="in"><div class="hd" data-ob><h2>How it <em class="mk">goes</em>.</h2><p>Follow the yellow one.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>How it goes.</h2><p>Follow the yellow one.</p></div>
     <div class="arena" id="a-how"></div>
     <ol class="steps"><li><h3 data-ob>Say hi</h3><p data-ob>Join the WhatsApp group. It’s free.</p></li><li><h3 data-ob>Pick a circle</h3><p data-ob>Four to twelve people who want the same thing.</p></li><li><h3 data-ob>Take a turn</h3><p data-ob>There are debates and JAM rounds every weekend, plus open rounds.</p></li><li><h3 data-ob>Move up</h3><p data-ob>Win and your level rises. Lose and it stays.</p></li></ol>
     <div class="cta" data-ob><a class="btn k" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0"><span class="tx">Join free</span></a></div></div>
 </section>
 
 <section id="people" class="light">
-  <div class="in"><div class="hd" data-ob><h2>The people <em class="mk">running</em> it.</h2><p>National Core Committee, 2026 to 2027. Tap a face to meet them.</p></div><div class="faces" id="faces" data-ob></div><div class="cta" data-ob><a class="btn k" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674"><span class="tx">Join them</span></a></div></div>
+  <div class="in"><div class="hd" data-ob><h2>The people running it.</h2><p>National Core Committee, 2026 to 2027. Tap a face to meet them.</p></div><div class="faces" id="faces" data-ob></div><div class="cta" data-ob><a class="btn k" href="https://unstop.com/competitions/national-level-ngos-core-committee-selection-challenge-2026-nov-2026-aug-2027-interactup-1818674"><span class="tx">Join them</span></a></div></div>
 </section>
 
 <section id="colleges" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Bring your campus to <em class="mk">Delhi</em>.</h2><p>Set your batch and your days, and watch the route across Delhi and the price change as you go.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Bring your campus to Delhi.</h2><p>Set your batch and your days, and watch the route across Delhi and the price change as you go.</p></div>
     <div class="trip">
-      <div class="batch"><div class="arena" id="a-col"></div><label class="rng" data-ob><span><b id="nst">40</b> students</span><input type="range" id="st" min="20" max="200" step="5" value="40"></label></div>
+      <div class="arena" id="a-col"></div>
       <div class="way" data-ob><div id="tripmap"></div></div>
-      <div class="plan" data-ob><fieldset class="days"><legend><b id="nd">3</b> days</legend><div id="days"></div></fieldset><div class="tot"><strong id="sum">₹3,60,000</strong><i>Starting price: ₹3,000 per student per day. Stay and meals are included, and so are the trainers.</i></div>
+      <div class="plan" data-ob><label class="rng"><span><b id="nst">40</b> students</span><input type="range" id="st" min="20" max="200" step="5" value="40"></label><fieldset class="days"><legend><b id="nd">3</b> days</legend><div id="days"></div></fieldset><div class="tot"><strong id="sum">₹3,60,000</strong><i>Starting price: ₹3,000 per student per day. Stay and meals are included, and so are the trainers.</i></div>
     <div class="cta"><a class="btn k" id="qsend" href="https://wa.me/918383848516"><span class="tx">Get quote</span></a><a class="btn o" href="https://wa.me/918383848516?text=Hi%20InteractUp%20team%2C%20we%20are%20from%20a%20college%20and%20want%20to%20open%20an%20InteractUp%20chapter%20on%20our%20campus."><span class="tx">Open chapter</span></a></div>
     </div>
     </div></div>
 </section>
 
 <section id="companies" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Need students on the <em class="mk">ground</em>?</h2><p>For companies. InteractUp sends trained student teams to do field work in cities across India. Pick the job and the cities.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Need students on the ground?</h2><p>For companies. InteractUp sends trained student teams to do field work in cities across India. Pick the job and the cities.</p></div>
     <div class="chips" id="needs" data-ob></div><div class="chips c" id="cities" data-ob></div><div class="arena" id="a-com"></div>
     <p id="brief" data-ob></p><div class="cta" data-ob><a class="btn k" id="bsend" href="https://wa.me/918383848516"><span class="tx">Send brief</span></a></div><p class="tiny who" data-ob>Goes straight to the InteractUp team on WhatsApp, +91 83838 48516. Student? <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join free</a> to get picked.</p></div>
 </section>
 
 <section id="faq" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Hands <em class="mk">up</em>.</h2><p>Five people have a question. Tap one.</p></div><div class="asks" id="asks" data-ob></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Hands up.</h2><p>Five people have a question. Tap one.</p></div><div class="asks" id="asks" data-ob></div></div>
   <div class="arena" id="a-faq"></div>
 </section>
 </main>

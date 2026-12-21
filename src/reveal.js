@@ -1,53 +1,23 @@
-// Things arrive as you scroll, and leave as you scroll on: nothing just slides under the header.
-// Coming in: headings rise letter by letter, stretched, then settle (rebuilt from React Bits' ScrollFloat);
-// paragraphs rise in word by word (after React Bits' ScrollReveal, without blur: blur is slow in Safari); cards and buttons rise in, left to right.
-// Going out (near the top of the screen): letters lift and stretch away left to right, words lift and fade, cards lift and fade.
-// Everything is driven by the scroll position itself, never by a timer, so scrolling back plays it all in reverse.
-const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v, out3 = t => 1 - (1 - t) ** 3, io2 = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-const pageTop = el => { let y = 0, x = 0; for (let n = el; n; n = n.offsetParent) { y += n.offsetTop; x += n.offsetLeft; } return [y, x]; };
-
+// Things arrive once, calmly, and then stay put until they scroll away like any page.
+// When an item's top comes into the lower part of the screen it rises 16 px and fades in (CSS does the motion:
+// .ent-on, 520 ms ease-out). Siblings in the same row follow each other by 70 ms. No stretching, no blur,
+// no fading out near the header: what you can see, you can read.
 export function reveal(app) {
   const { $$, reduced } = app; if (reduced) return { measure() { }, step() { } };
+  const SEL = 'main h2, footer h2, main .hd p, footer #say label, .rooms, .room li, .steps li, .asks .ask, #needs, #cities, .cta, .tot, .way, .plan, .foot > p, .foot .tile, .jam, .clip, .asof, .calnote, .who, #brief, .rng, .foot small, .posters, #faces .fc, #field .plot';
   const items = [], known = new WeakSet();
-  const split = (el, cls, chars) => {
-    const walk = n => { for (const c of [...n.childNodes]) {
-      if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { f.append(w); return; } const ws = document.createElement('span'); ws.className = 'rw'; if (chars) for (const ch of w) { const s = document.createElement('span'); s.className = cls; s.textContent = ch; ws.append(s); } else { ws.classList.add(cls); ws.textContent = w; } f.append(ws); }); c.replaceWith(f); }
-      else if (c.nodeType === 1 && !c.classList.contains('pd') && !c.classList.contains('sr')) walk(c); } };
-    const label = el.textContent.replace(/\s+/g, ' ').trim(); walk(el); el.setAttribute('aria-label', label); const P = [...el.querySelectorAll('.' + cls)]; P.forEach((q, i) => q.style.setProperty('--i', i)); el.style.setProperty('--n', Math.max(1, P.length)); el.classList.add(chars ? 'rvh' : 'rvp'); return P;
-  };
-  const add = (el, kind, parts) => { known.add(el); items.push({ el, kind, parts }); };
-  const CARDS = '.rooms button, .room li, .steps li, .asks .ask, #needs button, #cities button, .cta > .btn, .tot > *, .way > fieldset, .foot > p, .foot .tile, .tlab, .topic, .clip, .asof, .calnote, .who, #brief, .rng, .foot small, .posters, #faces .fc, #field .plot, #tripmap';
-  // things drawn later (questions, chips) are picked up the next time the page is measured
   const scan = () => {
-    for (const h of $$('main h2, footer h2')) if (!known.has(h)) add(h, 'h', split(h, 'rc', true));
-    for (const p of $$('main .hd p, footer #say label')) if (!known.has(p)) add(p, 'p', split(p, 'rv', false));
-    for (const el of $$(CARDS)) if (!known.has(el) && !(app.small() && el.matches('#faces .fc')) && !el.parentElement?.closest('#top, .rmap, #tripmap, .posters') && !items.some(it => it.el.contains(el) && it.kind === 'c')) add(el, 'c', [el]);
+    for (const el of $$(SEL)) { if (known.has(el) || el.closest('#top, .rmap')) continue; if (items.some(it => it.el.contains(el))) continue; known.add(el); el.classList.add('ent'); items.push({ el, on: false }); }
+    // a little delay for things standing side by side, left to right
+    for (const it of items) { const p = it.el.parentElement, sib = p ? [...p.children].filter(c => c.classList.contains('ent')) : []; const i = sib.indexOf(it.el); it.el.style.setProperty('--rd', Math.min(i, 6) * 70 + 'ms'); }
   };
   scan();
-
-  // headings and paragraphs: two numbers on the parent (--e in, --x out); the stylesheet works out every letter and word.
-  // One style write per item instead of three per letter: much lighter in Safari.
-  const paint = (it, e, x) => {
-    if (Math.abs(e - (it.e ?? -1)) < .002 && Math.abs(x - (it.x ?? -1)) < .002) return; it.e = e; it.x = x;
-    if (it.kind !== 'c') { if (it.kind === 'h') it.el.classList.toggle('done', e >= .999); it.el.style.setProperty('--e', e.toFixed(3)); it.el.style.setProperty('--x', x.toFixed(3)); return; }
-    const q = it.el, t = c01(e * 1.3 - (it.lag || 0)), k = out3(t), u = io2(c01(x * 1.2 - (it.lag || 0) * .5));
-    if (t >= 1 && u <= 0) { q.style.opacity = q.style.translate = q.style.scale = ''; return; }
-    q.style.opacity = (t * (1 - u)).toFixed(3); q.style.translate = `0 ${((1 - k) * 46 - u * 30).toFixed(1)}px`; q.style.scale = u > 0 ? (1 - u * .05).toFixed(3) : '';
-  };
-  const measure = () => { scan(); const vw = innerWidth; for (const it of items) { const [y, x] = pageTop(it.el); it.y = y; it.fh = it.el.offsetHeight; it.h = Math.min(it.fh, (app.vh || innerHeight) * .5); it.lag = it.kind === 'c' ? c01(x / Math.max(1, vw)) * .28 : 0; it.e = it.x = -1; it.vis = it.el.offsetParent !== null; } fr = 1; };
-  // in: fully in as soon as all of it is on screen. out: starts just below the header and ends as it goes under it
-  // reads first, writes after: which items are showing is checked every 20 frames in one read-only pass, never between writes
   let fr = 0;
+  const measure = () => { scan(); for (const it of items) { let y = 0; for (let n = it.el; n; n = n.offsetParent) y += n.offsetTop; it.y = y; } fr = 0; };
+  // reads only (cached positions), then one class flip per item, once
   const step = scroll => {
-    const vh = app.vh || innerHeight, sm = (app.w || innerWidth) <= 900, X0 = sm ? 132 : 168, X0c = sm ? 112 : 142;
-    if (fr++ % 20 === 0) for (const it of items) it.vis = it.el.offsetParent !== null;
-    for (const it of items) {
-      if (it.y == null || !it.vis) continue; const r = it.y - scroll;
-      if (r > vh + 40 || r + it.fh < -vh * .5) { if (it.e === 0 || it.x === 1) continue; }
-      const e = c01((scroll + vh - it.y) / (it.h + vh * .1));
-      const x = it.kind === 'c' ? c01((X0c - r) / Math.max(130, it.fh * .75)) : c01((X0 - (r + it.fh * .5)) / 118);
-      paint(it, e, x);
-    }
+    if (fr++ % 4) return; const line = scroll + (app.vh || innerHeight) * .9;
+    for (const it of items) { if (it.on || it.y == null) continue; if (it.y < line) { it.on = true; it.el.classList.add('ent-on'); if (it.el.tagName === 'H2') it.el.classList.add('done'); } }
   };
   return { measure, step };
 }
