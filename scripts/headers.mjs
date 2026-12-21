@@ -12,4 +12,7 @@ const want = JSON.stringify({ framework: 'vite', headers: [
   { source: '/share.png', headers: h({ 'cross-origin-resource-policy': 'cross-origin' }) } // the link preview picture may be shown anywhere
 ] }, null, 2) + '\n';
 if (process.argv.includes('--write')) { fs.writeFileSync(at('vercel.json'), want); console.log('vercel.json written'); }
-else if (fs.readFileSync(at('vercel.json'), 'utf8') !== want) { console.error('Security headers do not match this build. Run: npm run headers'); process.exit(1); } else console.log('security headers match the build');
+else { // Vercel gives the build its own formatted copy of vercel.json, so the rules are compared, not the text: same rules, same order, same values
+  const flat = t => JSON.parse(t).headers.flatMap(r => r.headers.map(x => `${r.source} ${x.key}: ${x.value}`)), A = flat(want), B = flat(fs.readFileSync(at('vercel.json'), 'utf8')), i = A.findIndex((x, k) => x !== B[k]);
+  if (i >= 0 || A.length !== B.length) { console.error(`Security headers do not match this build. Run: npm run headers\n  the page needs ${A[i]}\n  vercel.json has ${B[i]}`); process.exit(1); } console.log('security headers match the build');
+}
