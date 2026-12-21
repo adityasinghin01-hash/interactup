@@ -82,7 +82,7 @@ export function parts(app) {
   }, move: d => { M.cy += d; M.ly += d; if (M.mid) M.mid.y += d; }, homeFn: () => !M.cx ? null : J && J.t < 1.75 ? { x: M.lx - M.lh * .16, y: M.ly + 8 } : !au.paused ? { x: M.cx - M.rx * .92, y: M.cy + M.rx * .5 } : { x: M.cx, y: M.cy - 6 } });
   crowd.cast('min').night = o => { const ink = app.theme.ink; if (o === you('min') || ink < .01) return 1; const d = hyp(o.x - M.cx, (o.y - M.cy) / SE), k = clamp(1 - (d - M.rx) / 360, 0, 1); return 1 - ink * (.74 - .5 * k * k); };
   const lights = () => { sec_.classList.add('out'); lamp.classList.add('pull'); sound.switch(false); done('min'); };
-  app.arenas.min.first = () => { if (tab.done.min) return; J = { t: 0 }; if (reduced) { J = null; app.room = 1; lights(); } };
+  app.arenas.min.first = () => { if (tab.done.min) return; J = { t: 0 }; if (reduced) { J = null; app.room = 1; lights(); app.refresh('min'); } };
   T.push(dt => { if (J) { const a = J.t; J.t += dt; if (a < .95 && J.t >= .95) you('min').hop = { t: 0, v: 470 }; if (a < 1.16 && J.t >= 1.16) lights(); if (a < 1.9 && J.t >= 1.9) app.refresh('min'); if (J.t > 2.6) J = null; } if (tab.done.min && app.room < 1) app.room = Math.min(1, app.room + dt / .9); });
   // the ring on the floor: sixty ticks, one a second, long when you were loud
   const rc = $('#ring'), g = rc.getContext('2d'); let rw = 0, rh = 0, rk = '';

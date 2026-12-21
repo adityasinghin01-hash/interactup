@@ -134,7 +134,7 @@ const RV = reveal(app); // things arrive once as you scroll, then stay
 if (back) {
   const STOPS0 = [['talks', 'Speakers'], ['minute', 'Practise'], ['find', 'Groups'], ['open', 'Compete'], ['how', 'How it goes'], ['people', 'People'], ['colleges', 'Colleges'], ['companies', 'Companies'], ['faq', 'Questions']], last = STOPS0.find(s => s[0] === ME.last), two = $('#h2b');
   $('#mic').outerHTML = `<a class="btn y" id="cont" href="#${last ? last[0] : 'find'}"><span class="tx">Continue</span></a>`; const alt = last && last[0] === 'open' ? ['minute', 'Practise'] : ['open', 'Compete']; two.href = '#' + alt[0]; two.querySelector('.tx').textContent = alt[1];
-  $('#micnote').textContent = last ? `Last time you got as far as ${last[1]}.` : 'Most people start with the groups.';
+  $('#micnote').textContent = last ? `Last time you got as far as ${last[1]}.` : 'Only this browser remembers you.';
 }
 
 // ---------- eyes on buttons ----------
