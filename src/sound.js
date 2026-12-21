@@ -18,6 +18,7 @@ export const sound = {
   amb(level, force) { if (!ctx) { this.al = level; return; } if (!force && Math.abs(level - (this.al ?? -1)) < .02) return; this.al = level; const b = this.buf.murmur; if (!b) return;
     if (!this.ag) { this.ag = ctx.createGain(); this.ag.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; this.ag.connect(lp).connect(out); this.lp = lp; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(this.ag); s.start(); }
     const on = this.on && ctx.state === 'running'; this.ag.gain.setTargetAtTime(on ? level * .55 : 0, ctx.currentTime, on ? .6 : .25); this.lp.frequency.setTargetAtTime(900 + level * 2400, ctx.currentTime, .6); },
+  hide(v) { if (!ctx) return; if (v) ctx.suspend().catch(() => { }); else if (this.on) ctx.resume().then(() => this.amb(this.al ?? 1, true)).catch(() => { }); }, // nobody hears a tab they can't see
   ok(gap = 18) { if (!this.on || !ctx || ctx.state !== 'running') return false; const n = performance.now(); if (n - last < gap) return false; last = n; return true; },
   pluck(b = 0, vel = .5) {
     if (!this.ok()) return; const t = ctx.currentTime, f = NOTES[(b + 4) % 4] * (vel > .8 ? .5 : 1);
