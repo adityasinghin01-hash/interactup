@@ -199,3 +199,17 @@ h2 .mk::after,h2 .pd{opacity:calc(1 - min(1,var(--x,0) * 1.25))}
 #sky .weave{left:0;right:0;top:0;height:calc(100% + 128px);background:url(/weave.webp) 0 0/128px 128px;opacity:0;will-change:transform}
 /* photos, posters, signs and the map leave like the text does; each is one GPU layer so fading it costs nothing */
 .posters,#tripmap,#faces .fc,#field .plot{will-change:transform,opacity}
+/* v5.2 Colleges: three calm columns — the batch, the route, and one card with days, price and buttons */
+.plan{color:var(--ink);background:var(--card);box-shadow:var(--e1);border-radius:26px;padding:26px 22px 24px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.plan .tot{margin:0}.plan .tot strong{font-size:clamp(36px,3vw,50px)}.plan .tot i{font-size:15.5px;line-height:1.45;max-width:22em;margin-inline:auto}
+.plan .cta{margin:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.plan #days button{background:#fff}
+@media (min-width:901px){.trip{grid-template-columns:minmax(0,.88fr) minmax(0,1.2fr) minmax(0,.86fr);gap:clamp(20px,2.2vw,36px)}#a-col{height:clamp(250px,31vh,320px)}.way{gap:14px}}
+@media (min-width:901px) and (max-width:1180px){.trip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;justify-content:center}}
+/* Companies: a smaller magnifier, cities straight under the jobs */
+#a-com{height:clamp(240px,30vh,300px)}#cities{margin-top:12px}
+/* How it goes: bigger step words */
+.steps h3{font-size:clamp(26px,2.2vw,34px)}.steps p{font-size:19.5px}
+/* the days under the map: an even two-by-two grid */
+@media (min-width:901px){.tmap .tm-plan{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tmap .tm-plan>li{min-width:0;width:auto;max-width:none}}
+.who{max-width:40em;text-wrap:balance}
