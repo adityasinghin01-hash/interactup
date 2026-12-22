@@ -189,7 +189,110 @@ def one(col, mouth=0, blink=False, yaw=0):
     if col != WHT: bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value = (1, .95, .86, 1); bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .95
     light(1000 if col == WHT else 1250); camera(420, 400, (0, 0, 1.02), 27, 17, 215); return spot(0, 0, 0, 1)
 
-S = {'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
+# ---------------------------------------------------------------- the big ones: rooms you look into across the whole page, the path, and the map
+RW, RH = 2480, 1160
+def wide(tgt, dist, elev, lens, shift=.2, rise=0):
+    camera(RW, RH, tgt, dist, elev, lens); CAM.data.shift_x = shift; CAM.data.shift_y = rise
+def puff(x, y, z, k, m):
+    for dx, dz, r in ((0, 0, .8), (.85, -.1, .6), (-.85, -.12, .62), (.35, .38, .6), (-.4, .34, .55)): ball(x + dx * k, y, z + dz * k, r * k, m)
+def bulbs(p, q, n, sag, r, cols, e=2.2):
+    p, q = Vector(p), Vector(q); k = mat('ink', INK, .35, .5); last = None
+    for i in range(n + 1):
+        t = i / n; v = p.lerp(q, t); v.z -= math.sin(t * math.pi) * sag
+        if last is not None: rod(last, v, .022, k)
+        if 0 < i < n: ball(v.x, v.y, v.z - r * 1.2, r, mat('bulb' + str(i % len(cols)), cols[i % len(cols)], .3, .2, e))
+        last = v.copy()
+def stagew():
+    cyc(BLUE); w = mat('white', WHT, .5, .2); cyl(0, -1.2, 0, 2.9, .62, w, .12); ring(0, -1.2, .63, 2.5, .035, mat('y', YEL, .4, .3, .5))
+    for i in range(16):
+        a = i / 16 * 2 * math.pi; ball(math.cos(a) * 2.93, -1.2 + math.sin(a) * 2.93, .3, .13, mat('foot', '#FFE08A', .3, 0, 2.6))
+    mic(1.6, -1.7, .62, 1.75, -.35, -.05); n = 0
+    for R, m, r, sp in ((4.9, 5, .92, 2.2), (7.0, 7, .92, 2.1), (9.0, 8, .9, 1.9)):
+        for i in range(m):
+            a = (i - (m - 1) / 2) / m * sp; x, y = math.sin(a) * R, -1.2 + math.cos(a) * R * .8
+            if abs(x) > 5.9: continue
+            bubble(x, y, 0, r * (.94 + .1 * ((n * 7) % 5) / 5), look(x, y, 0, -1.2), mouth=.0 if n % 3 else .5, blink=n % 7 == 4); n += 1
+    c = mat('cur', '#1E46D8', .8, 0)
+    for i in range(9): cyl(-8.6 - i * .74, 6.2 + (i % 2) * .34, 0, .44, 14, c, .01, 32)
+    for i in range(7): cyl(8.4 + i * .74, 6.2 + (i % 2) * .34, 0, .44, 14, c, .01, 32)
+    light(1900, 7, (-7, -10, 14)); light(1000, 1.6, (0, -7, 13), (0, -1.2, 0), '#FFE9B0'); wide((0, .75, 2.55), 27, 21, 40, .235); return spot(0, -1.2, .62, 1.16)
+def careersw():
+    cyc(ORG); w = mat('white', WHT, .5, .2); n, sw, sh = 6, 2.05, .8; x0 = -(n * sw) / 2
+    for i in range(n): cube(x0 + sw * (i + .5), .2, 0, sw - .04, 2.7, sh * (i + 1), w, .09)
+    for i in range(n - 1): bubble(x0 + sw * (i + .5), .1, sh * (i + 1), .86, .5 + .06 * i, mouth=.5 if i in (1, 4) else 0, blink=i == 2)
+    k = mat('ink', INK, .4, .3); fx = x0 + sw * n - .32; fz = sh * n; rod((fx, 1.05, fz), (fx, 1.05, fz + 2.6), .06, k); ball(fx, 1.05, fz + 2.65, .13, k)
+    me = bpy.data.meshes.new('f'); vs = []; fs = []; N = 16
+    for i in range(N + 1):
+        u = i / N; yy = 1.05 + math.sin(u * 5) * .12 * u; vs += [(fx - .05 - u * 1.6, yy, fz + 2.5 - u * .28), (fx - .05 - u * 1.6, yy, fz + 1.55 + u * .28)]
+    for i in range(N): fs.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+    me.from_pydata(vs, [], fs); f = bpy.data.objects.new('f', me); bpy.context.collection.objects.link(f); f.modifiers.new('s', 'SOLIDIFY').thickness = .04; me.materials.append(k); smooth(f)
+    c = mat('cloud', '#FFE3D2', .9, 0); puff(-5.2, 6, 6.2, .8, c); puff(-.6, 7.2, 8.1, .55, c)
+    light(1900, 7, (-7, -10, 14)); wide((-1.0, .2, 4.1), 29.5, 15, 39, .255); return spot(x0 + sw * (n - .5), .1, sh * n, .94)
+def startupsw():
+    cyc(PNK); r = 1.04; w = mat('white', WHT, .5, .2); cyl(-1.6, 0, 0, 5.4, .3, w, .1); ox = -1.6
+    for l, c in ((0, 4), (1, 3), (2, 2)):
+        for i in range(c): x = ox + (i - (c - 1) / 2) * r * 2.28; bubble(x, .12 * l, .3 + l * r * 1.92, r, (x - ox) * -.05, tilt=-.06, mouth=.5 if (l + i) % 3 == 1 else 0, blink=(l == 0 and i == 2))
+    # the thing they are building: a rocket on its pad
+    X, Yr = 6.1, 1.9; k = mat('ink', INK, .4, .3); cyl(X, Yr, 0, 1.9, .28, w, .08); prof = [(0, 0), (.62, 0), (.98, .7), (1.12, 1.9), (1.05, 3.2), (.78, 4.3), (.36, 5.1), (0, 5.45)]
+    vs = []; fs = []; M = 64
+    for q, h in prof: vs += [(X + math.cos(a / M * 2 * math.pi) * q, Yr + math.sin(a / M * 2 * math.pi) * q, 1.0 + h) for a in range(M)]
+    for j in range(len(prof) - 1): fs += [(j * M + a, j * M + (a + 1) % M, (j + 1) * M + (a + 1) % M, (j + 1) * M + a) for a in range(M)]
+    me = bpy.data.meshes.new('r'); me.from_pydata(vs, [], fs); o = bpy.data.objects.new('r', me); bpy.context.collection.objects.link(o); me.materials.append(w); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2; smooth(o)
+    ball(X, Yr - .92, 4.15, .5, mat('win', BLUE, .15, 1), (1, .45, 1)); ring(X, Yr - 1.0, 4.15, .5, .09, k, (math.pi / 2, 0, 0)); cy = mat('tip', YEL, .4, .5)
+    for a in (-90, 30, 150): t = math.radians(a); cube(X + math.cos(t) * 1.25, Yr + math.sin(t) * 1.25, .55, 1.15, .2, 1.7, cy, .09, (0, 0, t))
+    cyl(X, Yr, .55, .55, .5, k, .06)
+    for x, y, z, c, q in ((3.4, -1.9, 0, BLUE, .2), (4.35, -2.2, 0, YEL, -.3), (3.85, -2.0, .82, ORG, .5)): cube(x, y, z, .82, .82, .82, mat('blk' + c, c, .45, .4), .1, (0, 0, q))
+    bubble(3.0, 2.9, 0, .92, -.35, mouth=.5)
+    light(1900, 7, (-7, -10, 14)); wide((-.1, 0, 4.15), 31.5, 14, 40, .25); return spot(ox, .36, .3 + 3 * r * 1.92, 1.06)
+def wellbeingw():
+    cyc(PUR); w = mat('white', WHT, .55, .1); cyl(0, 0, 0, 6.0, .12, mat('rug', '#C9C6FA', .95, 0), .05); ring(0, 0, .13, 5.5, .05, mat('rl', PUR, .8, 0)); ring(0, 0, .13, 3.1, .04, mat('rl', PUR, .8, 0)); N = 10; front = None
+    for i in range(N):
+        a = -math.pi / 2 + i / N * 2 * math.pi; x, y = math.cos(a) * 4.35, math.sin(a) * 4.35; cyl(x, y, .12, 1.0, .26, mat('cush' + str(i % 3), [YEL, PNK, WHT][i % 3], .8, 0), .12)
+        if i == 0: front = (x, y); continue
+        face = look(x, y, 0, 0, .62) if y > 0 else -math.copysign(1, x) * .95; bubble(x, y, .38, .92, face, mouth=.4 if i % 4 == 1 else 0, blink=i in (5, 8))
+    k = mat('ink', INK, .4, .3); cyl(0, 0, .12, .55, .16, k, .05); ball(0, 0, .92, .62, mat('lamp', '#FFD766', .4, 0, .75), (1, 1, 1.05)); light(46, .8, (0, 0, 3.4), (0, 0, 0), '#FFD98A')
+    for sx, h in ((-7.4, 5.3), (6.2, 5.3)): rod((sx, 5.2, 0), (sx, 5.2, h), .08, k); cyl(sx, 5.2, 0, .55, .18, k, .06); ball(sx, 5.2, h, .13, k)
+    bulbs((-7.4, 5.2, 5.25), (6.2, 5.2, 5.25), 15, 1.15, .23, [YEL, '#FFF3C4', PNK])
+    g = mat('leaf', '#5B58D6', .7, .1)
+    for x, y, q in ((-6.9, 2.6, .9), (6.3, 3.0, .85)):
+        cyl(x, y, 0, .62 * q, .9 * q, w, .1)
+        for i in range(7): a = i / 7 * 2 * math.pi; o = ball(x + math.cos(a) * .55 * q, y + math.sin(a) * .55 * q, 1.75 * q + (i % 2) * .35, .62 * q, g, (.42, .42, 1.25)); o.rotation_euler = (math.sin(a) * -.55, math.cos(a) * .55, 0)
+    light(1500, 7, (-7, -10, 14)); wide((0, 0, 2.3), 29, 25, 41.5, .248); return spot(front[0], front[1], .38, .98)
+
+def shifted(f, dx, dy=0, dz=0):
+    b = set(bpy.data.objects); f(); [setattr(o, 'location', o.location + Vector((dx, dy, dz))) for o in set(bpy.data.objects) - b if o.parent is None]
+def path():
+    """one long walk: phone, table, stopwatch, podium, joined by a single winding road"""
+    global light, camera, catcher
+    L, C, K = light, camera, catcher; X = (-13.5, -4.5, 4.5, 13.5); light = lambda *a, **k: None; camera = lambda *a, **k: None; catcher = lambda: None; sp = globals()['spot']; globals()['spot'] = lambda *a: None
+    for f, x, y in ((hi, X[0], 0), (circle, X[1], .4), (turn, X[2], 0), (up, X[3], .2)): shifted(f, x, y, .16)
+    light, camera, catcher = L, C, K; globals()['spot'] = sp; catcher()
+    w = mat('road', '#FFFFFF', .6, .1); d = mat('dash', BLUE, .5, .2); N = 420; x0, x1 = -20.5, 18.2; mid = lambda x: -2.9 + .95 * math.sin((x + 13.5) / 9 * math.pi)
+    def strip(a, b, hw, z, m, n):
+        vs = []; fs = []
+        for i in range(n + 1):
+            x = a + (b - a) * i / n; e = .02; t = math.atan2(mid(x + e) - mid(x - e), 2 * e); nx, ny = -math.sin(t) * hw, math.cos(t) * hw; vs += [(x + nx, mid(x) + ny, z), (x - nx, mid(x) - ny, z)]
+        fs = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]; me = bpy.data.meshes.new('s'); me.from_pydata(vs, [], fs); o = bpy.data.objects.new('s', me); bpy.context.collection.objects.link(o); me.materials.append(m); return o
+    o = strip(x0, x1, 1.28, .22, w, N); o.modifiers.new('s', 'SOLIDIFY').thickness = .16; b = o.modifiers.new('b', 'BEVEL'); b.width = .05; b.segments = 3; b.limit_method = 'ANGLE'
+    x = x0 + .4
+    while x < x1 - 1: strip(x, x + .62, .055, .232, d, 6); x += 1.15
+    for x in X: cyl(x, .2, 0, 4.35, .16, w, .06)
+    light(3300, 16, (-9, -14, 20)); ROAD = [x0 + (x1 - x0) * i / 48 for i in range(49)]; light(900, 10, (14, -10, 14)); W, H = 2560, 940; camera(W, H, (0, -.6, 2.35), 60, 21, 50); CAM.data.lens = 36 * 60 / 37.6; print('ROAD', [(x, mid(x)) and spot(x, mid(x), .22, 1.1) for x in ROAD])
+    return ' | '.join(spot(x, y, z, r) for x, y, z, r in ((X[0] - 2.35, mid(X[0] - 2.35), .22, 1.1), (X[1], mid(X[1]), .22, 1.1), (X[2] - 2.35, mid(X[2] - 2.35), .22, 1.1), (X[3], .2, 2.41, 1.05)))
+def india():
+    import json, os
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'india.json'))); catcher(); w = mat('land', '#2F61FF', .5, .3); side = mat('side', '#1537A8', .5, .3)
+    for i, P in enumerate(D['land']):
+        cu = bpy.data.curves.new('l', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = .05; cu.bevel_depth = 0; sp = cu.splines.new('POLY'); sp.points.add(len(P) - 1)
+        for q, (x, y) in zip(sp.points, P): q.co = (x, y, 0, 1)
+        sp.use_cyclic_u = True; o = bpy.data.objects.new('l', cu); o.location = (0, 0, .36); bpy.context.collection.objects.link(o); cu.materials.append(w)
+        u = o.copy(); u.data = cu.copy(); u.data.extrude = .13; u.data.bevel_depth = 0; u.data.materials.clear(); u.data.materials.append(side); u.location.z = .15; bpy.context.collection.objects.link(u)
+    for n, (x, y) in D['cities'].items(): cyl(x, y, .43, .12, .03, mat('pin', WHT, .4, .3), .01, 48); ring(x, y, .45, .2, .02, mat('pin', WHT, .4, .3))
+    light(1500, 8, (-6, -7, 13)); W, H = 1400, 1440; camera(W, H, (.1, -.15, 0), 30, 52, 85); CAM.data.lens = 36 * 30 / 11.9
+    for n, (x, y) in D['cities'].items(): print('CITY', n, spot(x, y, .44, .1))
+    return spot(0, 0, .44, 1)
+
+S = {'stagew': stagew, 'careersw': careersw, 'startupsw': startupsw, 'wellbeingw': wellbeingw, 'path': path, 'india': india, 'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
      'you': lambda: one(YEL), 'youblink': lambda: one(YEL, blink=True), 'youtalk': lambda: one(YEL, mouth=1),
      'w0': lambda: one(WHT, yaw=.35), 'w1': lambda: one(WHT, yaw=.12, mouth=.6), 'w2': lambda: one(WHT), 'w3': lambda: one(WHT, yaw=-.14, mouth=.4), 'w4': lambda: one(WHT, yaw=-.35)}
 for n in (S if WANT == 'all' else WANT.split(',')):

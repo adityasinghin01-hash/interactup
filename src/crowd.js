@@ -159,7 +159,7 @@ export class Crowd {
         o.vh -= 1500 * dt; o.h += o.vh * dt; const fl = o.th; if (o === you && o.h < fl - 2) { o.h += (fl - o.h) * Math.min(1, dt * 9); o.vh = 0; } else if (o.h < fl) { if (o.vh < -60) o.vq += Math.min(9, -o.vh * .022); o.h = fl; o.vh = 0; } else if (o.th > 0 && o.h > fl && o.vh > -10 && Math.abs(o.h - fl) < 1) o.h = fl;
         o.vq += (-o.sq * 260 - o.vq * 13) * dt; o.sq += o.vq * dt;
         const L = o.look || C.gaze; let GP = you; if (L) { if (L.x != null) GP = L; else { GP = gm.get(L); if (!GP) { GP = L() || you; gm.set(L, GP); } } } const dx = GP.x - o.x + o.lx * 60, dz = (GP.y - o.y) / SE + o.lz * 60, dl = hyp(dx, dz) || 1, nr = Math.min(1, dl / 70);
-        let fx = dx / dl * .95 * nr, fz = dz / dl * .72 * nr + .62, fy = .66; if (o === you) { fx = clamp(o.vx / 420, -.8, .8) + (o.lookx || 0); fz = .9 + clamp(o.vy / 700, -.5, .3); } const fl_ = hyp(fx, fy, fz), g = Math.min(1, dt * 7.5); o.fx += (fx / fl_ - o.fx) * g; o.fy += (fy / fl_ - o.fy) * g; o.fz += (fz / fl_ - o.fz) * g;
+        let fx = dx / dl * .95 * nr, fz = dz / dl * .72 * nr * (C.lift ?? 1) + .62, fy = .66; if (o === you) { fx = clamp(o.vx / 420, -.8, .8) + (o.lookx || 0); fz = .9 + clamp(o.vy / 700, -.5, .3); } const fl_ = hyp(fx, fy, fz), g = Math.min(1, dt * 7.5); o.fx += (fx / fl_ - o.fx) * g; o.fy += (fy / fl_ - o.fy) * g; o.fz += (fz / fl_ - o.fz) * g;
         o.bl -= dt; if (o.bl < 0) { o.b = 1; o.bl = rnd(1.8, 6); } o.b = Math.max(0, o.b - dt * 6.5); const mt = typeof o.say === 'function' ? o.say() : o.say || 0; o.mo += (mt - o.mo) * Math.min(1, dt * 20); if (o.mo > .05) busy = true;
         o.c.lerp(o.tc, Math.min(1, dt * 6));
       }
