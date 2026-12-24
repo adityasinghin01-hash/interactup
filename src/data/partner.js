@@ -4,9 +4,9 @@ export const CHAPTER = wa('Hi InteractUp team, we are from a college and want to
 export const WHO = ['student', 'college', 'brand'];
 // the first screen
 export const HERO = {
-  student: { w: 'you.', p: [['Students', 'practise until speaking stops being scary.'], ['Colleges', 'get events, live projects and internships on campus.'], ['Brands', 'get trained teams for store audits and launches.']], n: 'You’re the yellow one. Nothing is recorded.' },
-  college: { w: 'your campus.', p: 'Partner with us and your students get events, competitions, internships and live company projects on campus. They grow confident, and people hear about your campus.', n: '', a: ['Why partner', '#p-college'], b: ['Start chapter', CHAPTER] },
-  brand: { w: 'your brand.', p: 'Partner with us and a trained student team does your store audits, research and campus launches. You see what your customers see, in every city you pick.', n: '', a: ['Why partner', '#p-brand'], b: ['Write brief', '#companies'] }
+  student: { w: 'you.', p: [['InteractUp', 'is where students practise speaking, compete and do real company projects.'], ['Colleges', 'get a chapter, events and internships on campus.'], ['Brands', 'get trained student teams in the cities they pick.']], n: 'You’re the yellow one. Nothing is recorded.' },
+  college: { w: 'your campus.', p: 'Turn quiet students into confident ones. Partner with InteractUp and get your own chapter, competitions, internships and live company projects, right on campus.', n: '', a: ['Why partner', '#p-college'], b: ['Start chapter', CHAPTER] },
+  brand: { w: 'your brand.', p: 'See what your customers really see. Partner with InteractUp and trained student teams run your store audits, research and campus launches, in the cities you pick.', n: '', a: ['Why partner', '#p-brand'], b: ['Write brief', '#companies'] }
 };
 export const GO = { student: ['Join free', JOIN], college: ['Start chapter', CHAPTER], brand: ['Send brief', '#companies'] };
 // how it goes: the same road, three different walks
