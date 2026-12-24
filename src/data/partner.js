@@ -14,15 +14,15 @@ export const DEAL = {
   college: { tag: 'For colleges', h: 'Your students get a stage. Your campus gets noticed.', why: 'Students from every stream already practise here every week: fluency sessions, debates and mock interviews. A partnership brings that to your campus.',
     get: [['Your own chapter', 'Students practise without leaving campus'], ['Competitions', 'Soft skills and leadership, in every stream'], ['Live company projects', 'Real work to talk about in placements'], ['Internships by subject', 'Planned around your timetable'], ['Delhi trips', 'You get a written summary of your group’s strengths']],
     so: 'More confident students, closer ties with companies, and a campus people hear about.', a: ['Start chapter', CHAPTER], b: ['Plan trip', '#colleges'] },
-  brand: { tag: 'For brands', h: 'One brief. A trained student team in many cities.', why: 'We train the students, then send them out, from big metros to smaller cities. You deal with one team, whatever the job.',
+  brand: { tag: 'For brands', h: 'One brief. A trained student team in many cities.', why: 'We train the students, then send them out, from big metros to smaller cities. You send one brief, whatever the job.',
     get: [['Mystery audits', 'See your stores the way customers do'], ['Stock and asset checks', 'Know what’s really there, site by site'], ['Student research', 'Hear what young customers think'], ['Campus launches', 'Students try your product first-hand'], ['Your own competition', 'We find the problem, the crowd and the jury']],
-    so: 'Eyes in every city, honest answers from young customers, and an early look at new talent.', a: ['Write brief', '#companies'], b: ['Message us', HIRE] }
+    so: 'Eyes in the cities you pick, honest answers from young customers, and an early look at new talent.', a: ['Write brief', '#companies'], b: ['Message us', HIRE] }
 };
 // how it goes: the same road, three different walks
 export const HOW = {
   student: { p: 'Follow the yellow one. Four steps, start to first win.', s: [['Say hi', 'Join the WhatsApp group. It’s free.'], ['Pick a circle', 'Four to twelve people who want the same thing.'], ['Take a turn', 'There are debates and JAM rounds every weekend, plus open rounds.'], ['Move up', 'Win and your level rises. Lose and it stays.']] },
   college: { p: 'From your first message to a campus that gets noticed.', s: [['Say hi', 'Message us. Tell us your streams and how many students.'], ['Plan together', 'We fit events, projects and internships to your timetable.'], ['Students perform', 'They speak, compete and work on live company projects.'], ['Campus shines', 'Students leave with real experience, and your campus gets seen.']] },
-  brand: { p: 'From your brief to an answer you can use.', s: [['Send brief', 'Tell us the job and the cities on this page.'], ['Meet the team', 'We pick and train the students for your job.'], ['Work begins', 'They visit the stores, the sites or the campuses.'], ['Get results', 'It comes back written up, and you’ve seen good students at work.']] }
+  brand: { p: 'From your brief to an answer you can use.', s: [['Send brief', 'Tell us the job and the cities on this page.'], ['Meet the team', 'We pick and train the students for your job.'], ['Work begins', 'They visit the stores, the sites or the campuses.'], ['Get results', 'Audits come back written up, and you’ve seen good students at work.']] }
 };
 export const FAQS = {
   student: [
