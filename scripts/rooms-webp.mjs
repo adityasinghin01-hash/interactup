@@ -17,4 +17,9 @@ for (const n of ['lampon', 'lampoff']) if (has(n)) await sharp(p(n)).resize(280,
 for (const n of ['w0', 'w1', 'w2', 'w3', 'w4']) if (has(n)) await sharp(await cut(n, 420, 400, .1, .76)).linear([1.13, 1.12, 1.09, 1], [0, 0, 0, 0]).webp({ quality: 86, alphaQuality: 92, effort: 6 }).toFile(out + n + '.webp');
 const Y = ['you', 'youblink', 'youtalk']; if (Y.every(has)) { // three moods side by side: looking, blinking, talking
   const f = await Promise.all(Y.map(n => cut(n, 420, 400, .1, .78))); await sharp({ create: { width: 1260, height: 400, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(f.map((input, i) => ({ input, left: i * 420, top: 0 }))).webp({ quality: 88, alphaQuality: 94, effort: 6 }).toFile(out + 'you.webp'); }
+// small pictures in one file each: what a partner gets (8), and the three faces on the first screen (3)
+const strip = async (N, name, box, w, h) => { if (!N.every(has)) return; const f = await Promise.all(N.map(async n => fade(await sharp(await sharp(p(n)).resize(420, 400).png().toBuffer()).extract(box).resize(w, h).png().toBuffer(), w, h, .06, .94)));
+  await sharp({ create: { width: w * N.length, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(f.map((input, i) => ({ input, left: i * w, top: 0 }))).webp({ quality: 86, alphaQuality: 92, effort: 6 }).toFile(out + name + '.webp'); };
+await strip(['g_chapter', 'g_trophy', 'g_project', 'g_intern', 'g_audit', 'g_research', 'g_launch', 'g_comp'], 'gets', { left: 105, top: 92, width: 225, height: 225 }, 156, 156);
+await strip(['f_mic', 'f_cap', 'f_clip'], 'faces', { left: 108, top: 96, width: 240, height: 216 }, 180, 162);
 for (const f of fs.readdirSync(out)) console.log(f.padEnd(18), (fs.statSync(out + f).size / 1024).toFixed(0) + ' KB');

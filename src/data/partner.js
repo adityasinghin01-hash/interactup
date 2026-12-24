@@ -11,12 +11,12 @@ export const HERO = {
 export const GO = { student: ['Join free', JOIN], college: ['Start chapter', CHAPTER], brand: ['Send brief', '#companies'] };
 // the three questions a partner asks, answered in order
 export const DEAL = {
-  college: { tag: 'For colleges', h: 'Your students get a stage. Your campus gets noticed.', why: 'Students from every stream already practise here every week: fluency sessions, debates and mock interviews. A partnership brings that to your campus.',
-    get: [['Your own chapter', 'Students practise without leaving campus'], ['Competitions', 'Soft skills and leadership, in every stream'], ['Live company projects', 'Real work to talk about in placements'], ['Internships by subject', 'Planned around your timetable'], ['Delhi trips', 'You get a written summary of your group’s strengths']],
-    so: 'More confident students, closer ties with companies, and a campus people hear about.', a: ['Start chapter', CHAPTER], b: ['Plan trip', '#colleges'] },
-  brand: { tag: 'For brands', h: 'One brief. A trained student team in many cities.', why: 'We train the students, then send them out, from big metros to smaller cities. You send one brief, whatever the job.',
-    get: [['Mystery audits', 'See your stores the way customers do'], ['Stock and asset checks', 'Know what’s really there, site by site'], ['Student research', 'Hear what young customers think'], ['Campus launches', 'Students try your product first-hand'], ['Your own competition', 'We find the problem, the crowd and the jury']],
-    so: 'Eyes in the cities you pick, honest answers from young customers, and an early look at new talent.', a: ['Write brief', '#companies'], b: ['Message us', HIRE] }
+  college: { tag: 'For colleges', h: 'Your students get a stage. Your campus gets noticed.', why: 'Students from every stream already practise speaking here every week. A partnership brings that to your campus.',
+    get: [['Your own chapter', 'Practice, right on campus'], ['Competitions', 'For every stream you teach'], ['Company projects', 'Real work to show in placements'], ['Internships', 'Planned around your timetable']],
+    so: 'More confident students, closer ties with companies, and a campus people hear about.', ok: 'Leaders from Bain, Paytm and Volvo India have already spoken at InteractUp.', a: ['Start chapter', CHAPTER], b: ['Plan trip', '#colleges'] },
+  brand: { tag: 'For brands', h: 'One brief. A trained student team in many cities.', why: 'We train the students, then send them out, from big metros to smaller cities. You only write one brief.',
+    get: [['Store audits', 'See your shop as customers do'], ['Student research', 'Hear what young buyers think'], ['Campus launches', 'Students try your product'], ['Your competition', 'We bring the crowd and the jury']],
+    so: 'Eyes in the cities you pick, honest answers from young customers, and an early look at new talent.', ok: 'Mystery, stock and fixed asset audits: InteractUp students have already done all three.', a: ['Write brief', '#companies'], b: ['Message us', HIRE] }
 };
 // how it goes: the same road, three different walks
 export const HOW = {

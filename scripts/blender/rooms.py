@@ -339,7 +339,41 @@ def street():
     light(5200, 15, (-12, -18, 24)); light(900, 5, (9, -7, 9), (9, 1, 1), '#FFE3B0'); camera(2480, 1040, (0, 0, 3.75), 60, 13, 50); CAM.data.lens = 36 * 60 / 35.4
     print('ROADY', [(x, spot(x, ry(x), .05, 1.05)) for x in (-9.2, -6, -3, 0, 3, 6, 9.6)]); return 'college ' + spot(-9.1, -2.2, 0, 1.12) + ' | brand ' + spot(9.8, -2.4, 0, 1.12)
 
-S = {'street': street, 'stagew': stagew, 'careersw': careersw, 'startupsw': startupsw, 'wellbeingw': wellbeingw, 'path': path, 'india': india, 'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
+# ---------------------------------------------------------------- small pictures: what a partner gets, and the three faces you choose from on the first screen
+def ico(f, z=1.12, lens=150):
+    def g():
+        catcher(); f(); light(1150); camera(420, 400, (0, 0, z), 27, 15, lens); return ''
+    return g
+def turned(x, y, z, r, d, m, rot): bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=r, depth=d, location=(x, y, z), rotation=rot); o = bpy.context.object; o.data.materials.append(m); smooth(o); return o
+def cone(x, y, z, a, b, d, m, rot=(0, 0, 0), open_=False):
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=a, radius2=b, depth=d, location=(x, y, z), rotation=rot, end_fill_type='NOTHING' if open_ else 'NGON'); o = bpy.context.object; o.data.materials.append(m); smooth(o)
+    if open_: o.modifiers.new('s', 'SOLIDIFY').thickness = .07
+    return o
+def g_chapter():
+    w = mat('white', WHT, .5, .2); k = mat('ink', INK, .35, .5); cube(0, 0, 0, 2.7, 1.7, .2, w, .05); cube(0, .15, .2, 2.2, 1.1, 1.05, mat('lt', '#AEBEFF', .6, .1), .04); cube(0, -.42, .2, .46, .1, .78, k, .05)
+    for i in (-.95, -.45, .45, .95): cyl(i, -.62, .2, .13, 1.05, w, .02)
+    cube(0, 0, 1.25, 2.6, 1.7, .18, w, .05); prism(0, 0, 1.43, 2.6, 1.7, .62, w); rod((0, 0, 1.95), (0, 0, 2.75), .04, k); cube(.38, 0, 2.32, .7, .04, .4, mat('org', ORG, .5, .3), .02)
+def g_project(): board(-2.55, 1.56, -.6, 1.9, 0)
+def g_intern():
+    b = mat('case', BLUE, .4, .5); k = mat('ink', INK, .35, .5); ring(0, 0, 1.72, .42, .1, k, (math.pi / 2, 0, 0)); cube(0, 0, .1, 2.5, .85, 1.6, b, .2); cube(0, 0, .86, 2.54, .89, .1, k, .03); cube(0, -.46, .7, .4, .12, .42, mat('y', YEL, .4, .5), .07)
+def g_trophy():
+    y = mat('gold', YEL, .3, .7); k = mat('ink', INK, .35, .5); cyl(0, 0, 0, .78, .3, k, .07); cyl(0, 0, .3, .17, .62, y, .02); [ring(s * .98, 0, 1.68, .36, .085, y, (math.pi / 2, 0, 0)) for s in (-1, 1)]; cone(0, 0, 1.6, .5, .98, 1.35, y); ball(0, 0, .98, .5, y, (1, 1, .55)); ring(0, 0, 2.27, .95, .08, y); turned(0, -.86, 1.66, .28, .1, mat('white', WHT, .5, .2), (math.pi / 2 - .3, 0, 0))
+def g_audit():
+    k = mat('ink', INK, .35, .5); turned(-.25, .12, 1.55, .92, .05, mat('glass', '#DCE6FF', .15, .8, .25), (math.pi / 2, 0, 0)); ring(-.25, 0, 1.55, .92, .15, k, (math.pi / 2, 0, 0)); rod((.44, 0, .86), (1.2, 0, .1), .19, mat('org', ORG, .4, .5)); cube(-.25, -.1, 1.12, .72, .2, .74, mat('bag', PNK, .45, .4), .07); ring(-.25, -.1, 1.88, .18, .04, k, (math.pi / 2, 0, 0)); [ball(-.25 + e, -.22, 1.55, .055, k, (1, .5, 1.3)) for e in (-.13, .13)]
+def g_research():
+    for x, h, c in ((-.9, .95, BLUE), (0, 1.6, ORG), (.9, 2.3, PNK)): cube(x, 0, 0, .72, .72, h, mat('bar' + c, c, .45, .4), .12); [ball(x + e, -.38, h - .36, .055, mat('ink', INK, .35, .5), (1, .5, 1.35)) for e in (-.13, .13)]
+def g_launch():
+    o_ = mat('org', ORG, .4, .5); w = mat('white', WHT, .45, .3); k = mat('ink', INK, .35, .5); t = (0, math.pi / 2 - .22, .5); cone(-.35, -.1, 1.45, 1.02, .34, 1.55, o_, (0, math.pi / 2 - .22, .38), True); turned(.62, .28, 1.68, .37, .62, w, (0, math.pi / 2 - .22, .38)); rod((.5, .22, 1.4), (.72, .26, .5), .13, k)
+    for x, z in ((-1.55, 2.3), (-1.75, 1.35), (-1.45, .5)): pass
+def g_comp():
+    w = mat('white', WHT, .5, .2); b = mat('num', BLUE, .4, .4)
+    for x, h, n in ((-.92, .85, '2'), (0, 1.35, '1'), (.92, .55, '3')): cube(x, 0, 0, .9, 1.1, h, w, .07); text(n, x, -.57, h / 2, .55 if h > .6 else .4, b)
+    bubble(0, 0, 1.35, .62, .1, col=YEL)
+def f_mic(): bubble(-.12, 0, 0, 1, .12, col=YEL, mouth=1); mic(1.12, -.75, 0, 1.35, -.3, -.05)
+def f_cap(): bubble(0, 0, 0, 1, .12, mouth=.5); cap(0, 0, 0, 1, .12, ORG)
+def f_clip(): bubble(-.3, 0, 0, 1, .12); board(-.3, 0, 0, 1, .05)
+
+S = {'g_chapter': ico(g_chapter), 'g_project': ico(g_project), 'g_intern': ico(g_intern, .98), 'g_trophy': ico(g_trophy), 'g_audit': ico(g_audit, 1.2), 'g_research': ico(g_research), 'g_launch': ico(g_launch, 1.35), 'g_comp': ico(g_comp, 1.25), 'f_mic': ico(f_mic, 1.12, 172), 'f_cap': ico(f_cap, 1.3, 172), 'f_clip': ico(f_clip, 1.05, 172), 'street': street, 'stagew': stagew, 'careersw': careersw, 'startupsw': startupsw, 'wellbeingw': wellbeingw, 'path': path, 'india': india, 'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
      'you': lambda: one(YEL), 'youblink': lambda: one(YEL, blink=True), 'youtalk': lambda: one(YEL, mouth=1),
      'w0': lambda: one(WHT, yaw=.35), 'w1': lambda: one(WHT, yaw=.12, mouth=.6), 'w2': lambda: one(WHT), 'w3': lambda: one(WHT, yaw=-.14, mouth=.4), 'w4': lambda: one(WHT, yaw=-.35)}
 for n in (S if WANT == 'all' else WANT.split(',')):

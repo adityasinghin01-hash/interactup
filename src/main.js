@@ -43,14 +43,14 @@ function unpin() {
 }
 
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll ----------
-const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223', LILAC = '#A9A6FF', ORANGE = '#FF9255', PINK = '#F58CBD'; let TB = [];
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK), [LILAC]: hex(LILAC), [ORANGE]: hex(ORANGE), [PINK]: hex(PINK) };
+const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223', LILAC = '#A9A6FF', ORANGE = '#FF9255'; let TB = [];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK), [LILAC]: hex(LILAC), [ORANGE]: hex(ORANGE) };
 const DUSK = [[0, hex(LIGHT)], [.36, hex('#B7C4FF')], [.7, hex('#2236B0')], [1, hex(INK)]];
 // two strong colours mixed halfway turn to mud, so these pairs travel through a bright one
-const MID = { [LILAC + ORANGE]: hex('#FF9CC4'), [ORANGE + LIGHT]: hex('#FFD0B0'), [BLUE + PINK]: hex('#A06CF5'), [PINK + LIGHT]: hex('#FFCDE2') };
+const MID = { [LILAC + ORANGE]: hex('#FF9CC4'), [ORANGE + LIGHT]: hex('#FFD0B0') };
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
   const b = q => box($(q)), ta = b('#talks'), mi = b('#minute'), fi = b('#find'), en = b('#end');
-  TB = [[ta.y - VH * .34, VH * .36, BLUE, LIGHT], [mi.y - VH * .3, VH * .34, LIGHT, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, PINK], ['#faq', PINK, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands pink like the bag on their shop
+  TB = [[ta.y - VH * .34, VH * .36, BLUE, LIGHT], [mi.y - VH * .3, VH * .34, LIGHT, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, LILAC], ['#faq', LILAC, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands lilac again, so the page keeps to blue, lilac and orange
 }
 const TH = app.theme = { c: BLUE, rgb: '', ink: 0, dark: true, f: 0, A: BLUE, B: BLUE, m: C3[BLUE] };
 function themeAt(s) {
