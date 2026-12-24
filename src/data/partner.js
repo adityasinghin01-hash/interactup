@@ -4,20 +4,11 @@ export const CHAPTER = wa('Hi InteractUp team, we are from a college and want to
 export const WHO = ['student', 'college', 'brand'];
 // the first screen
 export const HERO = {
-  student: { h: 'Everyone’s looking at you.', p: 'That’s the scary part. Students across India practise here until it isn’t. Colleges and brands partner with us for events, live projects and trained student teams.', n: 'You’re the yellow one. Talk and watch them react. Nothing is recorded.' },
-  college: { h: 'Put your campus on stage.', p: 'Partner with InteractUp and your students get speaking events, competitions, live company projects and internships, on their own campus.', n: 'Start chapter opens WhatsApp with your message already written.', a: ['Why partner', '#partner'], b: ['Start chapter', CHAPTER] },
-  brand: { h: 'Put students on the job.', p: 'Partner with InteractUp and a trained student team does your store audits, stock checks, research and campus launches, in cities across India.', n: 'Pick the job, pick the cities, and the brief writes itself.', a: ['Why partner', '#partner'], b: ['Write brief', '#companies'] }
+  student: { w: 'you.', p: 'Students practise speaking here until it stops being scary. Colleges get a stage. Brands get a trained team.', n: 'You’re the yellow one. Nothing is recorded.' },
+  college: { w: 'your campus.', p: 'Partner with InteractUp and your students get speaking events, competitions and live company projects, right on campus.', n: '', a: ['Why partner', '#p-college'], b: ['Start chapter', CHAPTER] },
+  brand: { w: 'your brand.', p: 'Partner with InteractUp and a trained student team does your store audits, research and campus launches, city by city.', n: '', a: ['Why partner', '#p-brand'], b: ['Write brief', '#companies'] }
 };
 export const GO = { student: ['Join free', JOIN], college: ['Start chapter', CHAPTER], brand: ['Send brief', '#companies'] };
-// the three questions a partner asks, answered in order
-export const DEAL = {
-  college: { tag: 'For colleges', h: 'Your students get a stage. Your campus gets noticed.', why: 'Students from every stream already practise speaking here every week. A partnership brings that to your campus.',
-    get: [['Your own chapter', 'Practice, right on campus'], ['Competitions', 'For every stream you teach'], ['Company projects', 'Real work to show in placements'], ['Internships', 'Planned around your timetable']],
-    so: 'More confident students, closer ties with companies, and a campus people hear about.', ok: 'Leaders from Bain, Paytm and Volvo India have already spoken at InteractUp.', a: ['Start chapter', CHAPTER], b: ['Plan trip', '#colleges'] },
-  brand: { tag: 'For brands', h: 'One brief. A trained student team in many cities.', why: 'We train the students, then send them out, from big metros to smaller cities. You only write one brief.',
-    get: [['Store audits', 'See your shop as customers do'], ['Student research', 'Hear what young buyers think'], ['Campus launches', 'Students try your product'], ['Your competition', 'We bring the crowd and the jury']],
-    so: 'Eyes in the cities you pick, honest answers from young customers, and an early look at new talent.', ok: 'Mystery, stock and fixed asset audits: InteractUp students have already done all three.', a: ['Write brief', '#companies'], b: ['Message us', HIRE] }
-};
 // how it goes: the same road, three different walks
 export const HOW = {
   student: { p: 'Follow the yellow one. Four steps, start to first win.', s: [['Say hi', 'Join the WhatsApp group. It’s free.'], ['Pick a circle', 'Four to twelve people who want the same thing.'], ['Take a turn', 'There are debates and JAM rounds every weekend, plus open rounds.'], ['Move up', 'Win and your level rises. Lose and it stays.']] },
@@ -30,7 +21,7 @@ export const FAQS = {
     ['What if I’ve never been on a stage?', 'Then it’s for you. Fluency Sessions take four people at a time, and the theatre group welcomes complete beginners.'],
     ['Do I have to be in Delhi?', 'No. Most of it happens online, and there have been meetups in Bangalore too.'],
     ['Can I join after college?', 'Yes. InteractUp Professionals has city meetups and a referral group for people who already work.'],
-    ['Can my college join too?', 'Yes. Show your college this page and tap College at the top. It explains what a campus gets, and starts the message for them.']],
+    ['Can my college join too?', 'Yes. Show your college this page and tap Colleges at the top. It explains what a campus gets, and starts the message for them.']],
   college: [
     ['Why should our college partner?', 'Your students get speaking events, competitions, live projects and internships on campus, and other colleges and companies get to see your campus.'],
     ['Which students is it for?', 'Every stream: engineering, medical, law, management, commerce and arts.'],
