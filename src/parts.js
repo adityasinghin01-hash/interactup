@@ -38,8 +38,8 @@ export function parts(app) {
   crowd.cast('hero').disFn = o => { const P = app.heroP || 0; if (P <= 0) return 0; const s = o === you('hero') ? .6 : .03 + clamp((o.y - (app.pinA || 0) - 96) / app.vh, 0, 1) * .3 + o.ph / 6.3 * .22; return clamp((P - s) / .38, 0, 1); };
   let dust = 0; // once they are all dust the scene has played; turn back and they gather again, once, and stay
   T.push(dt => {
-    const pl = app.pinLen || 0, s = app.scroll, A = clamp(s, 0, pl); if (app.ready && pl && !tab.done.hero && s >= pl) { done('hero'); dust = 1; }
-    if (dust) { if (s > pl + app.vh * .96) dust = 0; else if (s < pl || app.vel < -40 || dust < 1) dust = Math.max(0, dust - dt / .6); } app.heroP = tab.done.hero ? dust : pl ? clamp(s / pl, 0, 1) : 0;
+    const pl = app.pinLen || 0, s = app.scroll, A = clamp(s, 0, pl), gone = pl + app.vh * .74; /* the last grain leaves as the last words do, so half the screen is never empty */ if (app.ready && pl && !tab.done.hero && s >= gone) { done('hero'); dust = 1; }
+    if (dust) { if (s > pl + app.vh * .96) dust = 0; else if (s < pl || app.vel < -40 || dust < 1) dust = Math.max(0, dust - dt / .6); } app.heroP = tab.done.hero ? dust : pl ? clamp((s - pl * .5) / (gone - pl * .5), 0, 1) : 0;
     if (hAnc !== null && A !== hAnc) { crowd.shift('hero', A - hAnc); you('hero').y += A - hAnc; } hAnc = A;
   });
   let ear = null, hold = false, down = false, bab = 0; const mic = $('#mic'), note = $('#micnote');
@@ -153,7 +153,7 @@ export function parts(app) {
   // 1b ---- why partner: one street with a campus and a shop. Under it, each side gets its three answers. The yellow one goes to whichever side you are reading.
   const PIC = { college: ['streetc', [57.1, 89.6, 18.9]], brand: ['streetb', [47.3, 90.2, 19.1]] };
   $('#deals').innerHTML = ['college', 'brand'].map(k => { const d = DEAL[k], lk = ([t, u], c) => `<a class="btn ${c}" href="${u}"><span class="tx">${t}</span></a>`, [f, [x, y, w]] = PIC[k];
-    return `<article class="deal" id="d-${k}" data-side="${k}" data-ob aria-labelledby="h-${k}"><div class="dp" aria-hidden="true"><img src="/rooms/${f}.webp" width="960" height="850" alt="" decoding="async"><span class="me in" style="left:${x}%;top:${y}%;width:${w * 2}%"></span></div><p class="tag">${d.tag}</p><h3 id="h-${k}">${d.h}</h3><h4>Why InteractUp?</h4><p>${d.why}</p><h4>What do you get?</h4><ul>${d.get.map(([a, b]) => `<li><b>${a}</b><i>${b}</i></li>`).join('')}</ul><h4>How does it help you?</h4><p class="so">${d.so}</p><div class="cta">${lk(d.a, 'k')}${lk(d.b, 'o')}</div></article>`; }).join('');
+    return `<article class="deal" id="d-${k}" data-side="${k}" data-ob aria-labelledby="h-${k}"><div class="dp" aria-hidden="true"><img src="/rooms/${f}.webp" width="960" height="850" alt="" loading="lazy" decoding="async"><span class="me in" style="left:${x}%;top:${y}%;width:${w * 2}%"></span></div><p class="tag">${d.tag}</p><h3 id="h-${k}">${d.h}</h3><h4>Why InteractUp?</h4><p>${d.why}</p><h4>What do you get?</h4><ul>${d.get.map(([a, b]) => `<li><b>${a}</b><i>${b}</i></li>`).join('')}</ul><h4>How does it help you?</h4><p class="so">${d.so}</p><div class="cta">${lk(d.a, 'k')}${lk(d.b, 'o')}</div></article>`; }).join('');
   const str = $('#street'), sim = str.querySelector('img'), DL = $$('.deal'), SIDE = { college: [23.7, 78.6, 7.3], brand: [78.4, 79, 7.4] }, HEADS = [[41.3, 69.4, 6.6], [48.6, 68.2, 6.6], [58.7, 67.8, 6.6]], onSt = walker($('#pme'), str); let side = '', stN = 0;
   const cross = (k, hop) => { if (k === side || small()) return 0; const from = side; side = k; DL.forEach(d => d.classList.toggle('on', d.dataset.side === k)); return onSt(sim, SIDE[k], hop, 0, from && hop ? (k === 'brand' ? HEADS : [...HEADS].reverse()) : []); };
   DL.forEach(d => { const go_ = () => { stN++; cross(d.dataset.side, true); }; d.addEventListener('pointermove', e => app.pointed(e) && go_()); d.addEventListener('focusin', go_); });

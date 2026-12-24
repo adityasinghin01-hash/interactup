@@ -2,7 +2,7 @@
 
 A redesign of [interactup.in](https://interactup.in) for the InteractUp Nexus National Hackathon.
 
-**Live:** https://interactup-crowd.vercel.app (add `?fresh` to see the first visit again)
+**Live:** https://interactup-stage.vercel.app (add `?fresh` to see the first visit again)
 
 **Everyone's looking at you.** InteractUp exists because of that feeling, so the site starts with it. The page holds a 3D crowd made from the speech bubbles in InteractUp's logo, and they all look at your cursor. You are the yellow one. Talk out loud and they react. As you scroll, they change into whatever each section needs.
 

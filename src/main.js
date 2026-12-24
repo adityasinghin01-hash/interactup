@@ -46,6 +46,8 @@ function unpin() {
 const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223', LILAC = '#A9A6FF', ORANGE = '#FF9255', PINK = '#F58CBD'; let TB = [];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK), [LILAC]: hex(LILAC), [ORANGE]: hex(ORANGE), [PINK]: hex(PINK) };
 const DUSK = [[0, hex(LIGHT)], [.36, hex('#B7C4FF')], [.7, hex('#2236B0')], [1, hex(INK)]];
+// two strong colours mixed halfway turn to mud, so these pairs travel through a bright one
+const MID = { [LILAC + ORANGE]: hex('#FF9CC4'), [ORANGE + LIGHT]: hex('#FFD0B0'), [BLUE + PINK]: hex('#A06CF5'), [PINK + LIGHT]: hex('#FFCDE2') };
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
   const b = q => box($(q)), ta = b('#talks'), mi = b('#minute'), fi = b('#find'), en = b('#end');
   TB = [[ta.y - VH * .34, VH * .36, BLUE, LIGHT], [mi.y - VH * .3, VH * .34, LIGHT, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, PINK], ['#faq', PINK, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands pink like the bag on their shop
@@ -54,7 +56,7 @@ const TH = app.theme = { c: BLUE, rgb: '', ink: 0, dark: true, f: 0, A: BLUE, B:
 function themeAt(s) {
   let A = BLUE, B = BLUE, f = 0; for (const [c, w, a, z] of TB) { if (s < c - w / 2) break; A = a; B = z; f = clamp((s - (c - w / 2)) / w, 0, 1); f = f * f * (3 - 2 * f); }
   const rm = app.room * app.room * (3 - 2 * app.room); if (B === INK) f *= rm; else if (A === INK) f = 1 - (1 - f) * rm; // until the cord is pulled, the room is as light as the rest
-  const x = C3[A], y = C3[B]; let m = x.map((v, i) => Math.round(v + (y[i] - v) * f));
+  const x = C3[A], y = C3[B]; const M = MID[A + B], mix = (p, q, u) => p.map((v, i) => Math.round(v + (q[i] - v) * u)); let m = M ? (f < .5 ? mix(x, M, f * 2) : mix(M, y, f * 2 - 1)) : mix(x, y, f);
   if (A === INK || B === INK) { const g = B === INK ? f : 1 - f; let k = 0; while (k < DUSK.length - 2 && g > DUSK[k + 1][0]) k++; const [g0, c0] = DUSK[k], [g1, c1] = DUSK[k + 1], u = clamp((g - g0) / (g1 - g0), 0, 1); m = c0.map((v, i) => Math.round(v + (c1[i] - v) * u)); } // light to dark goes through the brand blue, like dusk, never through grey
   TH.rgb = `rgb(${m.join(' ')})`; TH.m = m; TH.c = f < .5 ? A : B; TH.ink = (A === INK ? 1 - f : 0) + (B === INK ? f : 0); TH.dark = TH.c !== LIGHT; return TH;
 }
@@ -199,8 +201,8 @@ new ResizeObserver(() => app.relayout()).observe(page); addEventListener('resize
   lenis?.stop(); history.scrollRestoration = 'manual'; if (!hash0) scrollTo(0, 0); measure(); requestAnimationFrame(t => { prev = t; loop(t); });
   // everything you will scroll into is fetched and unpacked now, so nothing pops in or stutters later. On a very slow line the page opens after six seconds and the rest follows.
   const pics = $$('#page img').filter(i => i.getClientRects().length), y0 = again && !hash0 ? tab.y : 0, show = !reduced && !y0 && !met && !hash0, H = app.arenas.hero;
-  pics.forEach(i => { i.loading = 'eager'; }); const all = [...(app.first || []), ...pics.map(i => i.decode()), ...['bubble', 'you'].map(n => LD.pic(`/rooms/${n}.webp`))];
-  await LD.all([LD.job('pictures', 60, all)], y0 || met ? 1200 : 6000);
+  const near = y0 || hash0 ? pics : pics.filter(i => i.closest('#partner')).slice(0, 1), rest = pics.filter(i => !near.includes(i)); near.forEach(i => { i.loading = 'eager'; }); setTimeout(() => rest.forEach(i => { i.loading = 'eager'; }), 3200); /* wait for the first screen and the street under it; everything further down is fetched while you read */ const all = [...(app.first || []), ...near.map(i => i.decode()), ...['bubble', 'you'].map(n => LD.pic(`/rooms/${n}.webp`))];
+  await LD.all([LD.job('pictures', 60, all)], y0 || met ? 1200 : 3000);
   if (y0) H.in = true; else seat(H, true); if (!/[?&]q=/.test(location.search)) crowd.tune(0); LD.job('warm', 5, [1]); // build every shader and draw the real first scene once, behind the loading screen
   root.classList.remove('loading'); app.ready = true; window.__iu = 1; for (const a of Object.values(app.arenas)) a.k = ''; measure(); app.active = H;
   if (show) { // they duck, the real ones come up in their places, the yellow one jumps to its spot and the headline stands up

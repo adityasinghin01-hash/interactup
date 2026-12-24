@@ -1,7 +1,7 @@
 @import 'lenis/dist/lenis.css';
 @font-face{font-family:FG;src:url(/fonts/fg.woff2) format('woff2');font-weight:400 700;font-display:swap}
 /* One set of numbers for the whole page. --sec: space between sections. --g: space under every intro. */
-:root{--pin:34svh;--blue:#2A5CFF;--yel:#FFD02E;--ink:#101223;--light:#EFF1FA;--soft:#4b5070;--pad:clamp(24px,4.4vw,72px);--sec:clamp(96px,8.6vw,136px);--g:48px;--wrap:clamp(1240px,74vw,1440px);--wide:min(100%,1560px);--f:FG,system-ui,sans-serif;--pop:cubic-bezier(.3,1.6,.5,1);--out:cubic-bezier(.2,.8,.2,1);
+:root{--pin:14svh;--blue:#2A5CFF;--yel:#FFD02E;--ink:#101223;--light:#EFF1FA;--soft:#4b5070;--pad:clamp(24px,4.4vw,72px);--sec:clamp(96px,8.6vw,136px);--g:48px;--wrap:clamp(1240px,74vw,1440px);--wide:min(100%,1560px);--f:FG,system-ui,sans-serif;--pop:cubic-bezier(.3,1.6,.5,1);--out:cubic-bezier(.2,.8,.2,1);
 --card:linear-gradient(180deg,#fff 0%,#f7f8fe 100%);--e1:inset 0 1px 0 rgb(255 255 255/.95),0 0 0 1px rgb(16 18 35/.05),0 2px 5px -2px rgb(20 28 80/.14),0 18px 32px -20px rgb(20 28 80/.4);--e2:inset 0 1px 0 rgb(255 255 255/.95),0 0 0 1px rgb(16 18 35/.06),0 6px 10px -4px rgb(20 28 80/.16),0 30px 48px -22px rgb(20 28 80/.5)}
 *{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;background:var(--light);overflow-anchor:none}
 body{font:500 19px/1.42 var(--f);letter-spacing:-.005em;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -34,7 +34,7 @@ section,footer{position:relative;color:var(--fg,#fff);transition:color .35s;padd
 .nr{display:flex;gap:8px;align-items:center}.ic{position:relative;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 26px -10px rgb(16 18 35/.4);transition:transform .4s var(--pop)}.ic:hover{transform:scale(1.08)}.ic svg{width:23px}#snd .off{display:none}#snd[aria-pressed=false] .off{display:block}#snd[aria-pressed=false] .on{display:none}
 
 /* 1 the hero */
-#top{height:calc(max(100svh,740px) + var(--pin));padding:0}.pin{position:sticky;top:0;height:max(100svh,740px)}.loading #top .in{visibility:hidden}#top .in{padding-top:clamp(112px,15.4svh,168px)}#a-hero{position:absolute;inset:96px 0 0}
+#top{height:calc(max(100svh,740px) + var(--pin));padding:0}.pin{position:sticky;z-index:3;top:0;height:max(100svh,740px)}.loading #top .in{visibility:hidden}#top .in{padding-top:clamp(112px,15.4svh,168px)}#a-hero{position:absolute;inset:96px 0 0}
 .js #top .lead,.js #top .cta,.js #top .tiny,.js #top .aud{opacity:0;transform:translateY(26px)}.hgo #top .lead,.hgo #top .cta,.hgo #top .tiny,.hgo #top .aud{opacity:1;transform:none;transition:opacity .6s .5s,transform .9s var(--pop) .5s}.hgo #top .cta{transition-delay:.62s}.hgo #top .tiny{transition-delay:.72s}.hgo #top .aud{transition-delay:.84s}
 /* who is reading: three answers, always in view. The chosen one is yellow, like you. */
 .aud{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:clamp(14px,2.6svh,26px);display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;padding:8px;border-radius:32px;background:var(--ink);color:#fff;box-shadow:0 24px 44px -18px rgb(8 14 70/.7)}.im{align-self:center;padding:0 16px 2px 22px;font-weight:700;font-size:23px;letter-spacing:-.03em;white-space:nowrap}
@@ -129,7 +129,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:46px
 
 /* ============================== The phone has its own design, not a squeezed one: smaller type, everything starts on the left, rows you swipe, and the main buttons under your thumb. ============================== */
 @media (max-width:760px){
-:root{--pin:30svh;--pad:20px;--sec:64px;--g:28px}
+:root{--pin:12svh;--pad:20px;--sec:64px;--g:28px}
 body{font-size:16px;line-height:1.5}h2{font-size:32px;line-height:1;letter-spacing:-.04em}h3{font-size:21px}.tiny{font-size:15px}
 .hd{width:auto;margin:0;text-align:left}.hd p{font-size:16px;line-height:1.5;margin:10px 0 0;text-wrap:pretty}
 .btn,.btn.sm{height:48px;font-size:17px;padding:0 20px 1px;gap:9px}.cta{justify-content:flex-start;gap:10px}.eyes i{width:13px;height:17px}.eyes b{width:7px;height:8px;left:3px;top:5px}
