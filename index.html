@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>InteractUp | Everyone’s looking at you.</title>
-<meta name="description" content="InteractUp is where students across India practise speaking, build real projects and find their people. Debates, JAM rounds, live projects and circles. Free to join.">
+<meta name="description" content="Students across India practise speaking and work on real projects at InteractUp. Colleges get a chapter on campus. Brands get trained student teams in many cities.">
 <meta name="theme-color" content="#2A5CFF">
-<meta property="og:type" content="website"><meta property="og:title" content="InteractUp | Everyone’s looking at you."><meta property="og:description" content="Students across India practise speaking, build real projects and find their people."><meta property="og:image" content="https://interactup-crowd.vercel.app/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="InteractUp | Everyone’s looking at you."><meta property="og:description" content="Students practise speaking and work on real projects. Colleges get a chapter on campus. Brands get trained student teams."><meta property="og:image" content="https://interactup-crowd.vercel.app/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo-180.webp" type="image/webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"InteractUp","url":"https://interactup.in","slogan":"Accelerating Potential","areaServed":"IN","sameAs":["https://www.linkedin.com/company/interactup/","https://www.instagram.com/interactup/","https://unstop.com/c/interactup-1788161"]}</script>
 <style>
@@ -30,24 +30,31 @@ html{background:#2A5CFF}html.loading,html.loading body{overflow:hidden;height:10
 <a class="skip" href="#main">Skip to content</a>
 <header id="nav">
   <a class="brand" href="#top" aria-label="InteractUp, back to top"><!--LOGO:nl--></a>
-  <nav aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#minute">Practise</a><a href="#find">Groups</a><a href="#open">Compete</a><a href="#people">Team</a><a href="#colleges">Colleges</a><a href="#companies">Companies</a></nav>
-  <div class="nr"><button id="snd" class="ic" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="btn y sm" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener">Join free</a><button id="mapb" class="ic" aria-label="Map of this page" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></div>
+  <nav aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#partner">Partner</a><a href="#minute">Practise</a><a href="#find">Groups</a><a href="#open">Compete</a><a href="#colleges">Colleges</a><a href="#companies">Brands</a></nav>
+  <div class="nr"><button id="snd" class="ic" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="btn y sm" id="join" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener">Join free</a><button id="mapb" class="ic" aria-label="Map of this page" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></div>
 </header>
 <div id="page"><div id="sky" aria-hidden="true"><i class="grain"></i></div><canvas id="crowd" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1">
 <section id="top"><div class="pin">
   <div class="in"><div class="ht" data-ob><h1><span class="a">Everyone’s looking at you.</span><span class="b" aria-hidden="true">See? They’re listening.</span></h1><p class="lead">That’s the scary part. At InteractUp, students across India practise in front of each other until it stops being scary. Free to join.</p></div>
-  <div class="cta" data-ob><button id="mic" class="btn y"><span class="tx">Say something</span></button><a class="btn w" id="h2b" href="#find"><span class="tx">Find groups</span></a></div>
+  <div class="cta" data-ob><button id="mic" class="btn y"><span class="tx">Say something</span></button><a class="btn w" id="h2b" href="#find"><span class="tx">Find groups</span></a><a class="btn y" id="pa" href="#partner" hidden><span class="tx">Why partner</span></a><a class="btn w" id="pb" href="#colleges" hidden><span class="tx">Start chapter</span></a></div>
   <p class="tiny" id="micnote" data-ob>You’re the yellow one. Talk and watch them react. Nothing is recorded.</p></div>
   <div class="arena" id="a-hero"></div>
+  <div class="aud" id="who" role="group" aria-label="Who are you?" data-ob><span class="im" id="whol">I’m a</span><button type="button" data-aud="student" aria-pressed="true"><b>Student</b><i>Practise speaking until it stops being scary</i></button><button type="button" data-aud="college" aria-pressed="false"><b>College</b><i>Events, projects, internships on your campus</i></button><button type="button" data-aud="brand" aria-pressed="false"><b>Brand</b><i>A trained student team in the cities you need</i></button></div>
 </div></section>
+
+<section id="partner">
+  <div class="in"><div class="hd" data-ob><h2>Why partner with InteractUp?</h2><p>Colleges want students who can speak, compete and work. Brands want people on the ground. We bring them together.</p></div></div>
+  <div class="street" id="street"><img src="/rooms/street.webp" width="2480" height="1040" alt="A campus and a shop on one street, with InteractUp students walking between them" decoding="async"><span class="me" id="pme" aria-hidden="true"></span></div>
+  <div class="in deals" id="deals"></div>
+  <p class="proof" id="proof" data-ob hidden></p>
+</section>
 
 <section id="talks">
   <div class="in"><div class="hd" data-ob><h2>They came to talk.</h2><p>Leaders from Bain, Paytm and Volvo India have spoken here. Now it’s your turn.</p></div></div>
   <div class="posters" id="posters" data-ob data-crop tabindex="0" role="group" aria-label="Event posters. Use the arrow keys to move."><div class="track"></div></div>
   <div class="spk" data-ob><button type="button" class="ic" id="pv" aria-label="Previous speaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.500 8 12l6.500 6.500"/></svg></button><p id="spk" aria-live="polite"></p><button type="button" class="ic" id="nx" aria-label="Next speaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
   <div class="hall" id="a-talks" aria-hidden="true"></div>
-  <p class="proof" id="proof" data-ob hidden></p>
 </section>
 
 <section id="minute">
@@ -82,9 +89,9 @@ html{background:#2A5CFF}html.loading,html.loading body{overflow:hidden;height:10
 </section>
 
 <section id="how" class="light">
-  <div class="in"><div class="hd" data-ob><h2>How it goes.</h2><p>Follow the yellow one. Four steps, start to first win.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>How it goes.</h2><p id="howp">Follow the yellow one. Four steps, start to first win.</p></div><div class="seg" role="group" aria-label="Show the steps for" data-ob><button type="button" data-aud="student" aria-pressed="true">Student</button><button type="button" data-aud="college" aria-pressed="false">College</button><button type="button" data-aud="brand" aria-pressed="false">Brand</button></div>
     <div class="walk" id="walk"><div class="road" aria-hidden="true"><img src="/rooms/path.webp" width="2560" height="710" alt="" loading="lazy" decoding="async"></div><ol class="steps" id="steps"><li><span class="sp"><img src="/rooms/hi.webp" width="760" height="600" alt="" loading="lazy" decoding="async"></span><div><h3><button type="button">Say hi</button></h3><p>Join the WhatsApp group. It’s free.</p></div></li><li><span class="sp"><img src="/rooms/circle.webp" width="760" height="600" alt="" loading="lazy" decoding="async"></span><div><h3><button type="button">Pick a circle</button></h3><p>Four to twelve people who want the same thing.</p></div></li><li><span class="sp"><img src="/rooms/turn.webp" width="760" height="600" alt="" loading="lazy" decoding="async"></span><div><h3><button type="button">Take a turn</button></h3><p>There are debates and JAM rounds every weekend, plus open rounds.</p></div></li><li><span class="sp"><img src="/rooms/up.webp" width="760" height="600" alt="" loading="lazy" decoding="async"></span><div><h3><button type="button">Move up</button></h3><p>Win and your level rises. Lose and it stays.</p></div></li></ol><span class="me" id="sme" aria-hidden="true"></span></div>
-    <div class="cta" data-ob><a class="btn k" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0"><span class="tx">Join free</span></a></div></div>
+    <div class="cta" data-ob><a class="btn k" id="howgo" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0"><span class="tx">Join free</span></a></div></div>
 </section>
 
 <section id="people" class="light">
@@ -92,7 +99,7 @@ html{background:#2A5CFF}html.loading,html.loading body{overflow:hidden;height:10
 </section>
 
 <section id="colleges" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Bring your campus to Delhi.</h2><p>Set your batch and your days. The route and the price follow.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Bring your campus to Delhi.</h2><p>Live market challenges, mind games and a city tour. You go home with a written summary of what your students are good at.</p></div>
     <div class="trip">
       <div class="way" data-ob><div id="tripmap"></div></div>
       <div class="plan" data-ob><label class="rng"><span><b id="nst">40</b> students</span><input type="range" id="st" min="20" max="200" step="5" value="40"></label><fieldset class="days"><legend><b id="nd">3</b> days</legend><div id="days"></div></fieldset><div class="tot"><strong id="sum">₹3,60,000</strong><i>Starting price: ₹3,000 per student per day. Stay and meals are included, and so are the trainers.</i></div>
@@ -102,13 +109,13 @@ html{background:#2A5CFF}html.loading,html.loading body{overflow:hidden;height:10
 </section>
 
 <section id="companies" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Need students on the ground?</h2><p>For companies. InteractUp sends trained student teams to do field work in cities across India. Pick the job, then tap the cities.</p></div>
+  <div class="in"><div class="hd" data-ob><h2>Put students on the job.</h2><p>Pick what you need, then tap the cities. We train the team and send it out, and the brief writes itself.</p></div>
     <div class="gig"><div class="land" id="a-crew"><img src="/rooms/india.webp" width="1320" height="1180" alt="Map of India" loading="lazy" decoding="async"><div id="cities" role="group" aria-label="Cities"></div></div>
-      <div class="job"><div class="chips" id="needs" role="group" aria-label="The job"></div><p id="brief" aria-live="polite"></p><div class="cta"><a class="btn k" id="bsend" href="https://wa.me/918383848516"><span class="tx">Send brief</span></a></div><p class="tiny who">Goes straight to the InteractUp team on WhatsApp, +91 83838 48516. Student? <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join free</a> to get picked.</p></div></div></div>
+      <div class="job"><div class="chips" id="needs" role="group" aria-label="The job"></div><p id="brief" aria-live="polite"></p><p id="back"></p><div class="cta"><a class="btn k" id="bsend" href="https://wa.me/918383848516"><span class="tx">Send brief</span></a></div><p class="tiny who">Goes straight to the InteractUp team on WhatsApp, +91 83838 48516. Student? <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">Join free</a> to get picked.</p></div></div></div>
 </section>
 
 <section id="faq" class="light">
-  <div class="in"><div class="hd" data-ob><h2>Hands up.</h2><p>Five people have a question. Tap one.</p></div><div class="asks" id="asks" data-ob></div></div>
+  <div class="in"><div class="hd" data-ob><h2>Hands up.</h2><p>Five people have a question. Tap one.</p></div><div class="seg" role="group" aria-label="Show questions from" data-ob><button type="button" data-aud="student" aria-pressed="true">Student</button><button type="button" data-aud="college" aria-pressed="false">College</button><button type="button" data-aud="brand" aria-pressed="false">Brand</button></div><div class="asks" id="asks" data-ob></div></div>
 </section>
 </main>
 
@@ -118,7 +125,7 @@ html{background:#2A5CFF}html.loading,html.loading body{overflow:hidden;height:10
   <div class="foot" data-ob>
     <div class="fr"><b>Join</b><span><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp community</a><a href="https://forms.gle/SZy3e6jAoV2F4b1NA">Fluency Sessions</a><a href="https://forms.gle/EJ5njy2RpcLyCZdo7">Connect Circle</a><a href="https://forms.gle/PW6s6u4vn4RMKpxs8">Theatre Group</a><a href="https://forms.gle/HPDf9FKAobU9k91t7">Mind Nutrients</a></span></div>
     <div class="fr"><b>Grow</b><span><a href="https://forms.gle/VrsZXdP883nYTSEh6">City meetups</a><a href="https://forms.gle/LbWEk6DzjZNLBHP2A">Referrals</a><a href="https://forms.gle/u7ybJGzvtaaZyimN9">LinkedIn Branding</a><a href="https://forms.gle/HYiU5XBBmQqhFTzx6">Blueprint Syndicate</a><a href="https://wa.me/918383848516?text=Hi!%20I'm%20interested%20in%20joining%20the%20InteractUp%20Start-Up%20Group.">Start-Up Group</a></span></div>
-    <div class="fr"><b>Work with us</b><span><a href="#colleges">Colleges</a><a href="#companies">Companies</a><a href="#people">Volunteer</a><a href="https://wa.me/918383848516">+91 83838 48516</a></span></div>
+    <div class="fr"><b>Work with us</b><span><a href="#partner">Why partner</a><a href="#colleges">Colleges</a><a href="#companies">Brands</a><a href="#people">Our team</a><a href="https://wa.me/918383848516">+91 83838 48516</a></span></div>
     <div class="fr"><b>Follow</b><span><a href="https://www.linkedin.com/company/interactup/">LinkedIn</a><a href="https://www.instagram.com/interactup/">Instagram</a><a href="https://unstop.com/c/interactup-1788161">Unstop</a><a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0">WhatsApp</a></span></div>
     <small>InteractUp · Accelerating Potential · 2026</small></div>
 </footer>

@@ -1,12 +1,14 @@
 import Lenis from 'lenis';
 import { mob, rows, ring, pyramid, shape } from './forms.js';
 import { sound } from './sound.js'; import { listen, meter } from './listen.js';
-import { parts } from './parts.js'; import { reveal } from './reveal.js'; import { tab, me as ME, saveTab, saveMe as keep, done } from './state.js'; import { loader } from './loader.js'; import './trip.css';
+import { parts } from './parts.js'; import { reveal } from './reveal.js'; import { tab, me as ME, saveTab, saveMe as keep, done } from './state.js'; import { loader } from './loader.js'; import './trip.css'; import { HERO, GO, WHO } from './data/partner.js';
 
 const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement, page = $('#page'), wait = ms => new Promise(r => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches, small = () => innerWidth <= 760, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), touch = matchMedia('(pointer:coarse)').matches;
 root.classList.add('js');
+// who is reading: /colleges and /brands (or ?for=college) open straight on that side, so InteractUp can send a partner the right link
+const asked = { college: 'college', colleges: 'college', brand: 'brand', brands: 'brand', student: 'student' }[location.pathname.replace(/\//g, '') || new URLSearchParams(location.search).get('for')] || '', aud = { v: asked || tab.aud || ME.aud || 'student', on: [] }; tab.aud = ME.aud = aud.v;
 const plain = e => { root.className = 'nojs hgo'; $('#load')?.remove(); $('.ht').classList.add('go', 'done'); $$('.ent').forEach(n => n.classList.add('ent-on')); lenis?.destroy(); throw e; }; // something didn't arrive: show the words, the links and the pictures without the show
 // who is this: first time here, or back again (kept in this browser only)
 const again = !!tab.on, fresh = /[?&]fresh\b/.test(location.search), back = !fresh && ME.n > 0 && !again; ME.n += 1; ME.t = Date.now(); keep(); tab.on = 1; saveTab();
@@ -18,7 +20,7 @@ window.__on = 1; const LD = loader({ first: !met && !hash0, reduced }), code = i
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); const { Crowd } = await code.catch(plain);
 const crowd = new Crowd($('#crowd'), { still: reduced, cap: small() ? 230 : 330, low: small(), accent: small() ? '#FFD23A' : '#FFC41F' });
 if (crowd.dead) root.classList.add('nogl');
-const app = { $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, active: null, arenas: {}, ready: false, room: 0, forms: { mob, rows, ring, pyramid, shape } };
+const app = { aud, $, $$, sound, crowd, small, lenis, reduced, listen, meter, ME, keep, back, scroll: 0, vel: 0, amp: 0, active: null, arenas: {}, ready: false, room: 0, forms: { mob, rows, ring, pyramid, shape } };
 if (import.meta.env.DEV || import.meta.env.MODE === 'check') window.__app = app;
 
 // ---------- geometry ----------
@@ -41,12 +43,12 @@ function unpin() {
 }
 
 // ---------- one sky: the whole screen is one colour, and it changes as you scroll ----------
-const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223'; let TB = [];
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK) };
+const LIGHT = '#EFF1FA', BLUE = '#2A5CFF', INK = '#101223', LILAC = '#A9A6FF', ORANGE = '#FF9255', PINK = '#F58CBD'; let TB = [];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C3 = { [LIGHT]: hex(LIGHT), [BLUE]: hex(BLUE), [INK]: hex(INK), [LILAC]: hex(LILAC), [ORANGE]: hex(ORANGE), [PINK]: hex(PINK) };
 const DUSK = [[0, hex(LIGHT)], [.36, hex('#B7C4FF')], [.7, hex('#2236B0')], [1, hex(INK)]];
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
-  const b = q => box($(q)), mi = b('#minute'), fi = b('#find'), en = b('#end'), pl = app.pinLen || 0;
-  TB = [[pl + VH * .42, VH * .4, BLUE, LIGHT], [mi.y - VH * .3, VH * .34, LIGHT, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], [en.y - VH * .3, VH * .32, LIGHT, BLUE]];
+  const b = q => box($(q)), ta = b('#talks'), mi = b('#minute'), fi = b('#find'), en = b('#end');
+  TB = [[ta.y - VH * .34, VH * .36, BLUE, LIGHT], [mi.y - VH * .3, VH * .34, LIGHT, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, PINK], ['#faq', PINK, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands pink like the bag on their shop
 }
 const TH = app.theme = { c: BLUE, rgb: '', ink: 0, dark: true, f: 0, A: BLUE, B: BLUE, m: C3[BLUE] };
 function themeAt(s) {
@@ -65,8 +67,8 @@ function stepSky(y) {
 const AMB = { hero: 1, talks: .5, min: .2, open: .85, end: 1 };
 /* the hero words leave before the next heading arrives, at any screen height */
 const HC = { el: $('#top .in'), ty: 0, o: -1 };
-function measureHero() { HC.ty = box($('#talks h2')).y; }
-function stepHero(y) { const o = reduced || !app.pinLen ? 1 : Math.round(clamp((HC.ty - y - VH * .72) / (VH * .22), 0, 1) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.visibility = o < .02 ? 'hidden' : ''; } }
+function measureHero() { HC.ty = box($('#partner h2')).y; }
+function stepHero(y) { const o = reduced || !app.pinLen ? 1 : Math.round(clamp((HC.ty - y - VH * .34) / (VH * .2), 0, 1) * 100) / 100; if (o !== HC.o) { HC.o = o; HC.el.style.opacity = o; HC.el.style.visibility = o < .02 ? 'hidden' : ''; } }
 
 // ---------- scenes: each has its own people, and they never leave ----------
 app.arena = (id, el, o) => { app.arenas[id] = { id, el, k: '', in: false, park: { on: false, x: 0, y: 0 }, ...o }; };
@@ -79,10 +81,10 @@ function pick() {
 
 // ---------- you: the yellow one. There is one in every scene; the scene you are in listens to your pointer. ----------
 const P = app.pointer = { x: 0, y: 0, seen: false, over: false, down: false }, meNow = () => (app.active && crowd.cast(app.active.id).you) || crowd.cast('hero').you;
-addEventListener('pointermove', e => { const t = performance.now(); if (e.clientX !== P.x || e.clientY !== P.y) P.m = t; /* a page scrolling under a resting mouse is not the mouse moving */ P.x = e.clientX; P.y = e.clientY; P.seen = e.pointerType !== 'touch' || P.seen; P.touch = e.pointerType === 'touch'; P.over = !!e.target.closest?.('[data-ob],header,.rmap,.posters,.rooms,.scene,.walk,.land'); P.t = t; }, { passive: true }); app.pointed = e => e.pointerType !== 'touch' && performance.now() - (P.m || 0) < 90;
+addEventListener('pointermove', e => { const t = performance.now(); if (e.clientX !== P.x || e.clientY !== P.y) P.m = t; /* a page scrolling under a resting mouse is not the mouse moving */ P.x = e.clientX; P.y = e.clientY; P.seen = e.pointerType !== 'touch' || P.seen; P.touch = e.pointerType === 'touch'; P.over = !!e.target.closest?.('[data-ob],header,.rmap,.posters,.rooms,.scene,.walk,.land,.street'); P.t = t; }, { passive: true }); app.pointed = e => e.pointerType !== 'touch' && performance.now() - (P.m || 0) < 90;
 addEventListener('touchstart', () => { P.down = true; }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { P.down = false; }, { passive: true });
 addEventListener('pointerdown', e => {
-  sound.unlock(); const id = app.active?.id; if (!id || e.target.closest('a,button,input,label,header,.posters,.rmap,.rooms,.scene,.walk,.land')) return; const x = e.clientX, y = e.clientY + app.scroll; P.x = x; P.y = e.clientY; if (e.pointerType === 'touch') { P.seen = P.touch = true; P.over = !!e.target.closest('[data-ob]'); P.t = performance.now(); }
+  sound.unlock(); const id = app.active?.id; if (!id || e.target.closest('a,button,input,label,header,.posters,.rmap,.rooms,.scene,.walk,.land,.street')) return; const x = e.clientX, y = e.clientY + app.scroll; P.x = x; P.y = e.clientY; if (e.pointerType === 'touch') { P.seen = P.touch = true; P.over = !!e.target.closest('[data-ob]'); P.t = performance.now(); }
   const M = crowd.cast(id).m, you = crowd.cast(id).you, h = crowd.hit(id, x, y); if (h) { h.hop = { t: 0, v: 520 }; h.vq = -8; h.mo = 1; sound.talk(.8 + Math.random() * .7); for (const o of M) if (o !== h && hyp(o.x - h.x, o.y - h.y) < 150) o.hop = { t: .08 + Math.random() * .1, v: 180 }; }
   else if (you.s > .5) { you.hop = { t: 0, v: 430 }; sound.talk(1.2); crowd.cheer(id, you.x, you.y, .42); }
 });
@@ -110,17 +112,19 @@ let talked = 0, calm = 0; const hear = (a, dt) => {
 
 // ---------- the headline: letters with depth that turn toward you and bounce when you talk ----------
 const ha = $('h1 .a'), ht = $('.ht'); let LT = [];
-if (back) { ha.textContent = ME.name ? `Look who’s back, ${ME.name}.` : 'Look who’s back.'; $('.lead').textContent = 'Pick up where you left off, or go straight to what you came for.'; }
-{
-  const txt = ha.textContent, words = txt.split(' '), yel = i => i === words.length - 1 && (!back || ME.name); let k = 0; ha.replaceChildren();
+// the words on the first screen belong to whoever is reading: a student, a college or a brand
+const HB = ME.name ? `Look who’s back, ${ME.name}.` : 'Look who’s back.', headOf = v => (v === 'student' && back ? HB : HERO[v].h); let headN = 0;
+function setHead(v) {
+  const txt = headOf(v), old = back && v === 'student', words = txt.split(' '), yel = i => i === words.length - 1 && (!old || ME.name); let k = 0; ha.replaceChildren();
   const sr = document.createElement('span'), vis = document.createElement('span'); sr.className = 'sr'; sr.textContent = txt; vis.setAttribute('aria-hidden', 'true');
   const tail = document.createElement('span'); tail.className = 'nb'; /* the last two words always share a line */
-  words.forEach((w, i) => { const wd = document.createElement('span'); wd.className = 'wd'; for (const ch of w) { const l = document.createElement('span'); l.className = 'l' + (yel(i) ? ' yu' : ''); l.style.setProperty('--k', k++); l.textContent = ch; wd.append(l); } if (i < words.length - 2 || back) vis.append(wd, ' '); else { tail.append(wd, i < words.length - 1 ? ' ' : ''); if (!tail.isConnected) vis.append(tail); } });
+  words.forEach((w, i) => { const wd = document.createElement('span'); wd.className = 'wd'; for (const ch of w) { const l = document.createElement('span'); l.className = 'l' + (yel(i) ? ' yu' : ''); l.style.setProperty('--k', k++); l.textContent = ch; wd.append(l); } if (i < words.length - 2 || old) vis.append(wd, ' '); else { tail.append(wd, i < words.length - 1 ? ' ' : ''); if (!tail.isConnected) vis.append(tail); } });
   ha.append(sr, vis); LT = [...ha.querySelectorAll('.l')].map((e, i) => ({ e, i, x: 0, y: 0, rx: 0, ry: 0, b: 0, t: '' })); if (!reduced) ht.classList.add('wr');
 }
+setHead(aud.v);
 // a returning visitor's greeting is longer: shrink it until it sits in three lines, like the first-visit headline
 let fitK = '';
-function fitBack() { if (!back) return; const k = W + document.fonts.status; if (k === fitK) return; fitK = k; const h = ha.parentElement; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize); const lines = () => new Set([...ha.querySelectorAll('.wd')].map(w => Math.round(w.getBoundingClientRect().top))).size; for (let i = 0; i < 14 && lines() > 3 && f > 36; i++) { f *= .94; h.style.fontSize = f.toFixed(1) + 'px'; } }
+function fitBack() { if (!back || aud.v !== 'student') return; const k = W + document.fonts.status; if (k === fitK) return; fitK = k; const h = ha.parentElement; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize); const lines = () => new Set([...ha.querySelectorAll('.wd')].map(w => Math.round(w.getBoundingClientRect().top))).size; for (let i = 0; i < 14 && lines() > 3 && f > 36; i++) { f *= .94; h.style.fontSize = f.toFixed(1) + 'px'; } }
 function placeLetters() { for (const L of LT) { const r = L.e.getBoundingClientRect(); L.x = r.left + r.width / 2; L.y = r.top + r.height / 2 + app.scroll; } }
 function stepLetters(dt, t) {
   if (reduced || touch && !app.amp || !LT.length || app.scroll > VH || root.classList.contains('heard') || !ht.classList.contains('done')) return; const sc = app.scroll, act = P.seen && !P.touch && t - (P.m || 0) < 2500;
@@ -133,20 +137,36 @@ const RV = reveal(app); // things arrive once as you scroll, then stay
 
 // back again: the quickest way to what you came for
 if (back) {
-  const STOPS0 = [['talks', 'Speakers'], ['minute', 'Practise'], ['find', 'Groups'], ['open', 'Compete'], ['how', 'How it goes'], ['people', 'People'], ['colleges', 'Colleges'], ['companies', 'Companies'], ['faq', 'Questions']], last = STOPS0.find(s => s[0] === ME.last), two = $('#h2b');
+  const STOPS0 = [['partner', 'Partner'], ['talks', 'Speakers'], ['minute', 'Practise'], ['find', 'Groups'], ['open', 'Compete'], ['how', 'How it goes'], ['people', 'People'], ['colleges', 'Colleges'], ['companies', 'Brands'], ['faq', 'Questions']], last = STOPS0.find(s => s[0] === ME.last), two = $('#h2b');
   $('#mic').outerHTML = `<a class="btn y" id="cont" href="#${last ? last[0] : 'find'}"><span class="tx">Continue</span></a>`; const alt = last && last[0] === 'open' ? ['minute', 'Practise'] : ['open', 'Compete']; two.href = '#' + alt[0]; two.querySelector('.tx').textContent = alt[1];
   $('#micnote').textContent = last ? `Last time you got as far as ${last[1]}.` : 'Only this browser remembers you.';
 }
+
+// ---------- student, college or brand: one tap, and the whole page speaks to you ----------
+const S_ = { lead: $('.lead').textContent, note: $('#micnote').textContent, el: [$('#mic') || $('#cont'), $('#h2b')] };
+function dress(play) {
+  const v = aud.v, H = HERO[v], st = v === 'student'; $('.lead').textContent = st ? S_.lead : H.p; $('#micnote').textContent = st ? S_.note : H.n; S_.el.forEach(e => { if (e) e.hidden = !st; });
+  [['#pa', H.a], ['#pb', H.b]].forEach(([q, d]) => { const e = $(q); e.hidden = st; if (d) { e.querySelector('.tx').textContent = d[0]; e.href = d[1]; } });
+  const j = $('#join'); j.textContent = GO[v][0]; j.href = GO[v][1]; $$('[data-aud]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); root.dataset.for = v;
+  if (play) { const n = ++headN; ha.parentElement.style.fontSize = ''; fitK = ''; ht.classList.remove('go', 'done'); setHead(v); void ht.offsetWidth; ht.classList.add('go'); setTimeout(() => n === headN && ht.classList.add('done'), 1500); }
+}
+app.setAud = (v, from) => {
+  if (!WHO.includes(v) || v === aud.v) return; const sec = from && from !== 'who' ? $('#' + from) : null, top0 = sec?.getBoundingClientRect().top; aud.v = tab.aud = ME.aud = v; saveTab(); keep(); app.hush?.(); dress(true); aud.on.forEach(f => f(v, from)); const A = app.arenas.hero; if (A?.park) A.park.on = false; root.classList.remove('heard'); app.relayout();
+  if (sec) { const d = sec.getBoundingClientRect().top - top0; if (Math.abs(d) > .5) { const y = scrollY + d; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); } } // the words above got longer or shorter: what you are looking at stays where it is
+  sound.ready && sound.pluck(WHO.indexOf(v), .7); setTimeout(() => { app.refresh('hero'); if (from === 'who') setTimeout(() => { const y = crowd.cast('hero')?.you; if (y) crowd.cheer('hero', y.x, y.y, .5); }, 900); }, 70);
+};
+document.addEventListener('click', e => { const b = e.target.closest('button[data-aud]'); if (b) { sound.unlock(); const s = b.closest('section')?.id; app.setAud(b.dataset.aud, s === 'top' ? 'who' : s); } });
+dress(false);
 
 // ---------- eyes on buttons ----------
 $$('#mic, #cont, #say .btn').forEach(b => b.insertAdjacentHTML('afterbegin', '<span class="eyes" aria-hidden="true"><i><b></b></i><i><b></b></i></span>')); const eyes = $$('.eyes').map(e => ({ e, on: false, b: [...e.querySelectorAll('b')] })); const eio = new IntersectionObserver(es => es.forEach(x => { eyes.find(o => o.e === x.target).on = x.isIntersecting; })); eyes.forEach(o => eio.observe(o.e));
 let ex = -1, ey = -1; const stepEyes = () => { const y = meNow(), X = P.seen ? P.x : y.x, Y = P.seen ? P.y : y.y - app.scroll; if (Math.abs(X - ex) + Math.abs(Y - ey) < 2) return; ex = X; ey = Y; const R = eyes.filter(o => o.on).map(o => [o, o.e.getBoundingClientRect()]); for (const [o, r] of R) { const dx = X - r.left - r.width / 2, dy = Y - r.top - r.height / 2, l = hyp(dx, dy) || 1, q = Math.min(1, l / 60), t = `translate(${(dx / l * 3.4 * q).toFixed(1)}px,${(dy / l * 4.6 * q).toFixed(1)}px)`; o.b.forEach(b => { b.style.transform = t; }); } };
 
 // a soft tick under the pointer on anything you can press (mouse and trackpad only)
-{ let hv = null; document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const b = e.target.closest?.('.btn, .rooms button, .chips button, .ask, #days button, #nav nav a, .fc, .sign .go, .ic'); if (b === hv) return; hv = b; if (b && sound.ready) sound.hover(); }, { passive: true }); }
+{ let hv = null; document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const b = e.target.closest?.('.btn, .rooms button, .chips button, .seg button, .aud button, .ask, #days button, #nav nav a, .fc, .sign .go, .ic'); if (b === hv) return; hv = b; if (b && sound.ready) sound.hover(); }, { passive: true }); }
 
 // ---------- the route: where you are, where you've been, and a map of all of it ----------
-const STOPS = [['top', 'Start', 'Everyone is looking at you'], ['talks', 'Speakers', 'Who has spoken here'], ['minute', 'Practise', 'Talk for one minute'], ['find', 'Groups', 'Four rooms, 13 groups'], ['open', 'Compete', 'Competitions open today'], ['how', 'How it goes', 'Four steps to your first win'], ['people', 'People', 'The team running it'], ['colleges', 'Colleges', 'Plan a campus trip to Delhi'], ['companies', 'Companies', 'Students on the ground'], ['faq', 'Questions', 'Five quick answers'], ['end', 'Say hello', 'The crowd spells your name']];
+const STOPS = [['top', 'Start', 'Student, college or brand'], ['partner', 'Partner', 'What colleges and brands get'], ['talks', 'Speakers', 'Who has spoken here'], ['minute', 'Practise', 'Talk for one minute'], ['find', 'Groups', 'Four rooms, 13 groups'], ['open', 'Compete', 'Competitions open today'], ['how', 'How it goes', 'Four steps to your first win'], ['people', 'People', 'The team running it'], ['colleges', 'Colleges', 'Plan a campus trip to Delhi'], ['companies', 'Brands', 'Put students on the job'], ['faq', 'Questions', 'Quick answers'], ['end', 'Say hello', 'The crowd spells your name']];
 const NL = $$('#nav nav a'), pill = $('#nav .pill'), seen = new Set(ME.seen), mapb = $('#mapb'); let cur = null, rmap = null, wh = 0;
 function pillTo() { const l = NL.find(a => a.hasAttribute('aria-current')); if (!l) { pill.classList.remove('on'); return; } pill.style.width = l.offsetWidth + 'px'; pill.style.transform = `translateX(${l.offsetLeft}px)`; pill.classList.add('on'); }
 function arrive(id) {

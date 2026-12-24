@@ -292,7 +292,54 @@ def india():
     for n, (x, y) in D['cities'].items(): print('CITY', n, spot(x, y, .44, .1))
     return spot(0, 0, .44, 1)
 
-S = {'stagew': stagew, 'careersw': careersw, 'startupsw': startupsw, 'wellbeingw': wellbeingw, 'path': path, 'india': india, 'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
+# ---------------------------------------------------------------- partners: one street, a campus on the left, a shop on the right, students walking between them
+def cap(x, y, z, r, yaw=0, tas=ORG):
+    k = mat('ink', INK, .4, .3); t = z + r * 2.08; cyl(x, y, t - .16 * r, .6 * r, .34 * r, k, .04); cube(x, y, t + .16 * r, 1.55 * r, 1.55 * r, .11 * r, k, .03, (0, .06, yaw + .6))
+    a = yaw + .6 - math.pi / 4; e = Vector((x + math.cos(a) * r * .98, y + math.sin(a) * r * .98, t + .26 * r)); m = mat('tas' + tas, tas, .5, .2); rod((x, y, t + .29 * r), e, .03, m); rod(e, e + Vector((0, 0, -.62 * r)), .035, m); ball(e.x, e.y, e.z - .66 * r, .09 * r, m)
+def board(x, y, z, r, yaw=0):
+    """a clipboard held up beside the face"""
+    c, s_ = math.cos(yaw), math.sin(yaw); w = mat('paper', WHT, .6, .1); f = lambda u, v, h: (x + c * u - s_ * v, y + s_ * u + c * v, z + h)
+    cube(*f(1.34 * r, -.82 * r, .34 * r), .86 * r, .09, 1.12 * r, mat('ink', INK, .4, .3), .05, (0, 0, yaw)); cube(*f(1.34 * r, -.9 * r, .4 * r), .72 * r, .05, .92 * r, w, .02, (0, 0, yaw)); cube(*f(1.34 * r, -.94 * r, 1.32 * r), .34 * r, .1, .16 * r, mat('clip', ORG, .4, .4), .03, (0, 0, yaw))
+    for i in range(3): cube(*f(1.40 * r, -.95 * r, (.62 + i * .22) * r), .42 * r, .03, .07 * r, mat('ln', BLUE, .5, .1), .01, (0, 0, yaw)); cube(*f(1.10 * r, -.95 * r, (.61 + i * .22) * r), .1 * r, .03, .1 * r, mat('tick', ORG, .5, .1), .01, (0, 0, yaw))
+def prism(x, y, z, w_, d, h, m):
+    vs = [(-w_ / 2, -d / 2, 0), (w_ / 2, -d / 2, 0), (0, -d / 2, h), (-w_ / 2, d / 2, 0), (w_ / 2, d / 2, 0), (0, d / 2, h)]; me = bpy.data.meshes.new('p'); me.from_pydata(vs, [], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)])
+    o = bpy.data.objects.new('p', me); o.location = (x, y, z); bpy.context.collection.objects.link(o); me.materials.append(m); b = o.modifiers.new('b', 'BEVEL'); b.width = .07; b.segments = 4; return o
+def street():
+    cyc(BLUE); w = mat('white', WHT, .5, .2); k = mat('ink', INK, .35, .5); o_ = mat('org', ORG, .5, .3); lt = mat('lt', '#DDE5FF', .6, .1); X = -9.2
+    # the campus
+    for i in range(3): cube(X, 3.0 + i * .32, i * .4, 10.6 - i * .9, 5.4 - i * .64, .4, w, .06)
+    cube(X, 4.4, 1.2, 8.2, 2.6, 4.3, lt, .06); cube(X, 3.06, 1.2, 1.7, .12, 2.7, k, .1)
+    for sx in (-2.85, 2.85): cube(X + sx, 3.06, 2.0, 1.0, .12, 1.7, mat('gl', '#FFD98A', .3, .2, .7), .08)
+    for i in range(6): cx = X - 3.7 + i * 1.48; cyl(cx, 2.3, 1.2, .3, 4.1, w, .04); cyl(cx, 2.3, 1.2, .42, .2, w, .04); cyl(cx, 2.3, 5.2, .42, .2, w, .04)
+    cube(X, 3.4, 5.38, 9.2, 3.6, .55, w, .06); prism(X, 3.4, 5.93, 9.4, 3.6, 1.75, w); bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=.5, depth=.2, location=(X, 1.6, 6.62), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(o_); smooth(bpy.context.object)
+    rod((X, 3.4, 7.6), (X, 3.4, 9.7), .06, k); cube(X + .82, 3.4, 8.75, 1.55, .05, .88, o_, .02)
+    P = [(-14.2, -.5, .92, .45, 1), (-12.0, -1.7, .98, .3, 1), (-6.3, -1.5, .97, -.3, 1), (-4.1, -.3, .92, -.4, 0)]
+    for i, (x, y, r, a, c) in enumerate(P):
+        z = 0 if y < .3 else 0; bubble(x, y, z, r, a, mouth=.5 if i % 3 == 0 else 0, blink=i == 2); c and cap(x, y, z, r, a, [ORG, PNK][i % 2])
+    # the shop
+    X = 9.4; cube(X, 4.2, 0, 9.6, 4.0, 5.9, w, .1); cube(X, 4.2, 5.8, 10.1, 4.4, .42, lt, .08); cube(X - 1.25, 2.16, .75, 6.0, .16, 3.0, mat('glass', '#FFE2A6', .25, .4, .85), .08); cube(X + 3.35, 2.16, 0, 1.75, .16, 3.75, k, .1); ball(X + 2.75, 2.02, 1.8, .1, mat('knob', '#FFD98A', .3, .4)); cube(X - 1.25, 2.06, .5, 6.4, .5, .28, lt, .06)
+    for j, z in enumerate((.95, 2.3)):
+        cube(X - 1.25, 2.0, z, 5.6, .12, .09, k, .02)
+        for i in range(8): c = [BLUE, ORG, PNK, PUR, WHT][(i * 2 + j) % 5]; h = .55 + ((i * 5 + j * 3) % 4) * .13; cube(X - 3.75 + i * .71, 1.98, z + .09, .46, .22, h, mat('pr' + c, c, .45, .4), .05)
+    n = 10; sw = 10.0 / n
+    for i in range(n): m = o_ if i % 2 == 0 else w; cube(X - 5 + sw * (i + .5), 1.5, 4.15, sw - .01, 1.9, .14, m, .03, (.5, 0, 0)); bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=sw / 2 - .01, depth=.12, location=(X - 5 + sw * (i + .5), .66, 3.76), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(m); smooth(bpy.context.object)
+    pk = mat('bag', PNK, .45, .4); cube(X, 3.0, 6.25, 1.9, .8, 2.0, pk, .12); ring(X, 2.9, 8.2, .5, .075, k, (math.pi / 2, 0, 0))
+    for e in (-.36, .36): ball(X + e, 2.58, 7.35, .13, k, (1, .5, 1.3))
+    Q = [(4.5, -.4, .92, .3, 0), (6.9, -1.7, .98, .15, 1), (12.7, -1.5, .95, -.35, 1), (15.2, -.3, .9, -.45, 0)]
+    for i, (x, y, r, a, c) in enumerate(Q): bubble(x, y, 0, r, a, mouth=.5 if i == 1 else 0, blink=i == 2); c and board(x, y, 0, r, a * .4)
+    # the road between them, and the ones already on their way
+    ry = lambda x: -3.9 + .55 * math.sin(x * .33); rw = mat('road', '#FFFFFF', .6, .1); N = 200; vs = []; x0, x1 = -24, 24
+    for i in range(N + 1): x = x0 + (x1 - x0) * i / N; vs += [(x, ry(x) + 1.02, .05), (x, ry(x) - 1.02, .05)]
+    me = bpy.data.meshes.new('rd'); me.from_pydata(vs, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(N)]); o = bpy.data.objects.new('rd', me); bpy.context.collection.objects.link(o); me.materials.append(rw)
+    x = -23.5
+    while x < 23: cube(x, ry(x), .05, .6, .1, .03, mat('dash', BLUE, .5, .2), .01, (0, 0, math.atan2(ry(x + .1) - ry(x), .1))); x += 1.25
+    for x, r, a, b in ((-2.9, .92, .55, 0), (-.5, .96, .5, 1), (2.9, .92, .45, 0)): bubble(x, ry(x) + .1, .05, r, a, mouth=.5 if b else 0); b and board(x, ry(x) + .1, .05, r, .2)
+    for x, y, h in ((-1.9, 5.6, 2.1), (.9, 6.6, 2.7), (3.0, 5.4, 1.8), (-16.6, 4.6, 2.3), (16.8, 5.0, 2.4)): rod((x, y, 0), (x, y, h), .13, w); ball(x, y, h + .9, 1.15 * h / 2.3, mat('tree', '#1E46D8', .8, .1), (1, 1, 1.15))
+    c = mat('cloud', '#5B82FF', .9, 0); puff(-2.4, 8, 8.7, .8, c); puff(2.9, 8.3, 9.7, .5, c); puff(-17.5, 8, 9.4, .8, c); puff(17.6, 8, 9.9, .8, c)
+    light(5200, 15, (-12, -18, 24)); light(900, 5, (9, -7, 9), (9, 1, 1), '#FFE3B0'); camera(2480, 1040, (0, 0, 3.75), 60, 13, 50); CAM.data.lens = 36 * 60 / 35.4
+    print('ROADY', [(x, spot(x, ry(x), .05, 1.05)) for x in (-9.2, -6, -3, 0, 3, 6, 9.6)]); return 'college ' + spot(-9.1, -2.2, 0, 1.12) + ' | brand ' + spot(9.8, -2.4, 0, 1.12)
+
+S = {'street': street, 'stagew': stagew, 'careersw': careersw, 'startupsw': startupsw, 'wellbeingw': wellbeingw, 'path': path, 'india': india, 'stage': stage, 'careers': careers, 'startups': startups, 'wellbeing': wellbeing, 'hi': hi, 'circle': circle, 'turn': turn, 'up': up, 'lampon': lampon, 'lampoff': lampoff,
      'you': lambda: one(YEL), 'youblink': lambda: one(YEL, blink=True), 'youtalk': lambda: one(YEL, mouth=1),
      'w0': lambda: one(WHT, yaw=.35), 'w1': lambda: one(WHT, yaw=.12, mouth=.6), 'w2': lambda: one(WHT), 'w3': lambda: one(WHT, yaw=-.14, mouth=.4), 'w4': lambda: one(WHT, yaw=-.35)}
 for n in (S if WANT == 'all' else WANT.split(',')):

@@ -1,5 +1,11 @@
 {
   "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(colleges|brands)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(assets|fonts)/(.*)",

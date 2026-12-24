@@ -5,7 +5,7 @@ const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => sha(m[1]
 if (/\son\w+\s*=\s*["']/i.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) throw new Error('an inline event handler got into the page');
 const csp = ["default-src 'none'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "frame-src 'none'", "form-action 'self'", `script-src 'self' ${js.join(' ')}`, "script-src-attr 'none'", `style-src 'self' ${css.join(' ')}`, "style-src-attr 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "media-src 'self'", "connect-src 'self'", "worker-src 'none'", "manifest-src 'none'", 'upgrade-insecure-requests'].join('; ');
 const h = o => Object.entries(o).map(([key, value]) => ({ key, value }));
-const want = JSON.stringify({ framework: 'vite', headers: [
+const want = JSON.stringify({ framework: 'vite', rewrites: [{ source: '/(colleges|brands)', destination: '/index.html' }], headers: [
   { source: '/(assets|fonts)/(.*)', headers: h({ 'cache-control': 'public, max-age=31536000, immutable' }) },
   { source: '/(people|posters|audio|rooms)/(.*)', headers: h({ 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800' }) },
   { source: '/(.*)', headers: h({ 'content-security-policy': csp, 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'strict-transport-security': 'max-age=63072000; includeSubDomains; preload', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-resource-policy': 'same-origin', 'permissions-policy': 'microphone=(self), web-share=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), display-capture=(), publickey-credentials-get=()' }) },

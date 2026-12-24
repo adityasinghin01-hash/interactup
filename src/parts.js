@@ -1,5 +1,5 @@
 // Each section: its words, its controls, and where its crowd stands.
-import { CAPS, TOPICS, PEOPLE, POSTERS, STOPS, NEEDS, CITIES, SHORT, FAQ } from './data/content.js'; import BLUR from './data/blur.json';
+import { CAPS, TOPICS, PEOPLE, POSTERS, STOPS, NEEDS, CITIES, SHORT } from './data/content.js'; import { DEAL, HOW, FAQS, GO } from './data/partner.js'; import BLUR from './data/blur.json';
 import { clean } from './feed.js'; import { tab, saveTab, done } from './state.js';
 const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), SE = .766;
 const ph = f => { const [w, h, b] = BLUR[f]; return `width="${w}" height="${h}" style="background-image:url(data:image/webp;base64,${b})"`; }; // blurred stand-in until the real one is here
@@ -20,11 +20,18 @@ export function parts(app) {
   const holdable = (b, on, off) => { let h = false; const dn = () => { if (!h) { h = true; on(); } }, up = () => { if (h) { h = false; off(); } }; b.classList.add('hold'); b.addEventListener('pointerdown', dn); b.addEventListener('contextmenu', e => e.preventDefault()); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, up); b.addEventListener('blur', up); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) dn(); } }); b.addEventListener('keyup', up); };
 
   // 1 ---- everyone is looking. On the first visit the hero holds still for a moment and the crowd crumbles to dust as you scroll. After that they simply stand there.
-  let hM = null, hAnc = null;
+  let hM = null, hAnc = null; const poly = (g, w, h, P) => { g.beginPath(); P.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * w, y * h)); g.closePath(); g.fill(); };
+  const drawCap = (g, w, h) => { poly(g, w, h, [[.5, .02], [1, .27], [.5, .52], [0, .27]]); poly(g, w, h, [[.2, .47], [.5, .62], [.8, .47], [.8, .82], [.66, .9], [.5, .93], [.34, .9], [.2, .82]]); g.fillRect(w * .87, h * .36, w * .05, h * .4); };
+  const drawShop = (g, w, h) => { poly(g, w, h, [[.08, .02], [.92, .02], [1, .3], [0, .3]]); for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(w * (i + .5) / 7, h * .3, w / 14, 0, Math.PI); g.fill(); } g.fillRect(w * .06, h * .42, w * .88, h * .58); g.clearRect(w * .335, h * .5, w * .33, h * .5); for (const x of [.13, .71]) g.clearRect(w * x, h * .54, w * .16, h * .24); };
   app.arena('hero', $('#top'), { stagger: .5, reach: 2600, make: () => {
-    const R = box($('#a-hero')), r = S(Math.max(27, Math.min(40, app.w * .0245)), 23), home = small() ? { x: R.w * .5, y: R.y + R.h - 128 } : { x: R.w * .69, y: R.y + R.h * .56 }, t = box($('.ht')), b = box($('#micnote')), kx = t.x + t.w + r * 1.6, ky = b.y + b.h + r * 2.6;
+    const R = box($('#a-hero')), r = S(Math.max(27, Math.min(40, app.w * .0245)), 23), home = small() ? { x: R.w * .5, y: R.y + R.h - 128 } : { x: R.w * .69, y: R.y + R.h * .56 }, t = box($('.ht')), b = box($('#micnote').getClientRects().length ? $('#micnote') : $('#top .cta')), kx = t.x + t.w + r * 1.6, ky = b.y + b.h + r * 2.6;
     const clear = (x, y) => crowd.blocked(x, y, r * 1.2) || y < R.y + r * 2.6 + 18 || (x < kx + r * .9 * (1 + Math.sin(y * .021)) && (y < ky || R.y + R.h - ky < r * 5.5)) || y < R.y + r * (4 + Math.sin(x * .0127) * 1.1); // nobody stands on, above or left of the words
-    hM = { A: app.pinA || 0, home, kx, ky, R }; hAnc = null;
+    hM = { A: app.pinA || 0, home, kx, ky, R }; hAnc = null; const au = app.aud.v;
+    if (au !== 'student') { // the same crowd builds something for you: a graduation cap, or a shop with a striped awning and you in the doorway
+      const D = box($('#who')), low = small() || app.vh > app.w * 1.05 /* a tall screen has its free space under the words, not beside them */, x0 = low ? 20 : kx + r * .2, x1 = app.w - (low ? 20 : app.w * .055), y0 = low ? b.y + b.h + 26 : R.y + 34, y1 = D.y - (low ? 26 : 46), cap = au === 'college', q = cap ? 1.2 : 1.16, h = Math.max(80, Math.min(y1 - y0, (x1 - x0) / q)), w = h * q, X = (x0 + x1) / 2 - w / 2, Y = y0 + (y1 - y0 - h) / 2;
+      const p = F.shape({ x: X, y: Y, w, h }, S(290, 150), cap ? drawCap : drawShop, { min: S(7, 4), cap: 30 }); p.forEach(o => { const u = (o.x - X) / w, v = (o.y - Y) / h; if (cap ? u > .855 && v > .35 : v < .4 && Math.floor(u * 7) % 2 === 0) o.c = '#FF7A3D'; if (cap && u > .855 && v > .35) o.x = X + w * .895; }); hM.home = cap ? { x: X + w * .895, y: Y + h * .96 } : { x: X + w * .5, y: Y + h * .945 };
+      return { pts: p.map(q => ({ ...q, fix: true })), r: p.r, youR: cap ? h * .082 : h * .112, home: hM.home };
+    }
     return { pts: F.mob({ x: -r, y: R.y, w: R.w + 2 * r, h: R.h - r * .5 }, S(230, 74), r, { clear }).map(p => ({ ...p, fix: true })), r, youR: r * 1.5 };
   }, keepFn: () => hM && { x: hM.kx, y: hM.ky + (app.pinA || 0) - hM.A },
   homeFn: () => { if (!hM) return null; const P = app.heroP || 0, h = { x: hM.home.x, y: hM.home.y + (app.pinA || 0) - hM.A }; return P < .08 ? h : { ...h, force: true }; } });
@@ -37,6 +44,7 @@ export function parts(app) {
   });
   let ear = null, hold = false, down = false, bab = 0; const mic = $('#mic'), note = $('#micnote');
   const stop = () => { if (!mic) return; ear?.stop(); ear = null; mic.classList.remove('live'); label(mic, 'Say something'); note.textContent = 'You’re the yellow one. Talk and watch them react. Nothing is recorded.'; };
+  app.hush = () => { if (ear) stop(); };
   if (mic) {
     mic.onclick = async () => { sound.unlock(); if (hold || asking) return; if (ear) return stop(); note.textContent = 'Allow the microphone, then say your name.'; try { ear = await askMic(); if (!ear) return stop(); mic.classList.add('live'); label(mic, 'Stop listening'); note.textContent = 'Say your name. Louder!'; bab = .5; } catch { hold = true; label(mic, 'Hold'); note.textContent = 'No mic here, so hold the button instead.'; holdable(mic, () => { down = true; }, () => { down = false; }); } };
   }
@@ -142,6 +150,18 @@ export function parts(app) {
   tabs.forEach((b, i) => { b.onclick = () => pickRoom(i, 'tap'); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pickRoom((i + d + tabs.length) % tabs.length, 'key'); } }; });
   pickRoom(room);
 
+  // 1b ---- why partner: one street with a campus and a shop. Under it, each side gets its three answers. The yellow one goes to whichever side you are reading.
+  const PIC = { college: ['streetc', [57.1, 89.6, 18.9]], brand: ['streetb', [47.3, 90.2, 19.1]] };
+  $('#deals').innerHTML = ['college', 'brand'].map(k => { const d = DEAL[k], lk = ([t, u], c) => `<a class="btn ${c}" href="${u}"><span class="tx">${t}</span></a>`, [f, [x, y, w]] = PIC[k];
+    return `<article class="deal" id="d-${k}" data-side="${k}" data-ob aria-labelledby="h-${k}"><div class="dp" aria-hidden="true"><img src="/rooms/${f}.webp" width="960" height="850" alt="" decoding="async"><span class="me in" style="left:${x}%;top:${y}%;width:${w * 2}%"></span></div><p class="tag">${d.tag}</p><h3 id="h-${k}">${d.h}</h3><h4>Why InteractUp?</h4><p>${d.why}</p><h4>What do you get?</h4><ul>${d.get.map(([a, b]) => `<li><b>${a}</b><i>${b}</i></li>`).join('')}</ul><h4>How does it help you?</h4><p class="so">${d.so}</p><div class="cta">${lk(d.a, 'k')}${lk(d.b, 'o')}</div></article>`; }).join('');
+  const str = $('#street'), sim = str.querySelector('img'), DL = $$('.deal'), SIDE = { college: [23.7, 78.6, 7.3], brand: [78.4, 79, 7.4] }, HEADS = [[41.3, 69.4, 6.6], [48.6, 68.2, 6.6], [58.7, 67.8, 6.6]], onSt = walker($('#pme'), str); let side = '', stN = 0;
+  const cross = (k, hop) => { if (k === side || small()) return 0; const from = side; side = k; DL.forEach(d => d.classList.toggle('on', d.dataset.side === k)); return onSt(sim, SIDE[k], hop, 0, from && hop ? (k === 'brand' ? HEADS : [...HEADS].reverse()) : []); };
+  DL.forEach(d => { const go_ = () => { stN++; cross(d.dataset.side, true); }; d.addEventListener('pointermove', e => app.pointed(e) && go_()); d.addEventListener('focusin', go_); });
+  str.addEventListener('pointermove', e => { if (!app.pointed(e)) return; const r = str.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (x < .4 || x > .62) { stN++; cross(x < .5 ? 'college' : 'brand', true); } }); str.addEventListener('click', e => { const r = str.getBoundingClientRect(); stN++; cross((e.clientX - r.left) / r.width < .5 ? 'college' : 'brand', true); sound.pop(1); });
+  app.aud.on.push(v => { if (v !== 'student' && side) { stN++; cross(v, true); } });
+  const meet = async () => { const id = ++stN, v = app.aud.v; if (reduced || v !== 'student' || tab.done.street) { cross(v === 'brand' ? 'brand' : 'college', !reduced && !tab.done.street); return done('street'); } const ms = cross('college', true); done('street'); await wait((ms || 0) + 1100); if (id === stN) cross('brand', true); };
+  if (small()) meet(); else new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting) && app.ready) { io.disconnect(); meet(); } }, { threshold: [.35, .5, .65, .8] }).observe(str);
+
   // 5 ---- the rally: every competition is a sign, held up by the people who entered it
   const field = $('#field'); let items = [], SG = [], per = 10, hotS = -1;
   const CALI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 12.6v4.2M9.9 14.7h4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', zt = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), cut = s => { if (s.length <= 40) return s; const i = s.lastIndexOf(' ', 38); return (i > 8 ? s.slice(0, i) : [...s].slice(0, 36).join('')) + '…'; }, sr = () => S(17, 12), heads = i => Math.max(1, Math.ceil(i.regs / per)), dims = (n, W, r) => { const a = n * r * r * 5.5, w = Math.min(W - r * 2.4, Math.max(r * 3, Math.sqrt(a) * 1.75)); return { w, h: Math.max(6, a / w * SE - r * .6) }; };
@@ -187,7 +207,7 @@ export function parts(app) {
   let need = clamp(tab.need, 0, NEEDS.length - 1); const city = new Set(tab.city), list_ = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L.at(-1), DONE = [0, 1, 2]; // their site lists these three as past live projects
   $('#needs').innerHTML = NEEDS.map(([n], i) => `<button type="button">${n}${DONE.includes(i) ? '<small>Done before</small>' : ''}</button>`).join(''); $('#cities').innerHTML = CITIES.map(n => `<button type="button">${n}</button>`).join('');
   const NB = [...$('#needs').children], CB = [...$('#cities').children];
-  const brief = () => { NB.forEach((c, k) => c.setAttribute('aria-pressed', k === need)); CB.forEach((c, k) => c.setAttribute('aria-pressed', city.has(k))); const K = [...city].sort().map(i => CITIES[i].replace('Smaller', 'smaller')), t = `We want ${NEEDS[need][2]}${K.length ? ' in ' + list_(K) : ''}, run by InteractUp students.`; $('#brief').textContent = t; $('#bsend').href = WA + encodeURIComponent('Hi InteractUp team, we are a company. ' + t); remember('need', need); remember('city', [...city]); };
+  const brief = () => { NB.forEach((c, k) => c.setAttribute('aria-pressed', k === need)); CB.forEach((c, k) => c.setAttribute('aria-pressed', city.has(k))); const K = [...city].sort().map(i => CITIES[i].replace('Smaller', 'smaller')), t = `We want ${NEEDS[need][2]}${K.length ? ' in ' + list_(K) : ''}, run by InteractUp students.`; $('#brief').textContent = t; $('#back').innerHTML = `<b>You get back</b> ${NEEDS[need][1]}.`; $('#bsend').href = WA + encodeURIComponent('Hi InteractUp team, we are a company. ' + t); remember('need', need); remember('city', [...city]); };
   NB.forEach((b, i) => { b.onclick = () => { need = i; brief(); sound.pluck(i % 4, .6); }; }); CB.forEach((b, i) => { b.onclick = () => { city.has(i) ? city.delete(i) : city.add(i); brief(); app.refresh('crew'); sound.pop(.9); }; }); brief();
   // the map: a crowd waits off the coast. Tap a city and three of them run there; the yellow one goes along. Tap again and they come back.
   const CP = [[32.8, 27.1], [18, 54.2], [32, 73.7], [20.9, 55.9], [66.3, 43.8], [46, 50.5]], FARM = [[47.5, 33.5], [52, 42], [42, 67.5]]; CB.forEach((b, i) => { b.style.left = CP[i][0] + '%'; b.style.top = CP[i][1] + '%'; });
@@ -205,11 +225,16 @@ export function parts(app) {
   LI.forEach((l, i) => { const go_ = () => { if (sNow === i) return; tour++; done('how'); stepTo(i, true); sound.pluck(i, .4); }; l.addEventListener('pointermove', e => app.pointed(e) && go_()); l.addEventListener('click', go_); });
   if (sNow >= 0) stepTo(sNow); else new IntersectionObserver(async (es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const id = ++tour; if (reduced) { stepTo(3); return done('how'); } for (let i = 0; i < 4; i++) { if (id !== tour) return; const ms = stepTo(i, true); sound.ready && sound.pluck(i, .4); await wait(ms + 260); } done('how'); }, { rootMargin: '0px 0px -38% 0px' }).observe(sb);
 
+  // the same road for a student, a college or a brand: the words change and the yellow one walks it again
+  const HB_ = LI.map(l => [l.querySelector('button'), l.querySelector('p')]), howFor = v => { $('#howp').textContent = HOW[v].p; HOW[v].s.forEach(([a, b], i) => { HB_[i][0].textContent = a; HB_[i][1].textContent = b; if (!reduced) LI[i].animate([{ opacity: .1, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 60, easing: 'ease-out', fill: 'backwards' }); }); const g = $('#howgo'); g.querySelector('.tx').textContent = GO[v][0]; g.href = GO[v][1]; };
+  howFor(app.aud.v); app.aud.on.push(async (v, from) => { howFor(v); if (from !== 'how' || reduced) return; const id = ++tour; done('how'); for (let i = 0; i < 4; i++) { if (id !== tour) return; const ms = i === 0 && sNow === 0 ? 0 : stepTo(i, true); sound.ready && sound.pluck(i, .4); await wait((ms || 0) + 320); } });
+
   // 10 ---- hands up: five faces ask, one answer at a time
-  const asks = $('#asks'); asks.innerHTML = FAQ.map(([q, a], i) => `<button class="ask" id="q${i}" aria-expanded="false" aria-controls="an${i}"><span class="fa" aria-hidden="true"><img src="/rooms/w${i}.webp" width="420" height="400" alt="" loading="lazy" decoding="async"></span><b>${q}</b></button><p class="an" id="an${i}" role="region" aria-labelledby="q${i}">${a}</p>`).join('');
+  const asks = $('#asks'); asks.innerHTML = FAQS[app.aud.v].map(([q, a], i) => `<button class="ask" id="q${i}" aria-expanded="false" aria-controls="an${i}"><span class="fa" aria-hidden="true"><img src="/rooms/w${i}.webp" width="420" height="400" alt="" loading="lazy" decoding="async"></span><b>${q}</b></button><p class="an" id="an${i}" role="region" aria-labelledby="q${i}">${a}</p>`).join('');
   const AB = $$('.ask'), AN = $$('.an'); let ask = clamp(tab.ask ?? (small() ? -1 : 0), -1, 4);
   const show = (i, tap) => { ask = small() && tap && ask === i ? -1 : i; AB.forEach((c, k) => c.setAttribute('aria-expanded', k === ask)); AN.forEach((c, k) => c.classList.toggle('on', k === ask)); if (tap) { remember('ask', ask); sound.talk(.8 + i * .12); if (!reduced) AB[i].querySelector('img').animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(.95,1.06)', offset: .4 }, { transform: 'scale(1.08,.9)', offset: .8 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); app.relayout(); } };
   AB.forEach((b, i) => { b.onclick = () => show(i, true); }); show(ask);
+  app.aud.on.push(v => { FAQS[v].forEach(([q, a], i) => { AB[i].querySelector('b').textContent = q; AN[i].textContent = a; if (!reduced) AB[i].querySelector('b').animate([{ opacity: .1, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: i * 50, easing: 'ease-out', fill: 'backwards' }); }); if (!small()) show(0); app.relayout(); });
 
   // 11 ---- they spell your name, and it stays
   let word = (typeof tab.word === 'string' && /^[\p{L}\p{N} ]{1,10}$/u.test(tab.word) ? tab.word : ME.name || 'HELLO').toUpperCase().slice(0, 10);
@@ -225,6 +250,6 @@ export function parts(app) {
   $('#say').onsubmit = e => { e.preventDefault(); const raw = $('#word').value.replace(/[^\p{L}\p{N} ]/gu, '').trim(); word = (raw || 'HELLO').toUpperCase().slice(0, 10); remember('word', word); if (raw && /^[\p{L} ]{1,12}$/u.test(raw)) { ME.name = raw[0].toUpperCase() + raw.slice(1).toLowerCase(); keep(); } sound.unlock(); app.fitEnd(); app.refresh('end'); for (let i = 0; i < 6; i++) setTimeout(() => sound.pop(.6 + Math.random() * .8), i * 60); setTimeout(() => { crowd.cheer('end', app.w / 2, app.arenas.end.R.cy, 1.1); for (let i = 0; i < 4; i++) setTimeout(() => sound.talk(.7 + Math.random() * .8), i * 110); }, 1500); if (small()) $('#word').blur(); };
 
   // when the page changes size, the two walkers find their spots again
-  let lw = 0; app.placed = () => { if (lw === app.w) return; lw = app.w; place(room); if (sNow >= 0) stepTo(sNow); };
+  let lw = 0; app.placed = () => { if (lw === app.w) return; lw = app.w; place(room); if (sNow >= 0) stepTo(sNow); if (side) { const k = side; side = ''; cross(k, false); } };
   return (dt, t) => { amp = 0; for (const f of T) f(dt, t); return amp; };
 }
