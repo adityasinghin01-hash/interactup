@@ -3,7 +3,7 @@
 const FS = `precision mediump float; varying vec2 v; uniform vec3 uT, uB, uG, uH; uniform vec2 uS; uniform float uK, uA, uI;
 void main(){ vec2 q = v; float w = .06 * sin(q.x * 3.1 + uI * .21) + .045 * sin(q.x * 5.7 - uI * .16 + 1.3);
   vec3 c = mix(uT, uB, smoothstep(.0, 1., q.y + w)); vec2 a = vec2(uA, 1.);
-  float d = length((q - uS) * a), e = length((q - vec2(.16 + .09 * sin(uI * .11), .86 + .07 * cos(uI * .13))) * a), f = length((q - vec2(.88 + .07 * cos(uI * .09), .12 + .06 * sin(uI * .12))) * a);
+  float d = length((q - uS) * a), e = length((q - vec2(.16 + .09 * sin(uI * .11), .86 + .07 * cos(uI * .13))) * a), f = length((q - vec2(.9 + .07 * cos(uI * .09), .66 + .06 * sin(uI * .12))) * a);
   c = mix(c, uH, .42 * exp(-e * e * 4.2)); c = mix(c, uH, .34 * exp(-f * f * 5.)); c = mix(c, uG, uK * exp(-d * d * 3.4));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 170.; gl_FragColor = vec4(c, 1.); }`;
 export function skyLight(host, still) {

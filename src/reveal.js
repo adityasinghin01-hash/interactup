@@ -5,7 +5,7 @@
 import { tab, saveTab } from './state.js';
 export function reveal(app) {
   const { $$, reduced } = app; if (reduced) return { measure() { }, step() { } };
-  const SEL = 'main h2, footer h2, .beat h3, .beat h4, .beat .bl, .beat .ok, .gets li, main .hd p, footer #say, .posters, .spk, .proof, .street, .seg, .tp, .rooms, .scene, .road, .steps li, .ask, #needs, #cities, .cta, #tripmap, .plan, .fr, .asof, .who, #brief, .foot small, #faces .fc, #field .sign';
+  const SEL = 'main h2, footer h2, .lanes, main .hd p, footer #say, .posters, .spk, .proof, .street, .seg, .tp, .rooms, .scene, .road, .steps li, .ask, #needs, #cities, .cta, #tripmap, .plan, .fr, .asof, .who, #brief, .foot small, #faces .fc, #field .sign';
   const items = [], known = new WeakSet(), seen = new Set(tab.arr), nth = {}; let dirty = false;
   const scan = () => {
     for (const el of $$(SEL)) { if (known.has(el) || el.closest('#top, .rmap')) continue; if (items.some(it => it.el.contains(el))) continue; known.add(el); const n = (el.closest('section,footer')?.id || '') + ' ' + (el.id || el.classList[0] || el.tagName), key = n + ' ' + (nth[n] = (nth[n] ?? -1) + 1), on = seen.has(key); el.classList.add('ent'); if (on) el.classList.add('ent-on', 'done'); items.push({ el, key, on }); }

@@ -35,7 +35,7 @@ function measure() {
 }
 app.relayout = () => { dirty = 2; };
 // headings always land at the same height, clear of the header
-app.goto = (h, now) => { const el = part(h) && $(h); if (!el) return; const hd = el.querySelector('h2') || el, rise = parseFloat(getComputedStyle(hd).translate.split(' ')[1]) || 0, t = h === '#top' ? 0 : el.classList.contains('act') ? box(el).y + 2 : Math.max(0, box(hd).y - rise - (small() ? 36 : 132)); /* a heading that is still sliding in counts as if it had arrived */ lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.05 }) : scrollTo({ top: t, behavior: now || reduced ? 'instant' : 'smooth' }); };
+app.goto = (h, now) => { const el = part(h) && $(h); if (!el) return; const hd = el.querySelector('h2') || el, rise = parseFloat(getComputedStyle(hd).translate.split(' ')[1]) || 0, t = h === '#top' ? 0 : el.classList.contains('act') ? box(el).y + (el.id === 'p-brand' && !small() && !reduced ? innerHeight * .42 : small() ? -10 : 2) : Math.max(0, box(hd).y - rise - (small() ? 36 : 132)); /* a heading that is still sliding in counts as if it had arrived */ lenis ? lenis.scrollTo(t, now ? { immediate: true, force: true } : { duration: 1.05 }) : scrollTo({ top: t, behavior: now || reduced ? 'instant' : 'smooth' }); };
 // Once the hero has played, it no longer needs to hold the page still. The extra space goes when you are back at the very top: everything that moves is below the screen, so nothing is seen to move.
 function unpin() {
   if (!tab.done.hero || !app.pinLen || app.scroll > 1 || P.down) return; const d = app.pinLen; root.style.setProperty('--pin', '0px'); crowd.move(-d, 'hero'); lenis?.resize();
@@ -54,7 +54,7 @@ const air = { t: [], b: [], g: [], h: [], k: .7, s: [.7, .5] }, SUN = { hero: [.
 function light(m, A, B, f) { const a = AIRC[A], b = AIRC[B]; ['t', 'b', 'g', 'h'].forEach((n, j) => { air[n] = m.map((v, i) => clamp(Math.round(v + a[j][i] + (b[j][i] - a[j][i]) * f), 0, 255)); }); air.k = a[4] + (b[4] - a[4]) * f; }
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
   const b = q => box($(q)), ta = b('#talks'), pb = b('#p-brand'), mi = b('#minute'), fi = b('#find'), en = b('#end');
-  TB = [[pb.y - VH * .42, VH * .5, BLUE, ORANGE], [ta.y - VH * .34, VH * .4, ORANGE, LILAC], [mi.y - VH * .3, VH * .34, LILAC, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, LILAC], ['#faq', LILAC, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands lilac again, so the page keeps to blue, lilac and orange
+  TB = [[pb.y - (small() || reduced ? VH * .42 : -VH * .1), VH * (small() || reduced ? .5 : .4), BLUE, ORANGE], [ta.y - VH * .34, VH * .4, ORANGE, LILAC], [mi.y - VH * .3, VH * .34, LILAC, INK], [fi.y - VH * .4, VH * .36, INK, LIGHT], ...[['#open', LIGHT, LILAC], ['#how', LILAC, ORANGE], ['#people', ORANGE, LIGHT], ['#colleges', LIGHT, BLUE], ['#companies', BLUE, LILAC], ['#faq', LILAC, LIGHT]].map(([q, a, z]) => [b(q).y - VH * .3, VH * .34, a, z]), [en.y - VH * .3, VH * .32, LIGHT, BLUE]]; // every stop has its own colour: competitions lilac, the journey orange, colleges blue, brands lilac again, so the page keeps to blue, lilac and orange
 }
 const TH = app.theme = { c: BLUE, rgb: '', ink: 0, dark: true, f: 0, A: BLUE, B: BLUE, m: C3[BLUE] };
 function themeAt(s) {
@@ -82,7 +82,8 @@ function seat(a, now) { const f = a.make(a.R), first = !a.in; crowd.form(a.id, f
 app.refresh = id => { const a = app.arenas[id]; if (a?.in) { a.R = box(a.el); seat(a, false); } };
 function pick() {
   let b = null, q = .22; for (const a of Object.values(app.arenas)) { const R = a.R; if (!R) continue; const v = Math.min(R.y + R.h, app.scroll + VH) - Math.max(R.y, app.scroll), k = v / Math.min(R.h, VH) + (a === app.active ? .12 : 0); if (k > q) { q = k; b = a; } }
-  if (b === app.active) return; app.active = b; if (b && !b.in) { seat(b, !!b.now || !!tab.done[b.id]); b.first?.(); if (b.id !== 'hero' && b.id !== 'min' && !b.now) done(b.id); }
+  for (const a of Object.values(app.arenas)) if (!a.in && a.R && a.id !== 'hero' && a.R.y < app.scroll + VH * .97 && a.R.y + a.R.h > app.scroll) { a.fresh = true; seat(a, !!a.now || !!tab.done[a.id]); } // they take their places as soon as their floor comes into view, so nobody scrolls onto an empty stage
+  if (b === app.active) return; app.active = b; if (b && (!b.in || b.fresh)) { if (!b.in) seat(b, !!b.now || !!tab.done[b.id]); b.fresh = false; b.first?.(); if (b.id !== 'hero' && b.id !== 'min' && !b.now) done(b.id); }
 }
 
 // ---------- you: the yellow one. There is one in every scene; the scene you are in listens to your pointer. ----------
@@ -145,11 +146,11 @@ if (back) {
 // ---------- student, college or brand: one tap, and the whole page speaks to you ----------
 const S_ = { note: $('#micnote').textContent, el: [$('#mic') || $('#cont'), $('#h2b')] }, inT = $('#top .in');
 function hero(v, play) { // the first screen speaks for one of the three
-  const H = HERO[v], st = v === 'student'; app.heroV = v; $('.lead').textContent = H.p; $('#micnote').textContent = st ? S_.note : H.n; S_.el.forEach(e => { if (e) e.hidden = !st; });
+  const H = HERO[v], st = v === 'student'; app.heroV = v; const ld = $('.lead'); if (Array.isArray(H.p)) ld.innerHTML = H.p.map(([a, b]) => `<span><b>${a}</b> ${b}</span>`).join(' '); else ld.textContent = H.p; $('#micnote').textContent = st ? S_.note : H.n; S_.el.forEach(e => { if (e) e.hidden = !st; });
   [['#pa', H.a], ['#pb', H.b]].forEach(([q, d]) => { const e = $(q); e.hidden = st; if (d) { e.querySelector('.tx').textContent = d[0]; e.href = d[1]; } });
-  if (play) { const n = ++headN; setHead(v, true); if (!reduced) { swb.classList.remove('flip'); void swb.offsetWidth; swb.classList.add('flip'); $$('#top .lead, #top .cta').forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); setTimeout(() => n === headN && swb.classList.remove('flip'), 1100); } const A = app.arenas.hero; if (A?.park) A.park.on = false; root.classList.remove('heard'); if (AUTO.on) { NL.forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); pillTo(); } app.relayout(); setTimeout(() => app.refresh('hero'), 70); }
+  if (play) { const n = ++headN; setHead(v, true); if (!reduced) { swb.classList.remove('flip'); void swb.offsetWidth; swb.classList.add('flip'); $$('#top .lead, #top .cta').forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); setTimeout(() => n === headN && swb.classList.remove('flip'), 1100); } const A = app.arenas.hero; if (A?.park) A.park.on = false; root.classList.remove('heard'); app.mark(); app.relayout(); setTimeout(() => app.refresh('hero'), 70); }
 }
-function dress() { const v = aud.v, j = $('#join'); j.textContent = GO[v][0]; j.href = GO[v][1]; $$('button[data-aud]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); root.dataset.for = v; pillTo(); }
+function dress() { const v = aud.v, j = $('#join'); j.textContent = GO[v][0]; j.href = GO[v][1]; $$('button[data-aud]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); root.dataset.for = v; app.mark(); }
 // left alone, the yellow word goes round once: you, your campus, your brand, and back to you. Touch anything and it stays where it is.
 const AUTO = app.auto = { on: !reduced && aud.v === 'student' && !again, t: 0, n: 0, D: 4.4 }, halt = () => { if (!AUTO.on) return; AUTO.on = false; root.classList.remove('auto'); dress(); };
 if (AUTO.on) root.classList.add('auto'); for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, halt, { passive: true, capture: true });
@@ -176,9 +177,11 @@ let ex = -1, ey = -1; const stepEyes = () => { const y = meNow(), X = P.seen ? P
 // ---------- the route: where you are, where you've been, and a map of all of it ----------
 const STOPS = [['top', 'Start', 'You, your campus or your brand'], ['partner', 'Partner', 'What colleges and brands get'], ['talks', 'Speakers', 'Who has spoken here'], ['minute', 'Practise', 'Talk for one minute'], ['find', 'Groups', 'Four rooms, 13 groups'], ['open', 'Compete', 'Competitions open today'], ['how', 'How it goes', 'Four steps to your first win'], ['people', 'People', 'The team running it'], ['colleges', 'Colleges', 'Plan a campus trip to Delhi'], ['companies', 'Brands', 'Put students on the job'], ['faq', 'Questions', 'Quick answers'], ['end', 'Say hello', 'The crowd spells your name']];
 const NL = $$('#nav nav button'), pill = $('#nav .pill'), seen = new Set(ME.seen), mapb = $('#mapb'); let cur = null, rmap = null, wh = 0;
-function pillTo() { const l = NL.find(a => a.getAttribute('aria-pressed') === 'true'); if (!l) { pill.classList.remove('on'); return; } pill.style.width = l.offsetWidth + 'px'; pill.style.transform = `translateX(${l.offsetLeft}px)`; pill.classList.add('on'); }
+function pillTo() { const l = NL.find(a => a.classList.contains('at')); if (!l) { pill.classList.remove('on'); return; } pill.style.width = l.offsetWidth + 'px'; pill.style.transform = `translateX(${l.offsetLeft}px)`; pill.classList.add('on'); }
+// the menu always shows whose part of the page you are in
+let hint = ''; app.mark = h => { if (h !== undefined) { if (h === hint) return; hint = h; } const v = hint || ({ colleges: 'college', companies: 'brand', top: app.heroV }[cur ?? 'top']) || aud.v; NL.forEach(b => b.classList.toggle('at', b.dataset.aud === v)); pillTo(); };
 function arrive(id) {
-  if (id === cur) return; if (cur && app.ready && performance.now() - wh > 1400) { wh = performance.now(); sound.play('whoosh', .32, .9 + Math.random() * .2); } cur = id; seen.add(id); ME.seen = [...seen]; if (id !== 'top' && id !== 'end') ME.last = id; keep();
+  if (id === cur) return; if (cur && app.ready && performance.now() - wh > 1400) { wh = performance.now(); sound.play('whoosh', .32, .9 + Math.random() * .2); } cur = id; app.mark(); seen.add(id); ME.seen = [...seen]; if (id !== 'top' && id !== 'end') ME.last = id; keep();
   rmap?.setCurrent(id); rmap?.setSeen([...seen]);
 }
 {
