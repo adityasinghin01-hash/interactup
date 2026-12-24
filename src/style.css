@@ -214,3 +214,9 @@ h1{font-size:clamp(46px,14.4vw,64px);line-height:.92}.sw::after{bottom:.24em}
 .beat.off a,.beat.off li{pointer-events:none}
 @media (min-width:761px){#how .walk,.lanes{max-width:min(1180px,128svh)}#how .walk{margin-top:14px}#how .steps li{padding:12px 10px 14px}#how .lanes{margin-top:24px}.lead{max-width:27em}}
 @media (min-width:761px) and (prefers-reduced-motion:no-preference){.js .a-brand{height:380svh;min-height:2280px}}
+/* the college and the brand walk with pictures too: a small bubble, the step, what it means */
+.lanes button{align-items:center;padding:20px 1.4% 20px;background:rgb(255 255 255/.42)}.ls{display:grid;grid-template-columns:clamp(46px,3.7vw,58px) minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left}.ls .gt{grid-row:1/3;width:100%;box-shadow:0 12px 20px -12px rgb(60 20 0/.5),inset 0 -5px 9px -5px rgb(40 60 160/.2)}.ls b{align-self:end;font-size:clamp(18px,1.4vw,21px);letter-spacing:-.035em;line-height:1.08}.ls i{align-self:start;font-style:normal;font-weight:500;font-size:16px;letter-spacing:-.01em;line-height:1.25}
+/* a heading fades before it slides under the menu, so it is never cut in half */
+@media (min-width:761px){@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.hd h2,.hd p{animation:under linear forwards;animation-timeline:view(block 84px 0px);animation-range:exit 0% exit 75%}}}}@keyframes under{to{opacity:0}}
+@media (max-width:760px){.lanes button{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:24px 14px 18px}.lanes span:not(:last-child)::after{content:none}.ls{grid-template-columns:42px minmax(0,1fr);column-gap:9px}.ls b{font-size:16px}.ls i{display:none}.ls b{grid-row:1/3;align-self:center}}
+.gb::before,.gc::before{background:url(/rooms/hi.webp) 50%/contain no-repeat;left:6%;top:2%;width:88%}.gc::before{background-image:url(/rooms/turn.webp)}.lanes .gt::before{background-color:transparent}
