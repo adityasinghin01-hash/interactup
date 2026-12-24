@@ -30,7 +30,7 @@ export function parts(app) {
     if (au !== 'student') { // the same crowd builds something for you: a graduation cap, or a shop with a striped awning and you in the doorway
       const low = small() || app.vh > app.w * 1.05 /* a tall screen has its free space under the words, not beside them */, x0 = low ? 20 : kx + r * .2, x1 = app.w - (low ? 20 : app.w * .055), y0 = low ? b.y + b.h + 26 : R.y + 34, y1 = R.y + R.h - (low ? small() ? 104 : 40 : 64), cap = au === 'college', q = cap ? 1.2 : 1.16, h = Math.max(80, Math.min(y1 - y0, (x1 - x0) / q)), w = h * q, X = (x0 + x1) / 2 - w / 2, Y = y0 + (y1 - y0 - h) / 2;
       const p = F.shape({ x: X, y: Y, w, h }, S(290, 150), cap ? drawCap : drawShop, { min: S(7, 4), cap: 30 }); p.forEach(o => { const u = (o.x - X) / w, v = (o.y - Y) / h; if (cap ? u > .855 && v > .35 : v < .4 && Math.floor(u * 7) % 2 === 0) o.c = '#FF7A3D'; if (cap && u > .855 && v > .35) o.x = X + w * .895; }); hM.home = cap ? { x: X + w * .895, y: Y + h * .96 } : { x: X + w * .5, y: Y + h * .945 };
-      return { pts: p.map(q => ({ ...q, fix: true })), r: p.r, youR: cap ? h * .082 : h * .112, home: hM.home };
+      return { pts: p.map(q => ({ ...q, fix: true, lock: true })), r: p.r, youR: cap ? h * .082 : h * .112, home: hM.home };
     }
     return { pts: F.mob({ x: -r, y: R.y, w: R.w + 2 * r, h: R.h - r * .5 }, S(230, 74), r, { clear }).map(p => ({ ...p, fix: true })), r, youR: r * 1.5 };
   }, keepFn: () => hM && { x: hM.kx, y: hM.ky + (app.pinA || 0) - hM.A },
@@ -150,6 +150,9 @@ export function parts(app) {
   tabs.forEach((b, i) => { b.onclick = () => pickRoom(i, 'tap'); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pickRoom((i + d + tabs.length) % tabs.length, 'key'); } }; });
   pickRoom(room);
 
+  // dust is how anybody leaves: a crowd that goes off the top of the screen blows away, and is back when you return
+  const gone = o => clamp((app.blow + app.vh * .17 + o.ph / 6.3 * app.vh * .07 - o.y + o.r) / (app.vh * .2), 0, 1); for (const id of ['talks', 'min', 'open', 'crew']) crowd.cast(id).disFn = o => o === you(id) ? 0 : gone(o);
+
   // 1b ---- why partner. First the whole street. Then each side gets its own scene: dust gathers into a building, the reasons go by one at a time, and when the building blows away the written result is left standing there.
   const lk = ([t, u], c) => `<a class="btn ${c}" href="${u}"><span class="tx">${t}</span></a>`, br = a => a.map(t => `<span>${t}</span>`).join(' ');
   $('#deals').innerHTML = ['college', 'brand'].map(k => { const d = STORY[k], p = PAPER[k];
@@ -168,11 +171,11 @@ export function parts(app) {
       const P = a.paper.getBoundingClientRect(), pw = a.paper.offsetWidth; a.M = { A: clamp(app.scroll - B.y, 0, a.len), hx: X + w * .5, hy: cap ? Y + hh * .845 : Y + hh * .47, px: V.x + V.w / 2 - pw * .5 - 6, py: V.y + V.h / 2 + a.paper.offsetHeight * .5 + 58, r: cap ? hh * .068 : hh * .1 }; gz.x = a.M.hx; gz.y = a.M.hy;
       return { pts: p.map(o => ({ ...o, fix: true })), r: p.r, youR: a.M.r, home: { x: a.M.hx, y: a.M.hy }, look: () => app.pointer.seen && !app.pointer.touch ? { x: app.pointer.x, y: app.pointer.y + app.scroll } : you(a.id) };
     }, homeFn: () => { const M = a.M; if (!M) return null; const A = clamp(app.scroll - a.y, 0, a.len) - M.A, f = small() ? 0 : ss(.25, .75, a.pout); app.arenas[a.id].youR = f > .5 ? Math.min(M.r, 42) : M.r; return f > .5 ? { x: M.px, y: M.py + A, force: true } : { x: M.hx, y: M.hy + A, force: true }; }, move: d => { a.y += d; a.vy += d; if (a.M) { a.M.hy += d; a.M.py += d; } } });
-    crowd.cast(a.id).disFn = o => { if (reduced) return a.pout > .5 && !small() ? 1 : 0; if (o === you(a.id)) return 0; const top = a.vy + (a.anc || 0), s = clamp((o.y - top) / a.h, 0, 1) * .34 + o.ph / 6.3 * .24; return Math.max(1 - clamp((a.pin - s) / .42, 0, 1), clamp((a.pout - s) / .42, 0, 1)); };
+    crowd.cast(a.id).disFn = o => { if (reduced) return a.pout > .5 && !small() ? 1 : 0; if (o === you(a.id)) return 0; const top = a.vy + (a.anc || 0), s = clamp((o.y - top) / a.h, 0, 1) * .34 + o.ph / 6.3 * .24; return Math.max(1 - clamp((a.pin - s) / .42, 0, 1), clamp((a.pout - s) / .42, 0, 1), small() ? gone(o) : 0); };
   }
   T.push(() => { const s = app.scroll, V = app.vh; for (const a of ACT) { if (!a.M) continue; const A = clamp(s - a.y, 0, a.len), sm = small();
     if (a.anc !== null && A !== a.anc) { crowd.shift(a.id, A - a.anc); you(a.id).y += A - a.anc; } a.anc = A;
-    a.pin = sm ? clamp((s + V * .92 - a.y) / (V * .5), 0, 1) : clamp((s + V * .62 - a.y) / (V * .6), 0, 1); a.pout = sm ? 0 : clamp((A - (a.len - V * .72)) / (V * .5), 0, 1);
+    a.pin = sm ? clamp((s + V * .95 - a.y) / (V * .46), 0, 1) : clamp((s + V * .82 - a.y) / (V * .64), 0, 1); a.pout = sm ? 0 : clamp((A - (a.len - V * .72)) / (V * .5), 0, 1);
     const p = sm ? 1 : ss(.42, 1, a.pout), key = p.toFixed(3); if (key !== a.key) { a.key = key; if (!sm) a.paper.style.cssText = `opacity:${key};transform:translate(-50%,-50%) translateY(${((1 - p) * 90).toFixed(1)}px) rotate(${((1 - p) * -9 - 2.2).toFixed(2)}deg) scale(${(.9 + p * .1).toFixed(3)});visibility:${p < .01 ? 'hidden' : 'visible'}`; else a.paper.style.cssText = ''; }
     const on = sm ? a.paper.getBoundingClientRect().top < V * .8 : p > .55; if (on !== a.on && (on || !sm)) { a.on = on; a.paper.classList.toggle('on', on); if (on && sound.ready) sound.pop(1); } } });
   const str = $('#street'), sim = str.querySelector('img'), SIDE = { college: [23.7, 78.6, 7.3], brand: [78.4, 79, 7.4] }, HEADS = [[41.3, 69.4, 6.6], [48.6, 68.2, 6.6], [58.7, 67.8, 6.6]], onSt = walker($('#pme'), str); let side = '', stN = 0;

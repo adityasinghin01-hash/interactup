@@ -49,7 +49,7 @@ const DUSK = [[0, hex(LIGHT)], [.36, hex('#B7C4FF')], [.7, hex('#2236B0')], [1, 
 // two strong colours mixed halfway turn to mud, so these pairs travel through a bright one
 const MID = { [LILAC + ORANGE]: hex('#FF9CC4'), [ORANGE + LILAC]: hex('#FF9CC4'), [ORANGE + LIGHT]: hex('#FFD0B0'), [BLUE + ORANGE]: hex('#A877FF') };
 // every colour is a sky: the top, the horizon, the light behind whatever matters, and slow pools drifting through it
-const AIR = { [LIGHT]: ['#F3F6FF', '#E4E9FC', '#FFF2D2', '#D6E0FF', .75], [BLUE]: ['#2150EE', '#2A5CFF', '#6E97FF', '#4A3BF0', .72], [INK]: ['#0A0C1A', '#171C40', '#26338C', '#1D1550', .55], [LILAC]: ['#B6B1FF', '#A7A0FF', '#FFD3EA', '#97B4FF', .8], [ORANGE]: ['#FFA76E', '#FF8C5A', '#FFDC96', '#FF86A4', .8] }, AIRC = Object.fromEntries(Object.entries(AIR).map(([k, v]) => { const c = hex(k); return [k, [...v.slice(0, 4).map(h => hex(h).map((x, i) => x - c[i])), v[4]]]; }));
+const AIR = { [LIGHT]: ['#F2F5FF', '#E1E8FE', '#FFFBF2', '#CBD8FF', .6], [BLUE]: ['#1A40DB', '#2250F2', '#3768FF', '#3D2AE2', .85], [INK]: ['#0A0C1A', '#171C40', '#26338C', '#1D1550', .55], [LILAC]: ['#B6B1FF', '#A7A0FF', '#FFD3EA', '#97B4FF', .8], [ORANGE]: ['#FFA76E', '#FF8C5A', '#FFDC96', '#FF86A4', .8] }, AIRC = Object.fromEntries(Object.entries(AIR).map(([k, v]) => { const c = hex(k); return [k, [...v.slice(0, 4).map(h => hex(h).map((x, i) => x - c[i])), v[4]]]; }));
 const air = { t: [], b: [], g: [], h: [], k: .7, s: [.7, .5] }, SUN = { hero: [.7, .58], acollege: [.72, .52], abrand: [.28, .5], min: [.5, .7], talks: [.5, .62], open: [.5, .6], end: [.5, .55] };
 function light(m, A, B, f) { const a = AIRC[A], b = AIRC[B]; ['t', 'b', 'g', 'h'].forEach((n, j) => { air[n] = m.map((v, i) => clamp(Math.round(v + a[j][i] + (b[j][i] - a[j][i]) * f), 0, 255)); }); air.k = a[4] + (b[4] - a[4]) * f; }
 function paintSky() { // where each change happens, as a scroll position: [centre, width, from, to]
@@ -147,11 +147,11 @@ const S_ = { note: $('#micnote').textContent, el: [$('#mic') || $('#cont'), $('#
 function hero(v, play) { // the first screen speaks for one of the three
   const H = HERO[v], st = v === 'student'; app.heroV = v; $('.lead').textContent = H.p; $('#micnote').textContent = st ? S_.note : H.n; S_.el.forEach(e => { if (e) e.hidden = !st; });
   [['#pa', H.a], ['#pb', H.b]].forEach(([q, d]) => { const e = $(q); e.hidden = st; if (d) { e.querySelector('.tx').textContent = d[0]; e.href = d[1]; } });
-  if (play) { const n = ++headN; setHead(v, true); if (!reduced) { swb.classList.remove('in'); void swb.offsetWidth; swb.classList.add('in'); $$('#top .lead, #top .cta').forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); setTimeout(() => n === headN && swb.classList.remove('in'), 1100); } const A = app.arenas.hero; if (A?.park) A.park.on = false; root.classList.remove('heard'); app.relayout(); setTimeout(() => app.refresh('hero'), 70); }
+  if (play) { const n = ++headN; setHead(v, true); if (!reduced) { swb.classList.remove('flip'); void swb.offsetWidth; swb.classList.add('flip'); $$('#top .lead, #top .cta').forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); setTimeout(() => n === headN && swb.classList.remove('flip'), 1100); } const A = app.arenas.hero; if (A?.park) A.park.on = false; root.classList.remove('heard'); if (AUTO.on) { NL.forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); pillTo(); } app.relayout(); setTimeout(() => app.refresh('hero'), 70); }
 }
 function dress() { const v = aud.v, j = $('#join'); j.textContent = GO[v][0]; j.href = GO[v][1]; $$('button[data-aud]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === v)); root.dataset.for = v; pillTo(); }
 // left alone, the yellow word goes round once: you, your campus, your brand, and back to you. Touch anything and it stays where it is.
-const AUTO = app.auto = { on: !reduced && aud.v === 'student' && !again, t: 0, n: 0, D: 4.4 }, halt = () => { if (!AUTO.on) return; AUTO.on = false; root.classList.remove('auto'); };
+const AUTO = app.auto = { on: !reduced && aud.v === 'student' && !again, t: 0, n: 0, D: 4.4 }, halt = () => { if (!AUTO.on) return; AUTO.on = false; root.classList.remove('auto'); dress(); };
 if (AUTO.on) root.classList.add('auto'); for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, halt, { passive: true, capture: true });
 function stepAuto(dt) { if (!AUTO.on || !ht.classList.contains('done') || document.hidden) return; if (app.scroll > 24) return halt(); if (P.seen && P.over && !P.touch) return; AUTO.t += dt; swb.style.setProperty('--p', Math.min(1, AUTO.t / AUTO.D).toFixed(3)); if (AUTO.t < AUTO.D) return; AUTO.t = 0; AUTO.n++; hero(NEXT[app.heroV], true); if (AUTO.n > 2) halt(); }
 app.setAud = (v, from) => {
@@ -161,7 +161,7 @@ app.setAud = (v, from) => {
   sound.ready && sound.pluck(WHO.indexOf(v), .7);
 };
 document.addEventListener('click', e => {
-  if (e.target.closest('.sw')) { sound.unlock(); return app.setAud(NEXT[app.heroV], 'who'); } const b = e.target.closest('button[data-aud]'); if (!b) return; sound.unlock(); const v = b.dataset.aud, s = b.closest('section')?.id; if (s) return app.setAud(v, s);
+  if (e.target.closest('.sw')) { sound.unlock(); return app.setAud(NEXT[app.heroV], 'who'); } if (e.target.closest('#pa, #pb')) return app.setAud(app.heroV, 'who'); const b = e.target.closest('button[data-aud]'); if (!b) return; sound.unlock(); const v = b.dataset.aud, s = b.closest('section')?.id; if (s) return app.setAud(v, s);
   const up = app.scroll < VH * .5; app.setAud(v, up ? 'who' : ''); if (!up) app.goto({ student: '#talks', college: '#p-college', brand: '#p-brand' }[v]); // in the menu: on the first screen it changes the story, further down it takes you to your part of it
 });
 hero(aud.v); requestAnimationFrame(dress);
@@ -196,7 +196,7 @@ function loop(t) {
   requestAnimationFrame(loop); if (app.ready) pace(t - prev); const dt = Math.min(.034, (t - prev) / 1000 || .016); prev = t; lenis?.raf(t); const y = Math.max(0, lenis && lenis.isScrolling === 'smooth' ? lenis.animatedScroll : scrollY); app.vel += ((y - app.scroll) / dt - app.vel) * .3; app.scroll = y;
   if (dirty > 0 && !--dirty) measure(); if (app.ready) { pick(); unpin(); still = Math.abs(app.vel) < 2 ? still + dt : 0; } app.pinA = clamp(app.scroll, 0, app.pinLen || 0); crowd.pinOff = app.pinA - (crowd.pinA0 || 0);
   const a = tick(dt, t) || 0; hear(a, dt); stepYou(dt, t); stepEyes(); stepLetters(dt, t); stepSky(app.scroll); stepLight(dt, t); stepAuto(dt); stepHero(app.scroll); if (sound.on && app.ready) sound.amb(app.jam ? .04 : AMB[app.active?.id] ?? .6);
-  if (app.ready) crowd.tint(TH.ink > .5 ? '#6f86ff' : TH.c); else crowd.tint('#ffffff'); crowd.cast('min').dark = TH.ink;
+  if (app.ready) crowd.tint(TH.ink > .5 ? '#6f86ff' : TH.c); else crowd.tint('#ffffff'); crowd.cast('min').dark = TH.ink; app.blow = reduced ? -1e9 : app.scroll + (small() ? 40 : 96);
   if (!document.hidden) { const rest = crowd.calm && Math.abs(app.vel) < 3 && t - (P.m || 0) > 1200 && !app.jam && !app.amp; // everyone has settled and nobody is touching anything: half rate
     if (!rest || (half = !half)) { crowd.step(Math.min(.05, dt + cacc), app.scroll, VH, t / 1000); crowd.draw(app.scroll, t / 1000); cacc = 0; } else cacc += dt; } RV.step(app.scroll);
 }
